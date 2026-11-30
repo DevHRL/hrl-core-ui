@@ -4616,15 +4616,23 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
    debajo, a todo el ancho. --- */
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* La etiqueta conserva un mínimo (2.1.1): con `minmax(0, 1fr)` una cifra ancha
+     la dejaba en 0 px y, con su `overflow-wrap: anywhere`, se escribía una letra
+     por línea. */
+  grid-template-columns: minmax(min(6rem, 40%), 1fr) auto;
   align-items: center;
   gap: 8px 12px;
   padding: 16px 18px;
 }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__top { grid-column: 1; grid-row: 1; }
-:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat > .hrl-stat__value,
-:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { grid-column: 2; grid-row: 1; justify-self: end; }
-:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { flex-wrap: nowrap; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat > .hrl-stat__value { grid-column: 2; grid-row: 1; justify-self: end; }
+/* Con tendencia (`trend`), la cifra y sus barras no caben junto a la etiqueta en
+   una tarjeta de un cuarto de fila (2.1.1): van debajo, a todo el ancho, como en
+   la cómoda. Solo una tarjeta ancha las pone a la derecha de la etiqueta. */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { grid-column: 1 / -1; grid-row: 2; }
+@container (min-width: 520px) {
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { grid-column: 2; grid-row: 1; justify-self: end; flex-wrap: nowrap; }
+}
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track,
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__note { grid-column: 1 / -1; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track { height: 8px; }

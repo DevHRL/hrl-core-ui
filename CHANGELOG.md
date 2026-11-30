@@ -3,6 +3,23 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.1 — 30/11/2026
+
+Corrige `StatCard` con `trend` en la densidad compacta.
+
+- **El fallo**: en una tarjeta de un cuarto de fila (unos 285 px, el Inicio de un área en el Sistema
+  de Reporte Estadístico), la cifra y sus barras ocupaban la columna de la derecha entera. La
+  etiqueta quedaba en 0 px y, como parte palabras (`overflow-wrap: anywhere`), se escribía una
+  letra por línea; el ⓘ se montaba sobre la cifra. En la cómoda no pasaba.
+- **Ahora**: con `trend`, la cifra y sus barras van debajo de la etiqueta, a todo el ancho, como en
+  la cómoda. Solo una tarjeta de 520 px o más las pone a la derecha de la etiqueta.
+- **Para cualquier `StatCard` compacta**: la columna de la etiqueta conserva un mínimo
+  (`min(6rem, 40%)`), así que una cifra ancha nunca la deja en cero.
+- **Catálogo**: historia `Primitivos / StatCard / Con tendencia`, cuatro por fila y una ancha. No
+  existía ninguna con `trend`, y por eso el fallo no se vio al publicar 2.1.0.
+
+Sin cambios de props ni de clases.
+
 ## 2.1.0 — 30/11/2026
 
 Densidad compacta, la de siempre. Las pantallas muestran más datos en una sola vista sin apretar
