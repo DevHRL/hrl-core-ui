@@ -2990,6 +2990,67 @@ body { margin: 0; background: #f1f2f4; }
   /* fin del alto contraste oscuro */
 }
 
+/* ------------------------------------------------------- densidad compacta
+
+   Desde 2.1.0 es la densidad de siempre: rige mientras <html> no lleve
+   data-densidad-hrl="normal", que es lo que escribe la preferencia «Densidad»
+   (src/preferences.js) cuando alguien elige «Cómoda» (el aspecto de 2.0.0).
+   Este bloque, GENERADO desde tokens.json (`compact`), solo cambia medidas:
+   alto de los controles, espaciado, radios y titulares. Lo que cada componente
+   compacta y reacomoda está al final de esta hoja («Densidad compacta:
+   componentes»). */
+:root:not([data-densidad-hrl='normal']) .hrl-nuevo,
+:root:not([data-densidad-hrl='normal']) .hrl-portal {
+  /* DENSIDAD COMPACTA, la de siempre desde 2.1.0: rige mientras <html> no lleve
+     data-densidad-hrl="normal" (preferencia «Densidad» en «Cómoda», el aspecto
+     de 2.0.0). Solo lo que cambia frente a la cómoda: más datos en una sola
+     vista sin apretar la lectura. Los controles miden 36 px con ratón; en una
+     pantalla táctil vuelven a 40/44 (ver tokens.css, «densidad compacta»). */
+  --touch-target: 36px;
+  --touch-target-lg: 40px;
+
+  /* Espaciado compacto: cada separación baja medio escalón (12 a 10, 16 a 14, 24
+     a 20, 32 a 26). */
+  --space-3: 10px;
+  --space-4: 14px;
+  --space-5: 20px;
+  --space-6: 26px;
+
+  /* Radios compactos: esquinas más cortas en botones, campos y tarjetas, sin
+     llegar a recto. La píldora (radius-full) queda solo para lo que es redondo
+     de verdad: avatares, puntos y barras de avance. */
+  --radius: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 9px;
+  --radius-card: 14px;
+  --radius-xl: 10px;
+  --radius-nav: 8px;
+  --radius-tile: 10px;
+
+  /* Tipografía compacta: solo las cifras grandes y los titulares de tarjeta y de
+     diálogo. El texto de lectura (xs a lg) no cambia, el saludo de la cabecera
+     (text-3xl) conserva su tamaño, y todo sigue multiplicado por la preferencia
+     «Tamaño del texto». */
+  --text-xl: calc(1.25rem * var(--hrl-escala-texto, 1));
+  --text-2xl: calc(1.75rem * var(--hrl-escala-texto, 1));
+  --leading-normal: 1.45;
+
+  /* fin de la densidad compacta */
+}
+
+/* El dedo no se achica: en una pantalla táctil la densidad compacta aprieta
+   rellenos y separaciones, pero los controles vuelven a 40/44 px
+   (design.md, objetivo táctil). */
+@media (pointer: coarse) {
+  :root:not([data-densidad-hrl='normal']) .hrl-nuevo,
+  :root:not([data-densidad-hrl='normal']) .hrl-portal {
+    --touch-target: 40px;
+    --touch-target-lg: 44px;
+  }
+}
+
 /* ------------------------------------------------- preferencias de lectura
 
    Las escribe applyPreferences en <html> (src/preferences.js), ya resueltas:
@@ -4487,3 +4548,306 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
   @keyframes hrl-bellRing { from, to { transform: none; } }
   @keyframes hrl-pulsa { from, to { box-shadow: none; } }
 }
+
+/* =====================================================================
+   Densidad compacta: componentes
+
+   Lo que la densidad compacta hace en cada componente, además de los tokens
+   (ver «densidad compacta», más arriba). Todo cuelga de
+   :where(:root:not([data-densidad-hrl='normal'])): el :where() no suma especificidad, así que cada regla pesa
+   lo mismo que la que sobrescribe y gana por ir al final de la hoja; las
+   variantes (plegado, flush, teléfono) siguen mandando sobre la base.
+
+   Dos ideas: menos relleno y menos aire entre bloques, y nada de filas medio
+   vacías. Lo que cabe al lado de otra cosa, va al lado: la descripción de una
+   tarjeta junto a su título, la cifra de un indicador junto a su etiqueta, el
+   estado de la vista junto a su título, y las secciones cortas comparten fila
+   antes.
+   ===================================================================== */
+
+/* --- Menú lateral y barra superior --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-shell { --hrl-menu-ancho: 238px; --hrl-menu-plegado: 72px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar { gap: var(--space-2); padding: 16px 12px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__logo { min-height: 44px; padding: 1px 3px 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-marca { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-marca__escudo { width: 36px; height: 36px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__nav { gap: var(--space-2); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__group-items { gap: 2px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__group-label { padding: 3px 10px 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-nav-item { gap: 10px; min-height: calc(var(--touch-target) + 2px); padding: 0 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-nav-item__badge { padding: 3px 8px; border-radius: var(--radius-sm); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__pie { padding: 5px 5px 5px 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cuenta { min-height: 42px; padding: 3px 3px 3px 10px; gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cuenta__avatar { width: 32px; height: 32px; }
+
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-topbar__row { min-height: 60px; gap: 12px; padding: 8px var(--space-5); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas { padding: 4px; border-radius: var(--radius-lg); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item--on:hover { min-height: calc(var(--touch-target) - 2px); padding-inline: 12px; border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__flecha { border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-content { padding: 20px 0 24px; }
+
+/* --- Cabecera de la vista (el saludo): conserva su fila entera y su
+   tamaño, también en compacta. Solo la acompañan los tokens: separaciones de
+   la escala y esquinas más cortas en el estado y los botones. --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pagehead__estado-icono { border-radius: var(--radius); }
+
+/* --- Cabecera en banda y aviso con Dr. Mochi --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-banda { gap: var(--space-4); padding: var(--space-4) var(--space-5) calc(var(--space-4) + 22px); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-banda__ondas { height: 60px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-banda__lado { gap: var(--space-2); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-banda--aviso .hrl-banda__etiqueta { border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso { gap: var(--space-3) 14px; padding: 14px 18px 14px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__mascota { width: 80px; height: 80px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__globo { padding: 10px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__etiqueta { border-radius: var(--radius-sm); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__titulo { font-size: var(--text-md, 14px); }
+
+/* --- Tarjeta: la descripción va a la derecha del título mientras quepa. --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section { padding: 18px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section--flush { padding: 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section--flush > .hrl-section__head { padding: 18px 20px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section__head { gap: 8px 12px; margin-bottom: 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section__textos { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section__title { font-size: var(--text-md, 14px); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section__subtitle { margin: 2px 0 0; }
+
+/* --- Indicador: la cifra a la derecha de su etiqueta; la barra y la nota,
+   debajo, a todo el ancho. --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 16px 18px;
+}
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__top { grid-column: 1; grid-row: 1; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat > .hrl-stat__value,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { grid-column: 2; grid-row: 1; justify-self: end; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__cuerpo { flex-wrap: nowrap; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__note { grid-column: 1 / -1; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track { height: 8px; }
+
+/* --- Campos, filtros y botones --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field { gap: 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__label { gap: 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__wrap { padding: 0 12px; gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__ver { min-height: 28px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-filtros-barra { gap: 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-filtros-barra__acciones { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-chips-consulta { margin-top: 12px; gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-btn { gap: 8px; padding: 0 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-btn-mini { gap: 6px; padding: 5px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-input-mini,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-select-mini { padding: 0 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-segmentos { padding: 4px; border-radius: var(--radius-lg); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-segmentos__opcion { min-height: calc(var(--touch-target) - 4px); border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tabs { margin: 0 0 16px; padding: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tabs__btn { gap: 8px; min-height: calc(var(--touch-target) - 2px); padding: 0 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-badge { padding: 4px 10px 4px 6px; border-radius: var(--radius-sm); }
+
+/* --- Tablas y paginación --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-table thead th { padding: 8px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-table tbody td { padding: 8px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-table__empty { padding: 26px 12px !important; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-skeleton-fila td { padding: 10px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-legend { gap: 14px; padding: 10px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag { gap: 10px 14px; padding: 10px 18px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag__pages { gap: 3px; padding: 3px; border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag__btn { min-height: calc(var(--touch-target) - 4px); padding: 0 10px; border-radius: var(--radius-sm); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag__tamano select { min-height: calc(var(--touch-target) - 4px); }
+
+/* Con ratón, los botones de una fila no fijan su alto: 30 px (WCAG 2.5.8
+   pide 24). Con el dedo conservan el objetivo táctil. */
+@media (pointer: fine) {
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-table td .hrl-iconbtn,
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-table td .hrl-accion { width: 30px; height: 30px; min-height: 0; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-table td .hrl-btn,
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-table td .hrl-btn-mini { min-height: 30px; }
+}
+
+/* --- Gráficos: algo más bajos; una serie de barras no necesita 220 px. --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__lienzo { max-height: 190px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__eje { padding-bottom: 22px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-ranking { gap: 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-embudo__etapa { gap: 6px; padding: 14px 16px; }
+
+/* --- Avisos, vacíos y carga --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-error,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-aviso-info { gap: 10px; padding: 12px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-aviso { gap: 12px; padding: 14px 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-aviso p { margin-top: 2px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-empty { gap: 10px; padding: 42px 26px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-empty__icon { width: 56px; height: 56px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cargando { gap: 12px; padding: 24px 18px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-toast { gap: 10px; padding: 10px 16px; }
+
+/* --- Diálogos, cajones y menús --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal-overlay { padding: 26px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__head { gap: 14px; padding: 20px 54px 14px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal--sin-cerrar .hrl-modal__head { padding-right: 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__body { padding: 16px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__foot { gap: 10px; padding: 14px 20px 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-detalle { gap: 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-detalle__cabecera { gap: 12px; padding: 18px 52px 16px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-campos { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-campos > div { padding: 10px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-bloque { padding: 12px 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-hist__fila { padding: 10px 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__head { gap: 10px; padding: 18px 14px 12px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__tabs { border-radius: var(--radius-lg); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tab { min-height: 34px; border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__foot { padding: 12px 18px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__cuerpo { gap: 18px; padding: 18px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-menu { padding: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-menu__item { gap: 10px; padding: 0 12px; }
+
+/* --- Pasos, calendario y agenda --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pasos { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-paso { gap: 10px; padding: 8px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal__rejilla { gap: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal__dia { min-height: 46px; padding: 4px 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos__rejilla { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupo { padding: 4px 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__fija { padding: 5px 10px !important; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__tabla td { padding: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__recurso { padding: 8px 12px; }
+
+/* --- Maquetación: las secciones cortas de Mosaic comparten fila antes
+   (columnas del 85 % del mínimo pedido). --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mosaico { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--hrl-mosaico-min, 420px) * 0.85)), 1fr)); }
+
+/* =========================================================== el resto del kit
+   Cada medida escrita a mano que no sale de un token tiene aquí su versión
+   compacta. Lo decorativo (puntos, flechas de los tooltips, la palanca del
+   interruptor, tamaños de avatar elegidos por prop) no cambia. */
+
+/* --- Indicador, etiqueta, campo y tarjeta --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__top { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__label--info { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-badge { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__control { padding: 0 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__ver { width: 30px; margin-right: -5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-field__error { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-check { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-section__acciones { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-saltar { padding: 10px 14px; }
+
+/* --- Menú lateral: grupos, pie y plegado --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__section-label { padding: 3px 10px 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__group { gap: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__group-toggle { padding: 0 10px 0 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__group-toggle .hrl-sidebar__group-label { padding-bottom: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-sidebar__pie { gap: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-sidebar { padding-inline: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-sidebar__pie { padding: 5px 0; }
+@media (max-width: 899px) {
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-sidebar { padding-inline: 12px; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-nav-item { gap: 10px; padding: 0 12px; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-cuenta { padding-inline: 10px; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-sidebar__pie { padding: 5px 5px 5px 0; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-shell--plegado .hrl-sidebar__logo { padding-inline: 3px; }
+}
+
+/* --- Barra superior --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas-marco { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item--on { padding-inline: 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-topbar__acciones { gap: 8px; margin-right: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-btn--mini { padding: 0 12px; }
+
+/* --- Cajones: notificaciones y perfil --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__link { padding: 5px 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__tabs { margin: 0 18px 10px; padding: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tab { gap: 8px; padding: 0 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tab__count { padding: 2px 6px; border-radius: var(--radius-sm); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-drawer__btn { padding: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__head { gap: 5px; padding: 6px 20px 20px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__ring { width: 92px; height: 92px; padding: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__name { margin-top: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__menu { padding: 8px 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__item { gap: 12px; padding: 10px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-profile__foot { padding: 14px 18px 18px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-signout { padding: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__datos { gap: 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__datos dt { margin-bottom: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__accion { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__form { gap: 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-perfil__nota { padding-top: 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tema { gap: 14px; padding: 12px 14px; }
+
+/* --- Tablas, tooltips y paginación --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-table__head-cell { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-table thead tr.hrl-table__grupos th { padding-block: 8px 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-legend span { gap: 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tip { padding: 6px 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-datatip__caja { padding: 8px 12px 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag__tamano { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-pag__tamano select { padding: 0 5px; }
+
+/* --- Diálogos y avisos --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__cerrar { top: 12px; right: 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__subtitle { margin: 5px 0 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal-overlay--full { padding: 14px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal--full { height: calc(100dvh - 24px); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-modal__paginacion-superior .hrl-pag { margin-bottom: 14px; padding: 0 0 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-toast { bottom: 24px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-menu__separador { margin: 4px 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-detalle__sello { width: 40px; min-height: 40px; border-radius: var(--radius-lg); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-detalle__titulo { margin: 6px 0 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-detalle__sub { margin: 4px 0 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-campos__k { margin-bottom: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-bloque__titulo { margin-bottom: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-hist__titulo { margin: 0 0 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-hist__fila { gap: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-hist__marca { gap: 5px; padding: 2px 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__etiqueta { gap: 5px; margin-bottom: 5px; padding: 3px 8px 3px 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-mochi-aviso__detalle { margin: 3px 0 0; }
+
+/* --- Gráficos --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__lienzo { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__col { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__pila { border-radius: 4px 4px 0 0; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__etiqueta { padding-top: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__vacio { padding: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-barras__hueco { padding-bottom: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-accion { border-radius: var(--radius); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-embudo__flecha { padding: 0 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-embudo__rotulo { padding: 3px 8px; border-radius: var(--radius-sm); }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-ranking__fila { gap: 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-ranking__alto { gap: 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-ranking__nombre { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-capacidad { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-capacidad__barra { height: 8px; }
+
+/* --- Pasos, tira, calendario y agenda --- */
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-paso__num { min-width: 24px; min-height: 24px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-paso__nota { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-trayecto__paso { padding: 0 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-trayecto__circulo { margin-bottom: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tira { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-tira__item { padding: 0 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal__semana { gap: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal__leyenda { gap: 5px 12px; padding-top: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cal__muestra { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos { gap: 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupo { gap: 2px 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos__leyenda,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__leyenda { gap: 5px 12px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos__muestra,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__muestra { gap: 5px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos__cuadro.hrl-cupo,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-cupos__cuadro { border-radius: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol { gap: 10px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__tabla th { padding: 4px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__celda { gap: 3px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__turno { height: 26px; padding: 0 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-rol__vacio { padding: 16px !important; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda { gap: 10px; --agenda-carril: 42px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__pista { margin: 0 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__fila--eje .hrl-agenda__pista { min-height: 28px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__marca { top: 6px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__bloque { margin-top: 4px; padding: 2px 8px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-agenda__vacio { padding: 16px; }

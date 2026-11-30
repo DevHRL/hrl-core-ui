@@ -77,7 +77,7 @@ function DetailDialog({
             ] })
           ] }),
           /* @__PURE__ */ jsx("div", { className: "hrl-modal__body", children: /* @__PURE__ */ jsxs("div", { className: "hrl-detalle", children: [
-            /* @__PURE__ */ jsxs("div", { style: { display: "flex", flexDirection: "column", gap: 16 }, children: [
+            /* @__PURE__ */ jsxs("div", { style: { display: "flex", flexDirection: "column", gap: "var(--space-4)" }, children: [
               /* @__PURE__ */ jsx("div", { className: "hrl-campos", children: fields }),
               /* @__PURE__ */ jsxs("div", { className: "hrl-bloque", style: { "--tono": tone, "--tono-texto": toneText }, children: [
                 /* @__PURE__ */ jsx("span", { className: "hrl-bloque__titulo", children: block.title }),

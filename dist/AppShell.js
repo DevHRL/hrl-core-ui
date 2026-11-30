@@ -163,8 +163,10 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
             className: "hrl-notif-row",
             style: {
               display: "flex",
-              gap: 14,
-              padding: "16px 20px",
+              /* De la escala (14 y 16/20 px en cómoda): la densidad compacta
+                 también aprieta las notificaciones. */
+              gap: "calc(var(--space-3) + 2px)",
+              padding: "var(--space-4) calc(var(--space-4) + 4px)",
               borderBottom: "1px dashed var(--border)",
               background: n.unread ? "var(--info-soft)" : "transparent",
               animation: `hrl-rowIn .4s var(--ease) both`,
@@ -233,6 +235,10 @@ const CONTRASTES = [
 ];
 const NOMBRE_CONTRASTE = { system: "como el sistema", standard: "est\xE1ndar", high: "alto" };
 const TAMANOS_TEXTO = [1, 1.15, 1.3, 1.5];
+const DENSIDADES = [
+  { value: "compact", label: "Compacta" },
+  { value: "comfortable", label: "C\xF3moda" }
+];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const [anuncio, setAnuncio] = useState("");
@@ -276,6 +282,22 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           onChange: (v) => {
             onPrefs({ textScale: v });
             setAnuncio(`Texto al ${porcentaje(v)}`);
+          }
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+      /* @__PURE__ */ jsx("p", { className: "hrl-pref__nombre", children: "Densidad" }),
+      /* @__PURE__ */ jsx("p", { className: "hrl-pref__ayuda", children: "Compacta muestra m\xE1s datos en una sola vista. C\xF3moda da m\xE1s aire a tarjetas, filas y controles. El texto no cambia." }),
+      /* @__PURE__ */ jsx(
+        SegmentedControl,
+        {
+          label: "Densidad",
+          options: DENSIDADES,
+          value: prefs.density,
+          onChange: (v) => {
+            onPrefs({ density: v });
+            setAnuncio(v === "compact" ? "Densidad compacta" : "Densidad c\xF3moda");
           }
         }
       )
