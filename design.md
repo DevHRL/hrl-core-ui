@@ -193,8 +193,35 @@ La convención que el kit muestra y las aplicaciones aplican:
 
 ### 3.5 Objetivos táctiles
 
-Mínimo **40 px** de alto en cualquier control interactivo (`--touch-target`);
-44 px (`--touch-target-lg`) en acciones principales o de uso frecuente.
+En una pantalla táctil (`pointer: coarse`), mínimo **40 px** de alto en cualquier
+control interactivo (`--touch-target`) y 44 px (`--touch-target-lg`) en acciones
+principales o de uso frecuente, en cualquier densidad.
+
+Con ratón, la densidad compacta (la de siempre desde 2.1.0) baja esos tokens a
+**36 / 40 px**, y los botones de icono dentro de una fila de tabla a 30 px. Nunca
+por debajo de 24 px (WCAG 2.5.8). Un control nuevo toma su alto de
+`--touch-target`, no de un número: así sigue a la densidad y vuelve a 40 px con el
+dedo sin escribir nada.
+
+### 3.5.1 Densidad
+
+Dos densidades, elegidas por la preferencia `density` (`usePreferences`, o
+«Densidad» en la personalización de `AppShell`):
+
+- **Compacta** (por defecto): rellenos, separaciones, alto de controles y de filas
+  medio escalón por debajo; esquinas más cortas; cifras grandes y titulares de
+  tarjeta más bajos; y lo que cabe va lado a lado (la cifra de `StatCard` junto a
+  su etiqueta, la descripción de `Card` junto a su título, más secciones por fila
+  en `Mosaic`). El saludo de la cabecera (`PageHeader`) conserva su fila y sus
+  36 px, y el texto de lectura no cambia.
+- **Cómoda**: el aspecto de 2.0.0. Se activa con `data-densidad-hrl="normal"` en
+  `<html>`, que es lo que escribe la preferencia.
+
+Las medidas de la densidad son tokens (`compact` en `tokens.json`) más una capa
+por componente al final de `tokens.css` («Densidad compacta: componentes»). Un
+componente nuevo que escriba un relleno o un alto a mano lleva ahí su versión
+compacta; si usa la escala (`--space-*`, `--radius*`, `--touch-target`), ya la
+tiene.
 
 ### 3.6 Accesibilidad mínima
 
@@ -237,9 +264,11 @@ Las escalas que un componente debe usar en vez de un valor suelto:
 
 | Qué | Tokens |
 |---|---|
-| Tamaño de fuente | `--text-xs` 11 · `sm` 12.5 · `base` 13.5 · `md` 14 · `lg` 17 · `xl` 22 · `2xl` 32 · `3xl` 36 |
+| Tamaño de fuente | `--text-xs` 11 · `sm` 12.5 · `base` 13.5 · `md` 14 · `lg` 17 · `xl` 20 · `2xl` 28 · `3xl` 36 (en cómoda, `xl` 22 y `2xl` 32) |
 | Familia | `--font-sans`, `--font-mono` |
-| Radio | `--radius-xs/sm/md`, `--radius` (12), `--radius-nav` (13), `--radius-lg` (14), `--radius-xl` (18), `--radius-tile` (18), `--radius-card` (22), `--radius-full` |
+| Radio | `--radius-xs/sm/md`, `--radius` (8), `--radius-nav` (8), `--radius-lg` (9), `--radius-xl` (10), `--radius-tile` (10), `--radius-card` (14), `--radius-full` · en cómoda 12 · 13 · 14 · 18 · 18 · 22 |
+| Espaciado | `--space-1` … `--space-6`: 4 · 8 · 10 · 14 · 20 · 26 px; en cómoda 4 · 8 · 12 · 16 · 24 · 32 |
+| Táctil | `--touch-target` 36 · `--touch-target-lg` 40 con ratón; 40 · 44 con el dedo o en cómoda |
 | Movimiento | `--duration-fast/base/slow`, `--ease`, `--transition-fast/base/slow` |
 
 El tema oscuro solo redefine lo que cambia; el resto se resuelve por cascada. Un

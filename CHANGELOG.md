@@ -3,6 +3,54 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.0 — 30/11/2026
+
+Densidad compacta, la de siempre. Las pantallas muestran más datos en una sola vista sin apretar
+la lectura: rellenos, separaciones, alto de controles y de filas bajan medio escalón, las esquinas
+se acortan y lo que cabe va lado a lado. Cambia el aspecto de cada sistema sin tocar su código; no
+se quitó ni se renombró nada, y quien prefiera el aspecto de 2.0.0 lo recupera con una preferencia.
+
+**Cuánto cambia** (con ratón, en un monitor de 1440 px)
+
+- Fila de tabla: de 63 a 47 px (celdas de 11 × 14 a 8 × 12; botón de icono de la fila, 30 px).
+- Controles: `--touch-target` de 40 a 36 px y `--touch-target-lg` de 44 a 40. **Con el dedo
+  (`pointer: coarse`) siguen en 40/44.**
+- Espaciado: `--space-3…6` de 12 · 16 · 24 · 32 a 10 · 14 · 20 · 26 px.
+- Radios: tarjeta de 22 a 14 px, botón y campo de 12 a 8, y el resto en proporción. Las píldoras de
+  las vistas, la paginación, los selectores y las etiquetas pasan a esquina corta.
+- Cifras grandes (`--text-2xl`) de 32 a 28 px y `--text-xl` de 22 a 20. El texto de lectura no
+  cambia, y el saludo de la cabecera (`PageHeader`, `--text-3xl`) conserva sus 36 px y su fila.
+- Menú lateral de 252 a 238 px; barra superior de 68 a 60 px.
+- La pantalla de ejemplo del catálogo (`Fundamentos / Densidad`) pasa de 1605 a 1254 px de alto.
+
+**Lado a lado en vez de debajo**
+
+- `StatCard`: la cifra va a la derecha de su etiqueta; la barra y la nota, debajo a todo el ancho.
+- `Card`: la descripción va junto al título mientras quepa.
+- `Mosaic`: las secciones cortas comparten fila antes (columnas del 85 % del mínimo pedido).
+- Gráficos de barras más bajos (hasta 190 px).
+
+**Todos los componentes**
+
+Cada medida escrita a mano tiene su versión compacta (`tokens.css`, «Densidad compacta:
+componentes»): menú lateral, barra, cajones, tablas, paginación, diálogos, avisos, gráficos, pasos,
+calendario, agenda, cupos y rol. Las notificaciones de `AppShell` y `DetailDialog` dejan sus
+separaciones fijas y toman la escala. Lo decorativo (puntos, flechas de los tooltips, la palanca
+del interruptor, los tamaños de `Avatar`) no cambia.
+
+**Para volver al aspecto de 2.0.0**
+
+- Preferencia nueva `density`: `'compact'` (por defecto) · `'comfortable'`, en
+  `usePreferences` / `applyPreferences`. En `AppShell`, «Densidad» en la personalización, junto
+  al contraste y el tamaño del texto; se recuerda con `preferencesKey`.
+- Sin `AppShell`: `data-densidad-hrl="normal"` en `<html>`.
+- Tokens nuevos: el grupo `compact` de `tokens.json`, generado en `tokens.css`.
+
+**Catálogo**
+
+- `Fundamentos / Densidad`: la aplicación completa en las dos densidades, y las dos lado a lado.
+- Interruptor «Antes · v2.0.0 / Después · compacta» abajo a la derecha de cada historia (Shift+D).
+
 ## 2.0.0 — 27/11/2026
 
 Tooltips menos invasivos y menos movimiento. Es mayor por lo que cambia en la pantalla de cada

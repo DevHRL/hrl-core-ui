@@ -228,8 +228,10 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
               className="hrl-notif-row"
               style={{
                 display: 'flex',
-                gap: 14,
-                padding: '16px 20px',
+                /* De la escala (14 y 16/20 px en cómoda): la densidad compacta
+                   también aprieta las notificaciones. */
+                gap: 'calc(var(--space-3) + 2px)',
+                padding: 'var(--space-4) calc(var(--space-4) + 4px)',
                 borderBottom: '1px dashed var(--border)',
                 background: n.unread ? 'var(--info-soft)' : 'transparent',
                 animation: `hrl-rowIn .4s var(--ease) both`,
@@ -308,10 +310,14 @@ const CONTRASTES = [
 ];
 const NOMBRE_CONTRASTE = { system: 'como el sistema', standard: 'estándar', high: 'alto' };
 const TAMANOS_TEXTO = [1, 1.15, 1.3, 1.5];
+const DENSIDADES = [
+  { value: 'compact', label: 'Compacta' },
+  { value: 'comfortable', label: 'Cómoda' },
+];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 
-/* Apariencia y accesibilidad: modo oscuro, contraste, tamaño del texto y
-   subrayado de enlaces. Todo se aplica al instante —el cambio es su propia
+/* Apariencia y accesibilidad: modo oscuro, contraste, tamaño del texto,
+   densidad y subrayado de enlaces. Todo se aplica al instante —el cambio es su propia
    vista previa— y una región aria-live dice qué cambió sin mover el foco.
    No hay interruptor de animaciones (se probó en 2.0.0 y se retiró el
    27/11/2026): el kit solo anima lo que responde a una acción, y quien no
@@ -357,6 +363,20 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           onChange={(v) => {
             onPrefs({ textScale: v });
             setAnuncio(`Texto al ${porcentaje(v)}`);
+          }}
+        />
+      </div>
+
+      <div className="hrl-pref__opcion">
+        <p className="hrl-pref__nombre">Densidad</p>
+        <p className="hrl-pref__ayuda">Compacta muestra más datos en una sola vista. Cómoda da más aire a tarjetas, filas y controles. El texto no cambia.</p>
+        <SegmentedControl
+          label="Densidad"
+          options={DENSIDADES}
+          value={prefs.density}
+          onChange={(v) => {
+            onPrefs({ density: v });
+            setAnuncio(v === 'compact' ? 'Densidad compacta' : 'Densidad cómoda');
           }}
         />
       </div>
@@ -444,8 +464,8 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
      primaryAction  { icon, label, description?, onClick }: botón de crear al
                inicio de la barra (opcional)
      themeKey  clave con la que se recuerda el modo oscuro
-     preferencesKey  clave de contraste, tamaño del texto y subrayado de
-               enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
+     preferencesKey  clave de contraste, tamaño del texto, densidad y
+               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
    Exportado para que la aplicación lleve el foco ahí al cambiar de pantalla. */
 export const ID_CONTENIDO = 'contenido-principal';

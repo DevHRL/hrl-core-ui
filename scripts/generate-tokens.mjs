@@ -97,6 +97,16 @@ cssNuevo = reemplazarEntre(
   bloqueGrupos(data.darkHigh?.groups ?? []),
 );
 
+/* Densidad compacta, la de siempre desde 2.1.0 (la preferencia «Densidad» en
+   «Cómoda» la apaga): solo sobrescribe las medidas que cambian. El resto de la capa compacta (rellenos y acomodo de cada
+   componente) está escrita a mano al final de tokens.css. */
+cssNuevo = reemplazarEntre(
+  cssNuevo,
+  ":root:not([data-densidad-hrl='normal']) .hrl-nuevo," + LF + ":root:not([data-densidad-hrl='normal']) .hrl-portal {" + LF,
+  LF + LF + '  /* fin de la densidad compacta */',
+  bloqueGrupos(data.compact?.groups ?? []),
+);
+
 writeFileSync('tokens.css', cssNuevo.split(LF).join(finDeLinea));
 
 // --------------------------------------------------------------------------

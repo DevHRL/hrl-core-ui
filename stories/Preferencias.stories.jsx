@@ -14,7 +14,7 @@ import {
 
 export default { title: 'Fundamentos / Preferencias' };
 
-/* Las tres preferencias de lectura del perfil (AppShell), aplicadas en vivo
+/* Las preferencias de lectura del perfil (AppShell), aplicadas en vivo
    sobre todo el catálogo. Se recuerdan en este navegador con una clave propia
    del catálogo, así que no tocan las de ningún sistema. */
 export const EnVivo = () => {
@@ -39,6 +39,15 @@ export const EnVivo = () => {
             value={prefs.textScale}
             onChange={(v) => cambiar({ textScale: v })}
             options={[1, 1.15, 1.3, 1.5].map((n) => ({ value: n, label: `${Math.round(n * 100)} %` }))}
+          />
+          <SegmentedControl
+            label="Densidad"
+            value={prefs.density}
+            onChange={(v) => cambiar({ density: v })}
+            options={[
+              { value: 'compact', label: 'Compacta' },
+              { value: 'comfortable', label: 'Cómoda' },
+            ]}
           />
           <Switch label="Subrayar enlaces" checked={prefs.underlineLinks} onChange={(v) => cambiar({ underlineLinks: v })} />
           {cambiado && (

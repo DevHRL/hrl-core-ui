@@ -42,15 +42,23 @@ pantalla de ingreso y el logo del hospital **sí** son del kit (ver §5).
 | Estado | `--destructive` `--destructive-foreground` `--destructive-text` `--success` `--success-text` `--warning` `--warning-fg` `--info` `--info-fg` |
 | Fondos tenidos | `--info-soft` `--success-soft` `--warning-soft` `--destructive-soft` `--neutral-soft` |
 | Formulario | `--border` `--input` `--input-border` `--ring` |
-| Radios | `--radius` (12px) `--radius-xs` `-sm` `-md` `-nav` (13) `-lg` (14) `-xl` `-tile` (18) `-card` (22) `-full` |
+| Radios | `--radius` (8px) `--radius-xs` `-sm` `-md` `-nav` (8) `-lg` (9) `-xl` `-tile` (10) `-card` (14) `-full` · en cómoda 12 · 13 · 14 · 18 · 22 |
 | Sombras | `--shadow-sm` `--shadow-md` `--shadow-lg` `--shadow-overlay` |
 | Tipografía | `--font-sans` (Plus Jakarta Sans) `--font-mono` · `--text-xs` … `--text-3xl` (36 px, el título de página) · `--weight-*` (hasta `extrabold`, 800) · `--leading-*` |
 | Movimiento | `--ease` `--duration-fast|base|slow` `--transition-fast|base|slow` |
-| Táctil | `--touch-target` (40px) `--touch-target-lg` (44px) |
-| Espaciado | `--space-1` … `--space-6` (4 · 8 · 12 · 16 · 24 · 32 px). Las separaciones entre bloques salen de aquí; `Stack` y `Grid` las usan por ti. |
+| Táctil | `--touch-target` (36px con ratón; 40px con el dedo o en cómoda) `--touch-target-lg` (40px; 44px) |
+| Espaciado | `--space-1` … `--space-6` (4 · 8 · 10 · 14 · 20 · 26 px; en cómoda 4 · 8 · 12 · 16 · 24 · 32). Las separaciones entre bloques salen de aquí; `Stack` y `Grid` las usan por ti. |
 
 El modo oscuro redefine **solo tokens**, nunca reglas. Se activa con
 `data-tema-hrl="oscuro"` en `<html>`; lo gestiona `applyTheme()`.
+
+**Densidad.** Desde 2.1.0 el kit es **compacto** por defecto: más datos en una sola
+vista, esquinas más cortas, y lo que cabe va lado a lado (la cifra de `StatCard`
+junto a su etiqueta, la descripción de `Card` junto a su título). La preferencia
+`density` (`'compact'` · `'comfortable'`) de `usePreferences` —«Densidad» en la
+personalización de `AppShell`— vuelve al aspecto de 2.0.0 escribiendo
+`data-densidad-hrl="normal"` en `<html>`. No hay que hacer nada para tener la
+compacta.
 
 ```js
 import { preset, token, literalColor, tokensToCss } from '@/core-ui';
@@ -152,7 +160,7 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 
 | Componente | Props |
 |---|---|
-| `AppShell` | `navItems` `{id,label,icon,group?,badge?,href?}[]` · `collapsibleGroups` (títulos de `group` que se pliegan con un clic en su rótulo; se abren solos si contienen `active`) · `active` · `onSelect` · `title` · `subtitle` · `breadcrumbs` · `date` (la fecha bajo la ruta) · `actions` · `banner` `{status?,actions?,clock?,mascot?}` (el estado, sus acciones y la hora van a la cabecera; `mascot` ya no se dibuja) · `primaryAction` `{icon,label,description?,onClick}` (el botón verde agua al inicio de la barra) · `tabs` `{items:{id,label}[],active,onSelect,label?}` (las vistas de la sección, en la píldora del centro de la barra) · `user` `{name,email?,role?,avatar?}` (al pie del menú lateral, con un botón de cerrar sesión al lado; con `accountItems` el perfil abre un menú con ellos) · `accountItems` (ítems de `DropdownMenu` propios del sistema) · `notice` (nodo bajo la cabecera: `MascotAlert`) · `logo` (por defecto el escudo con el nombre del hospital y `brand`; `null` lo quita) · `brand` (nombre del sistema; el kit no lo sabe) · `themeKey` · `preferencesKey` (contraste, tamaño del texto, subrayar enlaces; se eligen en el cajón del perfil, junto al modo oscuro) · `notifications` · `onSignOut` · `children`. Menú blanco: el módulo activo va relleno en verde agua. Plegado, quedan el escudo, los iconos y el avatar, con tooltip. · El contenido es `<main id={ID_CONTENIDO}>` (exportado; enfóquelo al cambiar de pantalla) con enlace «Saltar al contenido». Por debajo de 900 px el menú es un cajón |
+| `AppShell` | `navItems` `{id,label,icon,group?,badge?,href?}[]` · `collapsibleGroups` (títulos de `group` que se pliegan con un clic en su rótulo; se abren solos si contienen `active`) · `active` · `onSelect` · `title` · `subtitle` · `breadcrumbs` · `date` (la fecha bajo la ruta) · `actions` · `banner` `{status?,actions?,clock?,mascot?}` (el estado, sus acciones y la hora van a la cabecera; `mascot` ya no se dibuja) · `primaryAction` `{icon,label,description?,onClick}` (el botón verde agua al inicio de la barra) · `tabs` `{items:{id,label}[],active,onSelect,label?}` (las vistas de la sección, en la píldora del centro de la barra) · `user` `{name,email?,role?,avatar?}` (al pie del menú lateral, con un botón de cerrar sesión al lado; con `accountItems` el perfil abre un menú con ellos) · `accountItems` (ítems de `DropdownMenu` propios del sistema) · `notice` (nodo bajo la cabecera: `MascotAlert`) · `logo` (por defecto el escudo con el nombre del hospital y `brand`; `null` lo quita) · `brand` (nombre del sistema; el kit no lo sabe) · `themeKey` · `preferencesKey` (contraste, tamaño del texto, densidad, subrayar enlaces; se eligen en el cajón de personalización, junto al modo oscuro) · `notifications` · `onSignOut` · `children`. Menú blanco: el módulo activo va relleno en verde agua. Plegado, quedan el escudo, los iconos y el avatar, con tooltip. · El contenido es `<main id={ID_CONTENIDO}>` (exportado; enfóquelo al cambiar de pantalla) con enlace «Saltar al contenido». Por debajo de 900 px el menú es un cajón |
 | `Stack` | `direction` column·row · `gap` 1…6 (escala `--space-*`) · `align` start·center·end·stretch·baseline · `justify` start·center·end·between · `wrap` · `as`. Una fila o columna con separación fija: reemplaza `style={{ display: 'flex', gap }}`. |
 | `Grid` | `min` (px, 240 por defecto: cuantas celdas quepan) · `columns` (número fijo; sustituye a `min`) · `gap` 1…6 · `as`. |
 | `Mosaic` | `min` (px, 420 por defecto) · `gap` 1…6 · `stacked` (una debajo de otra) · `as`. Las secciones de una página, acomodadas solas: las `Card` cortas comparten fila; las que traen tabla, calendario, pasos o tira (o `wide`), y lo que no es tarjeta, ocupan la fila entera; una fila incompleta se reparte el ancho. |
@@ -174,6 +182,7 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 | `useExpandedRows()` | Filas desplegables con fase de cierre, para tablas con detalle. |
 | `useFloatingTip()` | Tooltip único compartido por muchos objetivos (miles de celdas). |
 | `readTheme(key)` / `applyTheme(tema, key)` | Modo claro/oscuro. La clave de almacenamiento es un parámetro: `hrl_theme` por defecto. |
+| `usePreferences(key)` / `applyPreferences(prefs, key)` | Preferencias de lectura: `contrast` (system·standard·high), `textScale` (1·1.15·1.3·1.5), `density` (compact·comfortable) y `underlineLinks`. `AppShell` ya las usa con `preferencesKey`. |
 | `memoize(key, fn)` / `invalidate(prefix)` | Caché de promesas por clave, viva durante la sesión. |
 | `sortRows(rows, sort, columns)` | Orden estable respetando `numeric`. |
 | `variants(base, map, defaults)` / `cx(...)` | Variantes de clase y unión condicional. |
