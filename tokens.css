@@ -2197,6 +2197,14 @@ body { margin: 0; background: #f1f2f4; }
 }
 
 .hrl-aviso svg { flex: 0 0 auto; margin-top: 1px; }
+
+/* Alert (2.1.2): el texto conserva 14rem de lectura; si no cabe junto a la acción,
+   la acción baja a su propia línea, a la derecha. Antes el cuerpo era `flex: 1`
+   (base 0) en una fila sin salto, y en una tarjeta angosta el texto quedaba en una
+   columna de una palabra junto al botón. */
+.hrl-alerta { flex-wrap: wrap; }
+.hrl-alerta__cuerpo { flex: 1 1 14rem; min-width: 0; }
+.hrl-alerta__accion { flex: 0 0 auto; margin-left: auto; }
 .hrl-aviso strong { display: block; font-size: var(--text-md, 14px); font-weight: 700; }
 .hrl-aviso p { margin: 5px 0 0; font-size: var(--text-base, 13.5px); line-height: 1.5; }
 
@@ -2638,8 +2646,10 @@ body { margin: 0; background: #f1f2f4; }
 }
 
 .hrl-ranking__alto { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.hrl-ranking__nombre { display: inline-flex; align-items: center; gap: 9px; font-size: var(--text-base, 13.5px); font-weight: 600; }
-.hrl-ranking__valor { font-size: var(--text-md, 14px); font-weight: 700; }
+.hrl-ranking__nombre { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-size: var(--text-base, 13.5px); font-weight: 600; }
+/* La cifra no se parte (2.1.2): «4,192 kg» dejaba la unidad en otra línea en una
+   tarjeta angosta. Lo que se acomoda es el nombre. */
+.hrl-ranking__valor { flex: 0 0 auto; white-space: nowrap; font-size: var(--text-md, 14px); font-weight: 700; }
 
 /* ------------------------------------------------------------ Carga en curso */
 

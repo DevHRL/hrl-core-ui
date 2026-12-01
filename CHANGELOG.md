@@ -3,6 +3,24 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.2 — 01/12/2026
+
+Dos componentes que se apretaban en una tarjeta angosta. Los encontró un recorrido por el Sistema de
+Reporte Estadístico en la densidad compacta, donde el mosaico pone tres tarjetas por fila; en 2.0.0
+iban de a dos y no se notaba.
+
+- **`Alert` con `action`**: el texto conserva 14rem de lectura. Si no cabe junto a la acción, la
+  acción baja a su propia línea, a la derecha. Antes el cuerpo era `flex: 1` (base 0) en una fila
+  sin salto: en una tarjeta de un tercio de fila el texto quedaba en 109 px, una palabra por línea,
+  junto al botón. El aviso lleva ahora las clases `hrl-alerta`, `hrl-alerta__cuerpo` y
+  `hrl-alerta__accion` (la acción va envuelta en su `div`); `.hrl-aviso`, `.hrl-aviso-info` y
+  `.hrl-error` no cambian, porque también se usan solas.
+- **`Ranking`**: la cifra no se parte («4,192 kg» dejaba la unidad en otra línea); lo que se
+  acomoda es el nombre.
+- **Catálogo**: historias `Primitivos / Alert / Con acción angosta` y `Charts / Ranking angosto`.
+
+Sin cambios de props.
+
 ## 2.1.1 — 30/11/2026
 
 Corrige `StatCard` con `trend` en la densidad compacta.
