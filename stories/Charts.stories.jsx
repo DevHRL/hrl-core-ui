@@ -56,4 +56,18 @@ export const RankingBasico = () => (
   />
 );
 
+/* Nombres largos en una tarjeta angosta: el nombre se acomoda y la cifra no se parte. */
+export const RankingAngosto = () => (
+  <div style={{ maxWidth: 300 }}>
+    <Ranking
+      rows={[
+        { name: 'Centro quirúrgico, UCI Cirugía y Cirugía', value: 4192, color: 'var(--primary)' },
+        { name: 'Medicina general, UCI y Quemados', value: 3580, color: 'var(--primary)' },
+        { name: 'Neonatología y alojamiento conjunto', value: 796, color: 'var(--primary)' },
+      ]}
+      format={(n) => `${n.toLocaleString('es-PE')} kg`}
+    />
+  </div>
+);
+
 export const Division = () => <SplitBar value={68} total={100} color="var(--success)" />;
