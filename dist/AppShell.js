@@ -4,6 +4,7 @@ import { Sprite, Icon } from "./icons.js";
 import { EmptyState } from "./EmptyState.js";
 import { HrlLogo } from "./HrlLogo.js";
 import { PageHeader } from "./PageHeader.js";
+import { Enlace } from "./Enlace.js";
 import { Tooltip } from "./Tooltip.js";
 import { readTheme, applyTheme } from "./theme.js";
 import { usePreferences, PREFERENCE_DEFAULTS } from "./preferences.js";
@@ -62,7 +63,7 @@ function useGruposAbiertos(navItems, active, collapsibleGroups) {
   }, []);
   return [abiertos, alternar];
 }
-const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado, collapsibleGroups = [], linkComponent }) {
   const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
   const idBase = useId();
   return /* @__PURE__ */ jsx("nav", { className: "hrl-sidebar__nav", children: agrupar(navItems).map((sec, i) => {
@@ -85,12 +86,13 @@ const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plega
         }
       ) : sec.title && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__group-label", children: sec.title }),
       /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__group-items", id: idLista, hidden: !abierto, children: sec.items.map((item) => {
-        const Etiqueta = item.href ? "a" : "button";
+        const Etiqueta = item.href ? Enlace : "button";
         const boton = /* @__PURE__ */ jsxs(
           Etiqueta,
           {
             type: item.href ? void 0 : "button",
             href: item.href,
+            as: item.href ? linkComponent : void 0,
             className: `hrl-nav-item${item.id === active ? " hrl-nav-item--on" : ""}`,
             onClick: () => onSelect?.(item.id),
             "aria-current": item.id === active ? "page" : void 0,
@@ -371,6 +373,7 @@ function AppShell({
   notifications = [],
   onSignOut,
   panelLeaving,
+  linkComponent,
   children
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
@@ -488,7 +491,7 @@ function AppShell({
     /* @__PURE__ */ jsxs("div", { className: `hrl-shell${plegado ? " hrl-shell--plegado" : ""}${menuMovil ? " hrl-shell--menu-abierto" : ""}`, children: [
       /* @__PURE__ */ jsxs("aside", { className: "hrl-sidebar", "aria-label": "Men\xFA principal", children: [
         marca && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: marca }),
-        /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups }),
+        /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups, linkComponent }),
         user && /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__pie", children: [
           accountItems.length ? /* @__PURE__ */ jsx(
             DropdownMenu,
@@ -529,7 +532,8 @@ function AppShell({
               active: tabs.active,
               onSelect: tabs.onSelect,
               label: tabs.label ?? "Vistas de la secci\xF3n",
-              current: "page"
+              current: "page",
+              linkComponent
             }
           ) : /* @__PURE__ */ jsx("div", { className: "hrl-topbar__centro", id: PAGE_TABS_ID }),
           /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__fin", children: [
@@ -581,7 +585,8 @@ function AppShell({
               date,
               clock: banner?.clock,
               status: banner?.status,
-              actions: accionesCabecera
+              actions: accionesCabecera,
+              linkComponent
             }
           ),
           notice && /* @__PURE__ */ jsx("div", { className: "hrl-aviso-pagina", children: notice }),

@@ -1,5 +1,5 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Tooltip } from "./Tooltip.js";
 import { Icon } from "./icons.js";
 const NATIVOS = ["date", "time", "month"];
@@ -25,14 +25,29 @@ function Input({
   disabled = false,
   /* Dentro de una tabla el nombre del campo ya lo da la cabecera de la
      columna. La etiqueta sigue existiendo para los lectores de pantalla. */
-  labelHidden = false
+  labelHidden = false,
+  /* kind="textarea" (2.2.0): texto de varias líneas. `rows` es el alto
+     inicial; con `maxLength` se ve un contador; con `autoGrow`, el campo
+     crece con lo escrito en vez de mostrar su propia barra. */
+  rows = 3,
+  maxLength,
+  autoGrow = false
 }) {
   const esSelect = kind === "select";
+  const esArea = kind === "textarea";
+  const refArea = useRef(null);
   const base = useId();
   const idEtiqueta = `${base}-etiqueta`;
   const idError = error ? `${base}-error` : void 0;
   const idPista = hint ? `${base}-pista` : void 0;
-  const describe = [idError, idPista].filter(Boolean).join(" ") || void 0;
+  const idContador = esArea && maxLength ? `${base}-contador` : void 0;
+  const describe = [idError, idPista, idContador].filter(Boolean).join(" ") || void 0;
+  useLayoutEffect(() => {
+    const area = refArea.current;
+    if (!esArea || !autoGrow || !area) return;
+    area.style.height = "auto";
+    area.style.height = `${area.scrollHeight}px`;
+  }, [esArea, autoGrow, value]);
   const [verClave, setVerClave] = useState(false);
   const etiquetaVisible = /* @__PURE__ */ jsxs(Fragment, { children: [
     label,
@@ -41,7 +56,24 @@ function Input({
   ] });
   return /* @__PURE__ */ jsxs("label", { className: `hrl-field${error ? " hrl-field--error" : ""}`, children: [
     info ? /* @__PURE__ */ jsx(Tooltip, { title: label, body: info, as: "span", children: /* @__PURE__ */ jsx("span", { id: idEtiqueta, className: "hrl-field__label", style: { cursor: "help" }, children: etiquetaVisible }) }) : /* @__PURE__ */ jsx("span", { id: idEtiqueta, className: labelHidden ? "hrl-oculto-visual" : "hrl-field__label", children: etiquetaVisible }),
-    esSelect ? /* @__PURE__ */ jsxs(
+    esArea ? /* @__PURE__ */ jsx("span", { className: "hrl-field__wrap hrl-field__wrap--area", children: /* @__PURE__ */ jsx(
+      "textarea",
+      {
+        ref: refArea,
+        className: "hrl-field__input hrl-field__area",
+        rows,
+        maxLength,
+        disabled,
+        placeholder,
+        value,
+        onChange,
+        autoComplete,
+        autoFocus,
+        "aria-invalid": error ? true : void 0,
+        "aria-describedby": describe,
+        style: autoGrow ? { resize: "none", overflow: "hidden" } : void 0
+      }
+    ) }) : esSelect ? /* @__PURE__ */ jsxs(
       "select",
       {
         className: "hrl-field__control",
@@ -96,7 +128,8 @@ function Input({
       /* @__PURE__ */ jsx(Icon, { name: "sh-crit", size: 15 }),
       error
     ] }),
-    hint && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint", id: idPista, children: hint })
+    hint && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint", id: idPista, children: hint }),
+    idContador && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint hrl-field__contador", id: idContador, children: `${String(value ?? "").length} / ${maxLength}` })
   ] });
 }
 export {

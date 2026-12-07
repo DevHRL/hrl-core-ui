@@ -102,3 +102,11 @@ export const Avatares = () => (
     <Avatar name="Persona Tres" size="lg" tone="violet" label="Persona Tres, de otro origen" />
   </Stack>
 );
+
+/* Con foto (2.2.0): si la imagen no carga, quedan las iniciales. */
+export const AvataresConFoto = () => (
+  <Stack direction="row" gap={3} align="center">
+    <Avatar name="Persona Uno" size="lg" src="/assets/no-existe.jpg" />
+    <Avatar name="Persona Dos" size="md" />
+  </Stack>
+);

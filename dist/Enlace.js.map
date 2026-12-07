@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/Enlace.jsx"],
+  "sourcesContent": ["/* Un enlace del kit: `<a href>` o, si la aplicaci\u00F3n lo pide, su propio\n   componente de enlace (el `Link` de su enrutador) con la misma interfaz:\n   recibe `href` y lo dem\u00E1s tal cual.\n\n     <AppShell linkComponent={({ href, ...p }) => <Link to={href} {...p} />} />\n\n   Sin `linkComponent`, nada cambia. Con \u00E9l, el men\u00FA, las vistas y las migas\n   navegan sin recargar la p\u00E1gina en una aplicaci\u00F3n de una sola p\u00E1gina.\n\n   No es API p\u00FAblica: lo usan AppShell, PageHeader, PageBanner y PageTabs. */\nexport function Enlace({ as: Componente, href, children, ...resto }) {\n  if (Componente) {\n    return (\n      <Componente href={href} {...resto}>\n        {children}\n      </Componente>\n    );\n  }\n  return (\n    <a href={href} {...resto}>\n      {children}\n    </a>\n  );\n}\n"],
+  "mappings": "AAaM;AAHC,SAAS,OAAO,EAAE,IAAI,YAAY,MAAM,UAAU,GAAG,MAAM,GAAG;AACnE,MAAI,YAAY;AACd,WACE,oBAAC,cAAW,MAAa,GAAG,OACzB,UACH;AAAA,EAEJ;AACA,SACE,oBAAC,OAAE,MAAa,GAAG,OAChB,UACH;AAEJ;",
+  "names": []
+}

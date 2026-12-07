@@ -48,3 +48,16 @@ export const EnMosaico = () => (
     <Card icon="sh-info" title="Una tarjeta sola" subtitle="Ocupa la fila entera porque no tiene pareja." />
   </Mosaic>
 );
+
+/* Tarjeta que lleva a otra pantalla (2.2.0): el título es el enlace y la
+   flecha lo repite; lo de dentro sigue siendo usable. */
+export const QueSeAbre = () => (
+  <Mosaic>
+    <Card title="PI-2026-014" subtitle="Prevalencia de anemia en gestantes" href="#protocolo" meta={<Badge label="En revisión" tone="warn" />}>
+      Actualizado hace 2 días.
+    </Card>
+    <Card title="PI-2026-009" subtitle="Dengue en menores de cinco años" onOpen={() => {}} meta={<Badge label="Aprobado" tone="ok" />}>
+      Constancia disponible.
+    </Card>
+  </Mosaic>
+);
