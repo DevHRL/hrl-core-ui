@@ -5,6 +5,19 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## Sin publicar
 
+### Paleta de comandos (`feat/command-palette`)
+
+Depende de las capas modales (abajo): la paleta es una capa más.
+
+- **`CommandPalette`**: buscar y saltar a cualquier sitio con el teclado, con los resultados por
+  grupos, como la de OADI. El kit no sabe qué se busca: la aplicación pasa `items` con su
+  `onSelect`. Filtra sin tildes ni mayúsculas, o deja que la aplicación busque en el servidor
+  (`filter={false}` + `onQueryChange` + `loading`). Combobox con `aria-activedescendant`: ↑/↓
+  recorren sin dejar de escribir, Intro abre, Esc cierra y el foco vuelve a quien la abrió.
+- **`useCommandShortcut(abrir)`** y **`COMMAND_SHORTCUT`** («Ctrl K» o «⌘ K»).
+- **Clases nuevas**: `hrl-paleta*`.
+- **Catálogo**: historias `Capas flotantes / CommandPalette`.
+
 ### Capas modales con foco (`feat/capas-foco`)
 
 Lo pidió la adaptación de OADI, que con Radix ya tenía este comportamiento: con el `Dialog` del
