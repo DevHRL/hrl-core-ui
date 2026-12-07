@@ -78,6 +78,9 @@
   --toast-bg: #101828;
   --action-blue: #086c60;
   --toast-icono: #6fe0c8;
+  --toast-icono-error: #ffac9b;
+  --toast-icono-aviso: #f3c969;
+  --toast-icono-info: #8ccdf0;
 
   /* Acento categórico, sin significado de estado: identifica módulos y series
      que no son ni acción ni alerta. */
@@ -599,6 +602,212 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 }
 
 .hrl-field__hint { font-size: var(--text-sm, 12.5px); color: var(--subtle-foreground); }
+
+/* ------------------------------------------------- Formularios (2.2.0) */
+
+/* Input kind="textarea": el mismo marco que un campo de una línea, con alto
+   libre. El contador va a la derecha, bajo el campo. */
+.hrl-field__wrap--area { height: auto; min-height: var(--touch-target-lg); align-items: stretch; padding: 10px 14px; }
+.hrl-field__area { height: auto; min-height: calc(var(--leading-normal, 1.5) * 3em); line-height: var(--leading-normal, 1.5); resize: vertical; }
+.hrl-field__wrap--area:has(.hrl-field__area:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.hrl-field__contador { align-self: flex-end; font-variant-numeric: tabular-nums; }
+
+/* Combobox y MultiCombobox: el disparador es un botón con el aspecto de un
+   campo; la lista es un `.hrl-menu` con buscador. */
+.hrl-combo { cursor: pointer; }
+.hrl-combo__valor {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.hrl-combo__valor > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hrl-combo__valor--vacio { color: var(--subtle-foreground); }
+.hrl-combo__valor:disabled { cursor: not-allowed; }
+.hrl-field__wrap:has(.hrl-combo__valor:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.hrl-combo__panel { padding: 6px; gap: 4px; overflow: hidden; }
+.hrl-combo__buscar { flex: 0 0 auto; height: var(--touch-target); min-height: var(--touch-target); }
+.hrl-combo__aro { width: 16px; height: 16px; border-width: 2px; flex: 0 0 auto; }
+.hrl-combo__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hrl-combo__grupo {
+  padding: 8px 10px 4px;
+  font-size: var(--text-xs, 11px);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--subtle-foreground);
+}
+.hrl-combo__opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm, 8px);
+  font-size: var(--text-base, 13.5px);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.hrl-combo__opcion--activa { background: var(--muted); }
+.hrl-combo__opcion[aria-selected='true'] { font-weight: var(--weight-semibold); }
+.hrl-combo__opcion[aria-disabled='true'] { color: var(--subtle-foreground); cursor: not-allowed; }
+.hrl-combo__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hrl-combo__desc { font-size: var(--text-sm, 12.5px); font-weight: 400; color: var(--muted-foreground); }
+.hrl-combo__crear { color: var(--action-blue); font-weight: var(--weight-semibold); }
+.hrl-combo__vacio { margin: 0; padding: 12px 10px; font-size: var(--text-sm, 12.5px); color: var(--muted-foreground); }
+.hrl-combo__casilla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid var(--input-border);
+  color: var(--primary-foreground);
+}
+.hrl-combo__casilla--on { background: var(--primary); border-color: var(--primary); }
+.hrl-combo__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 2px;
+  border-top: 1px solid var(--border);
+}
+.hrl-combo__cuenta { font-size: var(--text-sm, 12.5px); color: var(--muted-foreground); }
+.hrl-combo__fichas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hrl-combo__ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  font-size: var(--text-sm, 12.5px);
+  font-weight: var(--weight-semibold);
+  color: var(--foreground);
+}
+.hrl-combo__ficha button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.hrl-combo__ficha button:hover { background: var(--neutral-soft); color: var(--foreground); }
+
+/* RadioCards: tarjetas con radio, la elegida con el borde y el fondo del
+   primario. El radio dibujado repite el estado: no depende solo del color. */
+.hrl-radiocards {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas, 2), minmax(0, 1fr));
+  gap: var(--space-2, 8px);
+}
+@media (max-width: 600px) { .hrl-radiocards { grid-template-columns: minmax(0, 1fr); } }
+.hrl-radiocard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  font: inherit;
+  text-align: left;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.hrl-radiocard:hover:not(:disabled) { border-color: var(--subtle-foreground); }
+.hrl-radiocard--on { border-color: var(--primary); background: var(--success-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.hrl-radiocard:disabled { opacity: 0.55; cursor: not-allowed; }
+.hrl-radiocard__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--muted);
+  color: var(--text-secondary);
+}
+.hrl-radiocard--on .hrl-radiocard__icono { background: var(--bg-surface); color: var(--brand-texto); }
+.hrl-radiocard__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hrl-radiocard__titulo { font-size: var(--text-base, 13.5px); font-weight: var(--weight-bold); }
+.hrl-radiocard__desc { font-size: var(--text-sm, 12.5px); color: var(--muted-foreground); line-height: var(--leading-normal, 1.5); }
+.hrl-radiocard__marca {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--input-border);
+  background: var(--bg-surface);
+}
+.hrl-radiocard--on .hrl-radiocard__marca { border: 5px solid var(--primary); }
+.hrl-field--error .hrl-radiocard { border-color: var(--danger); }
+
+/* FileInput: la zona para soltar y, con archivo, la ficha del archivo. */
+.hrl-archivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--input-border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.hrl-archivo--encima { border-color: var(--primary); background: var(--success-soft); }
+.hrl-archivo--inactivo { opacity: 0.55; }
+.hrl-archivo--elegido { border-style: solid; }
+.hrl-field--error .hrl-archivo { border-color: var(--danger); background: var(--destructive-soft); }
+.hrl-archivo__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--muted);
+  color: var(--text-secondary);
+}
+.hrl-archivo__texto { flex: 1; min-width: 10rem; font-size: var(--text-base, 13.5px); color: var(--muted-foreground); }
+.hrl-archivo__miniatura { width: 40px; height: 40px; flex: 0 0 auto; border-radius: var(--radius-sm, 8px); object-fit: cover; }
+.hrl-archivo__datos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hrl-archivo__nombre { font-size: var(--text-base, 13.5px); font-weight: var(--weight-semibold); color: var(--foreground); overflow-wrap: anywhere; }
+.hrl-archivo__tamano { font-size: var(--text-sm, 12.5px); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+/* DateField: la cuadrícula de Calendar dentro de una lista anclada. */
+.hrl-fecha__panel { padding: 10px; gap: 8px; }
+.hrl-fecha__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hrl-fecha__mes { font-size: var(--text-base, 13.5px); font-weight: var(--weight-bold); }
+.hrl-fecha__panel .hrl-cal__cabecera { justify-content: center; }
+.hrl-fecha__hueco { min-height: 36px; }
+.hrl-fecha__dia { min-height: 36px; }
+.hrl-fecha__dia--hoy .hrl-cal__num { text-decoration: underline; text-underline-offset: 3px; }
+.hrl-fecha__dia--fuera { opacity: 0.4; cursor: not-allowed; }
 
 /* ------------------------------------------------------------- UiPagination */
 
@@ -2810,6 +3019,63 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-overlay--saliendo { animation: hrl-fadeOut 0.2s ease both; }
 .hrl-drawer--saliendo { animation: hrl-slideOutRight 0.2s var(--ease) both; }
 .hrl-toast--saliendo { animation: hrl-toastOut 0.2s var(--ease) both; }
+
+/* Cola de avisos (ToastHost, 2.2.0): la misma burbuja oscura que Toast, en
+   pila al pie y al centro. Animaciones propias (§ 3.1): las de Toast llevan
+   el translateX(-50%) de su centrado. */
+.hrl-avisos {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 240;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.hrl-avisos__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 260px;
+  max-width: 440px;
+  padding: 12px 10px 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--toast-bg);
+  color: #fff;
+  box-shadow: var(--shadow-overlay);
+  pointer-events: auto;
+  animation: hrl-avisoIn 0.4s var(--ease) both;
+}
+.hrl-avisos__item--saliendo { animation: hrl-avisoOut 0.2s var(--ease) both; }
+@keyframes hrl-avisoIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hrl-avisoOut { to { opacity: 0; transform: translateY(12px); } }
+.hrl-avisos__icono { flex: 0 0 auto; margin-top: 1px; color: var(--toast-icono); }
+.hrl-avisos__item--error .hrl-avisos__icono { color: var(--toast-icono-error); }
+.hrl-avisos__item--warning .hrl-avisos__icono { color: var(--toast-icono-aviso); }
+.hrl-avisos__item--info .hrl-avisos__icono { color: var(--toast-icono-info); }
+.hrl-avisos__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hrl-avisos__titulo { font-size: var(--text-base, 13.5px); font-weight: 600; }
+.hrl-avisos__desc { font-size: var(--text-sm, 12.5px); opacity: 0.82; }
+.hrl-avisos__cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.hrl-avisos__cerrar:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
 
 /* Cambio de módulo: el panel saliente se va antes de montar el entrante. */
 .hrl-content--saliendo { animation: hrl-panelOut 0.14s var(--ease) both; }

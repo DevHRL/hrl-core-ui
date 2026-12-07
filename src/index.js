@@ -13,6 +13,10 @@
 /* ----------------------------------------------------------- primitivos */
 export { Button, IconButton } from './Button.jsx';
 export { Input } from './Input.jsx';
+export { Combobox, MultiCombobox } from './Combobox.jsx';
+export { RadioCards } from './RadioCards.jsx';
+export { FileInput } from './FileInput.jsx';
+export { DateField } from './DateField.jsx';
 export { CompactSelect } from './CompactSelect.jsx';
 export { Badge } from './Badge.jsx';
 export { Card } from './Card.jsx';
@@ -31,6 +35,7 @@ export { Tooltip, FloatingTip, InfoTip, DataTip } from './Tooltip.jsx';
 export { TruncatedText } from './TruncatedText.jsx';
 export { Tabs } from './Tabs.jsx';
 export { Toast } from './Toast.jsx';
+export { ToastHost, toast } from './ToastHost.jsx';
 export { Checkbox } from './Checkbox.jsx';
 export { Switch } from './Switch.jsx';
 export { SegmentedControl } from './SegmentedControl.jsx';

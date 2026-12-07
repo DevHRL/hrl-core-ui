@@ -1,5 +1,9 @@
 import { Button, IconButton } from "./Button.js";
 import { Input } from "./Input.js";
+import { Combobox, MultiCombobox } from "./Combobox.js";
+import { RadioCards } from "./RadioCards.js";
+import { FileInput } from "./FileInput.js";
+import { DateField } from "./DateField.js";
 import { CompactSelect } from "./CompactSelect.js";
 import { Badge } from "./Badge.js";
 import { Card } from "./Card.js";
@@ -18,6 +22,7 @@ import { Tooltip, FloatingTip, InfoTip, DataTip } from "./Tooltip.js";
 import { TruncatedText } from "./TruncatedText.js";
 import { Tabs } from "./Tabs.js";
 import { Toast } from "./Toast.js";
+import { ToastHost, toast } from "./ToastHost.js";
 import { Checkbox } from "./Checkbox.js";
 import { Switch } from "./Switch.js";
 import { SegmentedControl } from "./SegmentedControl.js";
@@ -70,11 +75,13 @@ export {
   Card,
   ChangePasswordScreen,
   Checkbox,
+  Combobox,
   CommandPalette,
   CompactSelect,
   DEPRECATED,
   DataTable,
   DataTip,
+  DateField,
   DayTimeline,
   DetailDialog,
   Dialog,
@@ -83,6 +90,7 @@ export {
   EXIT_MS,
   EmptyState,
   Field,
+  FileInput,
   FilterBar,
   FloatingTip,
   Funnel,
@@ -103,6 +111,7 @@ export {
   Mascot,
   MascotAlert,
   Mosaic,
+  MultiCombobox,
   NumberCell,
   PAGE_ACTIONS_ID,
   PAGE_SIZES,
@@ -118,6 +127,7 @@ export {
   Paginator,
   ProgressSteps,
   ROWS_PER_PAGE,
+  RadioCards,
   Ranking,
   ScheduleGrid,
   SegmentedControl,
@@ -139,6 +149,7 @@ export {
   Tabs,
   Timeline,
   Toast,
+  ToastHost,
   Tooltip,
   TruncatedText,
   applyPreferences,
@@ -154,6 +165,7 @@ export {
   readTheme,
   resolveContrast,
   sortRows,
+  toast,
   token,
   tokensToCss,
   toneVars,
