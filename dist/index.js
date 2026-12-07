@@ -7,7 +7,7 @@ import { Stack, Grid, Mosaic } from "./Layout.js";
 import { HrlLogo } from "./HrlLogo.js";
 import { Mascot, MASCOT_STATES } from "./Mascot.js";
 import { MascotAlert } from "./MascotAlert.js";
-import { LoginScreen, ChangePasswordScreen, backdropForHour, LOGIN_BACKDROPS } from "./LoginScreen.js";
+import { LoginScreen, ChangePasswordScreen, AuthScreen, PasswordRules, backdropForHour, LOGIN_BACKDROPS } from "./LoginScreen.js";
 import { StatCard } from "./StatCard.js";
 import { Alert } from "./Alert.js";
 import { Dialog } from "./Dialog.js";
@@ -59,6 +59,7 @@ import { memoize, invalidate } from "./cache.js";
 export {
   Alert,
   AppShell,
+  AuthScreen,
   Avatar,
   Badge,
   Button,
@@ -111,6 +112,7 @@ export {
   PaginatedTable,
   Pagination,
   Paginator,
+  PasswordRules,
   ProgressSteps,
   ROWS_PER_PAGE,
   Ranking,

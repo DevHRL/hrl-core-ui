@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Tooltip } from "./Tooltip.js";
 import { Icon } from "./icons.js";
+import { Enlace } from "./Enlace.js";
 const PAGE_TABS_ID = "hrl-vistas-pagina";
-function TabsPill({ items, active, onSelect, label, current = "true", alerts = {} }) {
+function TabsPill({ items, active, onSelect, label, current = "true", alerts = {}, linkComponent }) {
   const ref = useRef(null);
   useEffect(() => {
     const nav = ref.current;
@@ -31,13 +32,14 @@ function TabsPill({ items, active, onSelect, label, current = "true", alerts = {
     ) }),
     /* @__PURE__ */ jsx("nav", { className: "hrl-vistas", ref, "aria-label": label, children: items.map((v) => {
       const activa = v.key === active;
-      const Etiqueta = v.href ? "a" : "button";
+      const Etiqueta = v.href ? Enlace : "button";
       const aviso = !activa ? alerts[v.key] : null;
       return /* @__PURE__ */ jsxs(
         Etiqueta,
         {
           type: v.href ? void 0 : "button",
           href: v.href,
+          as: v.href ? linkComponent : void 0,
           className: `hrl-vistas__item${activa ? " hrl-vistas__item--on" : ""}`,
           "aria-current": activa ? current : void 0,
           onClick: () => onSelect?.(v.key),
@@ -62,13 +64,13 @@ function TabsPill({ items, active, onSelect, label, current = "true", alerts = {
     ) })
   ] });
 }
-function PageTabs({ tabs = [], active, onChange, label = "Vistas de la pantalla", alerts }) {
+function PageTabs({ tabs = [], active, onChange, label = "Vistas de la pantalla", alerts, linkComponent }) {
   const [destino, setDestino] = useState(null);
   useEffect(() => {
     setDestino(document.getElementById(PAGE_TABS_ID));
   }, []);
   if (!destino || tabs.length < 2) return null;
-  return createPortal(/* @__PURE__ */ jsx(TabsPill, { items: tabs, active, onSelect: onChange, label, alerts }), destino);
+  return createPortal(/* @__PURE__ */ jsx(TabsPill, { items: tabs, active, onSelect: onChange, label, alerts, linkComponent }), destino);
 }
 export {
   PAGE_TABS_ID,
