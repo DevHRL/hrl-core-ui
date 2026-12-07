@@ -3,6 +3,368 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.2 — 01/12/2026
+
+Dos componentes que se apretaban en una tarjeta angosta. Los encontró un recorrido por el Sistema de
+Reporte Estadístico en la densidad compacta, donde el mosaico pone tres tarjetas por fila; en 2.0.0
+iban de a dos y no se notaba.
+
+- **`Alert` con `action`**: el texto conserva 14rem de lectura. Si no cabe junto a la acción, la
+  acción baja a su propia línea, a la derecha. Antes el cuerpo era `flex: 1` (base 0) en una fila
+  sin salto: en una tarjeta de un tercio de fila el texto quedaba en 109 px, una palabra por línea,
+  junto al botón. El aviso lleva ahora las clases `hrl-alerta`, `hrl-alerta__cuerpo` y
+  `hrl-alerta__accion` (la acción va envuelta en su `div`); `.hrl-aviso`, `.hrl-aviso-info` y
+  `.hrl-error` no cambian, porque también se usan solas.
+- **`Ranking`**: la cifra no se parte («4,192 kg» dejaba la unidad en otra línea); lo que se
+  acomoda es el nombre.
+- **Catálogo**: historias `Primitivos / Alert / Con acción angosta` y `Charts / Ranking angosto`.
+
+Sin cambios de props.
+
+## 2.1.1 — 30/11/2026
+
+Corrige `StatCard` con `trend` en la densidad compacta.
+
+- **El fallo**: en una tarjeta de un cuarto de fila (unos 285 px, el Inicio de un área en el Sistema
+  de Reporte Estadístico), la cifra y sus barras ocupaban la columna de la derecha entera. La
+  etiqueta quedaba en 0 px y, como parte palabras (`overflow-wrap: anywhere`), se escribía una
+  letra por línea; el ⓘ se montaba sobre la cifra. En la cómoda no pasaba.
+- **Ahora**: con `trend`, la cifra y sus barras van debajo de la etiqueta, a todo el ancho, como en
+  la cómoda. Solo una tarjeta de 520 px o más las pone a la derecha de la etiqueta.
+- **Para cualquier `StatCard` compacta**: la columna de la etiqueta conserva un mínimo
+  (`min(6rem, 40%)`), así que una cifra ancha nunca la deja en cero.
+- **Catálogo**: historia `Primitivos / StatCard / Con tendencia`, cuatro por fila y una ancha. No
+  existía ninguna con `trend`, y por eso el fallo no se vio al publicar 2.1.0.
+
+Sin cambios de props ni de clases.
+
+## 2.1.0 — 30/11/2026
+
+Densidad compacta, la de siempre. Las pantallas muestran más datos en una sola vista sin apretar
+la lectura: rellenos, separaciones, alto de controles y de filas bajan medio escalón, las esquinas
+se acortan y lo que cabe va lado a lado. Cambia el aspecto de cada sistema sin tocar su código; no
+se quitó ni se renombró nada, y quien prefiera el aspecto de 2.0.0 lo recupera con una preferencia.
+
+**Cuánto cambia** (con ratón, en un monitor de 1440 px)
+
+- Fila de tabla: de 63 a 47 px (celdas de 11 × 14 a 8 × 12; botón de icono de la fila, 30 px).
+- Controles: `--touch-target` de 40 a 36 px y `--touch-target-lg` de 44 a 40. **Con el dedo
+  (`pointer: coarse`) siguen en 40/44.**
+- Espaciado: `--space-3…6` de 12 · 16 · 24 · 32 a 10 · 14 · 20 · 26 px.
+- Radios: tarjeta de 22 a 14 px, botón y campo de 12 a 8, y el resto en proporción. Las píldoras de
+  las vistas, la paginación, los selectores y las etiquetas pasan a esquina corta.
+- Cifras grandes (`--text-2xl`) de 32 a 28 px y `--text-xl` de 22 a 20. El texto de lectura no
+  cambia, y el saludo de la cabecera (`PageHeader`, `--text-3xl`) conserva sus 36 px y su fila.
+- Menú lateral de 252 a 238 px; barra superior de 68 a 60 px.
+- La pantalla de ejemplo del catálogo (`Fundamentos / Densidad`) pasa de 1605 a 1254 px de alto.
+
+**Lado a lado en vez de debajo**
+
+- `StatCard`: la cifra va a la derecha de su etiqueta; la barra y la nota, debajo a todo el ancho.
+- `Card`: la descripción va junto al título mientras quepa.
+- `Mosaic`: las secciones cortas comparten fila antes (columnas del 85 % del mínimo pedido).
+- Gráficos de barras más bajos (hasta 190 px).
+
+**Todos los componentes**
+
+Cada medida escrita a mano tiene su versión compacta (`tokens.css`, «Densidad compacta:
+componentes»): menú lateral, barra, cajones, tablas, paginación, diálogos, avisos, gráficos, pasos,
+calendario, agenda, cupos y rol. Las notificaciones de `AppShell` y `DetailDialog` dejan sus
+separaciones fijas y toman la escala. Lo decorativo (puntos, flechas de los tooltips, la palanca
+del interruptor, los tamaños de `Avatar`) no cambia.
+
+**Para volver al aspecto de 2.0.0**
+
+- Preferencia nueva `density`: `'compact'` (por defecto) · `'comfortable'`, en
+  `usePreferences` / `applyPreferences`. En `AppShell`, «Densidad» en la personalización, junto
+  al contraste y el tamaño del texto; se recuerda con `preferencesKey`.
+- Sin `AppShell`: `data-densidad-hrl="normal"` en `<html>`.
+- Tokens nuevos: el grupo `compact` de `tokens.json`, generado en `tokens.css`.
+
+**Catálogo**
+
+- `Fundamentos / Densidad`: la aplicación completa en las dos densidades, y las dos lado a lado.
+- Interruptor «Antes · v2.0.0 / Después · compacta» abajo a la derecha de cada historia (Shift+D).
+
+## 2.0.0 — 27/11/2026
+
+Tooltips menos invasivos y menos movimiento. Es mayor por lo que cambia en la pantalla de cada
+sistema sin tocar su código: los botones dejan de mostrar su etiqueta oscura y las pantallas dejan de
+armarse por partes. No se quitó ni se renombró ninguna prop.
+
+**Tooltips: donde se piden, no en cada botón**
+
+- **`Tooltip` no sale sobre un control.** Si envuelve un botón, un enlace o un campo habilitado, no
+  abre nada: el control ya dice lo que es (su texto o su `aria-label`), y una burbuja oscura en cada
+  botón tapaba lo que se estaba mirando a cada paso del puntero. Lo decide el componente, así que
+  ningún sistema tiene que tocar los tooltips que ya escribió. Un control deshabilitado la conserva:
+  es el único modo de saber por qué no se puede pulsar.
+- **`Tooltip` cambia de forma**: anclado al elemento (encima, o debajo si no cabe) y no al costado
+  del cursor; espera `--delay-tip` (0,3 s) antes de salir al pasar el puntero, para que pasar de
+  camino a otra cosa no abra nada, y sale al instante por teclado. Es más pequeño (280 px, texto de
+  12,5 px). `body` deja de ser obligatoria; `placement` admite `right`.
+- **`InfoTip`** (nuevo): el ⓘ que explica una cifra, una abreviatura o una columna, junto a lo que
+  explica. Es un botón de verdad (Tab, nombre accesible «Qué significa: …»). Con ratón vive lo que
+  dura el puntero encima; con el dedo queda abierto hasta otro toque. Props: `label` **(req.)**,
+  `title`, `children` (o `body`), `size`.
+- **`DataTip`** (nuevo): la lectura de un dato de un gráfico, una tarjeta blanca encima del punto
+  con rótulo, cifra y detalle. Se desliza de un punto al siguiente. Props: `open`, `anchor`
+  (`{x, y}` o `{x, top, bottom}`), `label`, `value`, `detail`, `children`, `hint` (pista al pie,
+  «Clic para ampliar») y `expanded` (la lectura ampliada que quien la usa fija con un clic).
+- **`StatCard`**: con `info`, la explicación va detrás de un ⓘ junto a la etiqueta, no sobre la
+  etiqueta entera. **Ya no lleva icono de severidad**: el triángulo de `suspect` y `abnormal`
+  rompía la alineación de una fila de cifras, porque unas tarjetas lo tenían y otras no. Lo dicen la
+  etiqueta, la nota y el color de la barra.
+- **`StackedBars` y `SeriesBars`** leen cada barra con `DataTip`, encima de ella, en vez de la
+  burbuja que seguía al cursor.
+- Tokens nuevos: `--tip-bg`, `--tip-fg`, `--tip-muted`, `--tip-border`, `--datatip-bg`,
+  `--datatip-fg`, `--datatip-muted`, `--datatip-border`, `--shadow-datatip` (con su versión oscura),
+  `--duration-tip` y `--delay-tip`.
+
+**Movimiento: solo los gráficos**
+
+Se probó una pantalla que se armaba sola (tarjetas en cascada, cifras que contaban desde cero,
+dígitos que rodaban, una pestaña que se fundía en otra, botones que cedían al pulsarlos) y se retiró:
+retrasaba la lectura de pantallas que se abren todos los días, cortaba la fluidez en equipos modestos
+y, mientras contaba, mostraba cifras que no eran.
+
+- **Lo único que se mueve al llegar son los gráficos**: sus barras crecen y sus arcos se cierran cada
+  vez que se muestran, como hasta ahora, y al cambiar los datos las barras de `StackedBars`,
+  `SeriesBars` y `Sparkline` se reacomodan en vez de saltar.
+- **Sin entrada**: `.hrl-content` (la pantalla), `Card`/`.hrl-section`, `StatCard`, `.hrl-aviso`,
+  `MascotAlert`, las etapas de `Funnel` y las filas de `Ranking`. La prop `delay` de `StatCard` solo
+  retrasa ya el crecimiento de su barra.
+- Lo que flota (diálogos, cajones, menús, avisos, burbujas) conserva su entrada y su salida.
+- Token nuevo: `--duration-draw` (0,8 s), lo que tarda en trazarse la línea de un gráfico.
+- No hay interruptor de animaciones: con movimiento reducido en el sistema operativo, lo que entra
+  solo se funde.
+
+## 1.11.0-redesign.9 — 24/11/2026 (prelanzamiento)
+
+Tres arreglos de accesibilidad que encontró axe-core en las pruebas en navegador del Sistema de Reporte
+Estadístico:
+
+- **`Calendar`**: los días van en filas, una por semana (`role="row"`, `display: contents`, así la rejilla
+  se ve igual). Una `role="grid"` con sus celdas sueltas no se recorría como tabla en un lector de
+  pantalla (`aria-required-children` y `aria-required-parent`, críticas).
+- **`DropdownMenu`**: `aria-haspopup`, `aria-expanded` y `aria-controls` van en el botón que abre el menú,
+  no en el `span` que lo envuelve, que no los admite y el lector no los anunciaba (`aria-allowed-attr`,
+  crítica). Si el disparador no es un elemento, el `span` se vuelve botón.
+- **`Input kind="password"`**: el campo se nombra solo con su etiqueta (`aria-labelledby`). El botón
+  «Mostrar la contraseña» va dentro del `<label>` y el campo se anunciaba como «Contraseña * Mostrar la
+  contraseña».
+
+No cambia ninguna prop.
+
+## 1.11.0-redesign.8 — 24/11/2026 (prelanzamiento)
+
+Tres cosas que el Sistema de Reporte Estadístico resolvía por su cuenta y vuelven al kit:
+
+- **`LoginScreen`, prop `remember`** (`{ label, hint?, defaultChecked? }`): una casilla para mantener
+  la sesión iniciada, entre la contraseña y el botón, con su ayuda debajo en texto de apoyo (en el
+  ingreso tiene que leerse sin buscarla). Su valor llega en `onSubmit` como `remember`. Sin la prop no
+  se dibuja y `remember` llega en `false`: qué significa «mantener» lo decide cada sistema. Antes había
+  que meterla en `footer`, debajo del botón.
+- **`StatCard` angosta**: la cifra ya no pasa por debajo de su tendencia. Cada tarjeta mide su ancho
+  (consulta de contenedor): si es angosta, la cifra baja un escalón (`--text-xl`); si aun así no cabe,
+  la tendencia pasa a su propia línea; una cifra más ancha que la tarjeta se corta dentro de ella.
+  «S/ 43,938.00» se partía y se montaba sobre las barras.
+- **`SeriesBars` a ancho de teléfono**: si los meses no caben bajo sus barras, se muestra uno de cada dos
+  (o tres…), siempre el último, y los demás dejan su hueco. Se mide con el gráfico dibujado y se vuelve a
+  medir al cambiar de ancho. Cada barra sigue diciendo su mes en el tooltip y en su `aria-label`. Antes
+  se montaban unos sobre otros.
+
+No quita ni renombra ninguna prop.
+
+## 1.11.0-redesign.7 — 15/11/2026 (prelanzamiento)
+
+Arreglos del menú lateral vistos en el Sistema de Reporte Estadístico (Windows, con la barra de
+desplazamiento clásica):
+
+- **`AppShell`, perfil**: al pasar el cursor por la cuenta, un tooltip da el nombre completo, el cargo y
+  el correo, con el menú abierto o plegado. En el menú se recortan con puntos suspensivos y antes solo
+  se podían leer completos con el menú plegado. Ahora el tooltip abarca el avatar y los textos.
+- **`AppShell`, menú**: ya no aparece una barra de desplazamiento horizontal. Un rótulo de grupo largo
+  («Reportes de hospitalización») no se partía y ensanchaba el menú 8 px cuando la barra vertical de
+  Windows ocupaba 15 px de su ancho. Ahora el rótulo se recorta con puntos suspensivos y el menú solo se
+  desplaza en vertical (`overflow-x: hidden`; el relleno de 4 px sigue dejando ver el anillo de foco).
+
+No cambia ninguna prop.
+
+## 1.11.0-redesign.6 — 13/11/2026 (prelanzamiento)
+
+Arreglos de alineación vistos al usar el kit dentro de EVA (React 18, MUI y su CSS global):
+
+- **`FilterBar`**: los botones van en la última columna de la primera fila con hueco; con 3 filtros
+  quedan a su lado en vez de dejar una fila vacía. Las columnas siguen el ancho de la propia barra
+  (consulta de contenedor): 4, 2 dentro de una tarjeta angosta y 1 en un celular, y las etiquetas no se
+  parten en dos líneas. La barra y su pie van ahora dentro de un `div.hrl-filtros`; `columns` sigue fijando
+  las columnas.
+- **`Input`**: el campo de texto y la lista tienen el mismo alto (44 px) aunque la aplicación dé estilos a
+  todo `input` (p. ej. `padding: 0.8rem`); antes el de texto quedaba 4 px más alto y la fila se descuadraba.
+- **`SlotGrid`**: la leyenda muestra cada estado con un cupo en miniatura (mismo color, borde e icono que en
+  la rejilla) y la cantidad delante: «2 ocupados en SIGH», «14 ya pasaron». Separa los grupos por tono y
+  nota, así dos orígenes del mismo estado ya no se suman en una sola entrada. Es una lista (`ul`).
+- **Dependencias**: `react` y `react-dom` `>=18`. El kit no usa nada exclusivo de React 19 y EVA usa 18.
+
+## 1.11.0-redesign.5 — 12/11/2026 (prelanzamiento)
+
+**`Input kind="time"` y `kind="month"`.** Programar turnos pide una hora de inicio y fin, y un rol se arma por
+mes; sin estos tipos cada sistema volvía a su propio campo. Se delegan al control nativo del navegador, como
+`date`: su selector ya es accesible y sigue el idioma del sistema. No cambia nada de lo existente.
+
+## 1.11.0-redesign.4 — 12/11/2026 (prelanzamiento)
+
+**Componentes de agenda y programación.** Roles, salas y cupos se resolvían en cada sistema con tablas y
+chips propios; ahora tienen su pieza en el kit. Todo es nuevo: no cambia ninguna prop ni el aspecto de lo
+que ya existía.
+
+- **`ScheduleGrid`**: personas en filas y días en columnas, con la primera columna fija y cada asignación
+  como píldora de 28 px con tooltip (en un mes entero no cabe el alto táctil completo; queda sobre el
+  mínimo de 24 px de WCAG 2.2).
+- **`DayTimeline`**: un día a escala por recurso (sala, persona, equipo); los bloques que se cruzan bajan
+  a otro carril en vez de taparse, y se marca la hora actual con `now`.
+- **`SlotGrid`**: cupos hora por hora con estado por fondo e icono (libre, ocupado, retenido, bloqueado,
+  ya pasó), marca de adicional y selección por teclado.
+- **`CapacityMeter`**: capacidad usada por tramos, `role="meter"`, «12 de 20 · 8 libres». `total: null`
+  es «sin dato», no cero, y el exceso sobre la capacidad se dice en vez de recortarse.
+- **`Avatar`**: iniciales en un círculo del tono de la persona.
+- **Tonos compartidos** (`TONES`, `toneVars()`), los mismos pares que `Badge`, más **`violet`** para
+  distinguir un origen (otro sistema, otra sede) de un estado. Tokens nuevos `--violet-text` y
+  `--violet-soft` en los cuatro temas (7,4:1 en claro y 8,4:1 en oscuro; AAA en alto contraste).
+- **Iconos** `sh-refresh`, `sh-stethoscope`, `sh-door`, `sh-print` y `sh-fullscreen`.
+
+## 1.11.0-redesign.3 — 02/11/2026 (prelanzamiento)
+
+**Las vistas de la barra, centradas de verdad.** La píldora se centraba en lo que sobraba entre los dos lados de
+la barra, y como casi nunca miden igual quedaba corrida hacia el más corto. Ahora, con ancho de escritorio, la
+fila es una rejilla con lados iguales. Con poco ancho no cambia nada. No cambia ninguna prop.
+
+## 1.11.0-redesign.2 — 02/11/2026 (prelanzamiento)
+
+**Icono `sh-arrow-right`.** Una flecha de relleno para «entrar al detalle». El chevrón `sh-chevron` dice
+«desplegar» o «pasar a la vista siguiente», y no se leía como abrir un registro. No cambia nada de lo existente.
+
+## 1.11.0-redesign.1 — 31/10/2026 (prelanzamiento, rama `nueva-interfaz`)
+
+**Nueva interfaz.** Cambio de aspecto de todo el kit, a partir del boceto «Dashboard estadístico» del equipo.
+Lo que cambia y cuánto:
+
+- **Tipografía.** Plus Jakarta Sans reemplaza a Public Sans (`--font-sans`), empaquetada en `fonts/` como
+  antes (OFL). Cifras tabulares en toda la interfaz. `--text-2xl` pasa de 30 a 32 px y hay `--text-3xl`
+  (36 px, el título de página) y `--weight-extrabold` (800).
+- **Color.** Fondo de página `#f1f2f4`, texto `#101828`, bordes sólidos `#eaecee`. La acción principal es un
+  verde agua (`--primary` `#107f6f`, 4,9:1 con blanco; de los tonos del boceto, el que llega a AA). Fondos
+  tenues de estado sólidos (`--success-soft` `#e6f2f0`, `--warning-soft`, `--destructive-soft`,
+  `--neutral-soft`). `--accent`/`tone="blue"` dejan de ser azules: son el verde profundo de los enlaces
+  (`#086c60`). Tema oscuro y alto contraste rehechos con el mismo criterio (`npm run contrast`: todo AA, y AAA
+  en alto contraste).
+- **Tokens nuevos:** `--surface-sunken`, `--nav-text`, `--nav-icon`, `--radius-nav` (13), `--radius-tile` (18),
+  `--toast-icono`, `--text-3xl`, `--weight-extrabold`. `--radius-card` pasa de 16 a 22 px; las sombras de
+  tarjeta son más difusas.
+- **Iconos solo de relleno.** Los 52 iconos se redibujaron como formas llenas (sin `stroke`), con los huecos
+  recortados por `evenodd`. Nuevos: `sh-search`, `sh-plus`, `sh-sort`, `sh-more`. Los SVG sueltos que quedaban
+  en Badge, StatCard, Input, Toast y DataTable pasan a `Icon`. La prueba de humo falla si el sprite vuelve a
+  tener un trazo.
+- **`AppShell`.** Menú lateral blanco (252 px) con la marca arriba —escudo, hospital y `brand`— y el **perfil
+  al pie**; el módulo activo **invierte el color**: relleno verde agua con texto e icono claros. La barra
+  superior pierde el avatar y el nombre del sistema: al inicio, replegar y la acción principal; **al centro,
+  las vistas de la sección** en una píldora; al final, la campana y el menú de la cuenta. La cabecera de la
+  página va siempre al principio del contenido. Props nuevas, opcionales: `date`, `primaryAction`
+  `{icon,label,description,onClick}` y `tabs` `{items,active,onSelect,label}`. `banner` se sigue aceptando:
+  su `status`, `actions` y `clock` van a la cabecera nueva; su `mascot` ya no se dibuja.
+- **`PageHeader`.** Título de 36 px en extranegrita con el mensaje debajo; a la derecha la ruta (con icono) y
+  la fecha (`date`, y la hora con `clock`); debajo, una franja con el estado (`status`) y las acciones, que
+  sigue siendo el destino de `PageActions`. `PageBanner` sigue exportado pero el `AppShell` ya no lo usa.
+- **`Card`.** Blanca, sin borde, esquina de 22 px y relleno de 22; el título a 17 px. **Ya no dibuja la barra
+  de color ni la baldosa del icono**: `accent` e `icon` se aceptan sin error (y `accent` sigue fijando
+  `--accent` dentro de la tarjeta).
+- **Botones, pestañas y controles.** Botón de 40 px y esquina de 12; el secundario (`ghost`) es blanco con
+  borde. `Tabs`, `SegmentedControl`, las pestañas del cajón y el paginador son píldoras grises con la opción
+  activa rellena. El paginador usa flechas de icono con `aria-label` y marca la página con `aria-current`.
+- **Tabla.** Cabecera sin fondo, gris y en negrita; filas con línea sólida tenue. No va en mayúsculas como el
+  boceto: cambiaría unidades y siglas.
+- **Insignias** en píldora con icono de relleno; **StatCard** con la cifra a 32 px, el icono en un círculo con
+  borde y sin el salto al pasar el cursor; **diálogos** y **cajones** con la esquina de tarjeta.
+
+- **`MascotAlert`** (nuevo): el aviso del momento dicho por Dr. Mochi. Mochi en una baldosa del color del tono
+  y, a su lado, un globo de diálogo con la etiqueta, el título y el detalle; las acciones al extremo. `state`,
+  `tone` (info·success·warning·danger), `label`, `icon`, `title`, `children`, `actions`. El `AppShell` lo pone
+  bajo la cabecera con la prop `notice`.
+- **`PageTabs`** (nuevo): una pantalla manda sus vistas a la píldora del centro de la barra por un portal, como
+  `PageActions` hace con sus botones. Sin vistas, el centro queda libre. `TabsPill` es la píldora compartida.
+- **La cuenta, al pie del menú, abre un menú** (hacia arriba) con `accountItems` del sistema, «Personalización» y
+  «Cerrar sesión»: cerrar sesión nunca es un clic directo. El **engranaje** de la barra abre la personalización
+  (modo oscuro, contraste, texto, enlaces); ya no hay hamburguesa en escritorio, solo en pantallas estrechas,
+  donde abre el menú. **Replegar** el menú pasa de la barra a la cabeza del propio menú.
+- **`PageHeader`**: la ruta va **encima** del título, pequeña, y no repite el título; a la derecha queda solo la
+  fecha. La hora (`clock`) sigue disponible.
+- **`StatCard`** solo dibuja su icono cuando la cifra avisa (`suspect`, `abnormal`): una fila de iconos iguales
+  no decía nada.
+- El foco que devuelve un cajón o un menú al cerrarse ya no abre el tooltip del botón (`focus.js`); el menú
+  desplegable devuelve el foco al botón de verdad, no al envoltorio.
+- Icono nuevo `sh-logout`. El cajón de notificaciones vacío ya no habla del «backend».
+- **`StatCard` con tendencia** (`trend` `{points:{label,value,title?}[],label?,format?}`): barras pequeñas de los
+  últimos periodos a la derecha de la cifra, la última en el color de la acción. Un periodo sin dato queda como
+  hueco punteado, no como cero; el detalle de cada periodo se lee en el tooltip.
+- **La cuenta, al pie del menú**, ya no abre personalización ni cierre: a su lado hay un solo botón con el icono de
+  cerrar sesión y su tooltip. Solo con `accountItems` (cambiar de ámbito) el perfil abre un menú, con eso.
+- `CompactSelect` toma la esquina y el relleno de los botones.
+- **Replegar el menú vuelve a la barra**, al inicio, como en 1.10 (en pantallas estrechas abre el menú como
+  cajón). La cabeza del menú queda solo con la marca.
+- **Flechas a los lados de las vistas** (`TabsPill`, también en `PageTabs`): pasan a la vista anterior o a la
+  siguiente, con tooltip que dice cuál es; en un extremo, la flecha de ese lado se desactiva.
+
+Cambio de aspecto deliberado. API: solo se añaden props y componentes; nada se quita ni se renombra.
+
+## 1.10.0-redesign.14 — 27/10/2026 (prelanzamiento, rama `redesign`)
+
+**Vuelve el menú lateral blanco.** Se deshace el verde agua de 1.10.0-redesign.13 a pedido del equipo: el menú es
+otra vez la superficie del tema (blanco en claro, la superficie oscura en oscuro), con el texto, la selección y el
+logo de 1.10.0-redesign.12. Se retiran los tokens `--menu-*`; ninguna aplicación los usaba fuera del kit.
+
+Cambio de aspecto deliberado; sin cambios de API.
+
+## 1.10.0-redesign.13 — 26/10/2026 (prelanzamiento, rama `redesign`)
+
+**Menú lateral en verde agua.** El `AppShell` pinta su menú con el degradado de la banda (de `#004b50` arriba a
+`#008659` abajo), con texto e iconos blancos, en los dos temas. Antes era blanco en claro y gris en oscuro.
+
+- Tokens nuevos `--menu-*` (`desde`, `hasta`, `texto`, `hover`, `activo`, `separador`, `placa`). No cambian
+  con el tema, como `--banda-*`. En alto contraste el pie del degradado baja a `#005c43`.
+- El módulo activo se marca con negrita, la barra blanca y un fondo **más oscuro**. Un fondo más claro dejaba el
+  texto blanco en 3,6:1 al pie del degradado, por debajo de AA. El blanco queda en 4,61:1 sobre `#008659` y en
+  9,90:1 sobre `#004b50` (`npm run contrast`).
+- El logo va sobre una placa blanca dentro del menú, como en el tema oscuro: sus verdes no se leen sobre el verde.
+- El anillo de foco del menú es blanco.
+
+Cambio de aspecto deliberado; sin cambios de API.
+
+## 1.10.0-redesign.12 — 11/10/2026 (prelanzamiento, rama `redesign`)
+
+**`Dialog` a pantalla completa y sin X.** Dos props nuevas y opcionales:
+
+- `size="full"`: ocupa la ventana menos un margen de 16 px (todo, en un teléfono). La cabecera y el pie quedan
+  siempre a la vista y solo el cuerpo se desplaza, en vertical; nunca en horizontal. Para trabajos que necesitan
+  todo el ancho y se recorren con los botones del pie (la corrección guiada de Reporte Estadístico).
+- `closeButton={false}`: quita la X de la esquina, para diálogos que se cierran con un botón del pie que dice qué
+  pasa al salir. Esc y el clic fuera siguen llamando a `onClose`.
+
+Sin cambios de API existentes.
+
+## 1.10.0-redesign.11 — 11/10/2026 (prelanzamiento, rama `redesign`)
+
+**Grupos desplegables en el menú lateral.** `AppShell` acepta `collapsibleGroups`, la lista de títulos de `group`
+que se pliegan y despliegan con un clic en su rótulo. Sirve para un bloque de módulos hermanos que crece con el
+tiempo (los consolidados de cada área en Reporte Estadístico) sin alargar el menú de todos los días.
+
+- El rótulo pasa a ser un botón de todo el ancho, con alto táctil mínimo, `aria-expanded`/`aria-controls` y un
+  chevron que gira.
+- Un grupo se abre solo cuando la pantalla activa cae dentro: cerrado, el menú escondería dónde está el usuario.
+- Con el menú plegado el rótulo es una línea y no hay dónde hacer clic: el grupo muestra todos sus iconos.
+
+Sin cambios de API existentes; la prop es nueva y opcional.
+
 ## 1.10.0-redesign.10 — 05/10/2026 (prelanzamiento, rama `redesign`)
 
 **Plegar y desplegar el menú lateral ya no da tirones.** En todos los sistemas el menú tardaba en responder y la

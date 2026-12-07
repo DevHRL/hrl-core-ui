@@ -118,7 +118,9 @@ con el tema. Úsalos, nunca el hex.
 
 ### 2.3 Nada de iconos sueltos
 
-Todo icono sale de `src/icons.jsx` vía `<Icon name="..." />`. Añadir uno es
+Todo icono sale de `src/icons.jsx` vía `<Icon name="..." />`. **Solo iconos de relleno** (desde
+1.11.0): formas llenas en una rejilla de 24, sin `stroke`, con los huecos recortados por
+`fill-rule="evenodd"`; la prueba de humo falla si el sprite tiene un trazo. Añadir uno es
 dibujar su `<symbol>` **dentro de `IconSprite`** (nunca dentro de `Icon`, que se
 repite en cada uso) y declarar su nombre en `src/icon-catalog.js`. La prueba de
 humo falla si un nombre del registro no tiene su símbolo.
@@ -141,10 +143,20 @@ hoy. Renombrar uno es un cambio de API: el nombre anterior pasa a
   resolverse contra él; el diálogo aparece fuera de la vista.
 - El cierre se anima antes de desmontar: `useExitAnimation`, no desmontar de golpe.
 - Al cerrar un menú, el foco vuelve al elemento que lo abrió.
-- **Un tooltip sale al costado del cursor**, centrado en vertical, y pasa al otro
-  costado cerca de un borde. Nunca arriba ni debajo (el puntero lo tapa), y sin
-  transición de posición: con retardo llega tarde y cruza bajo el cursor. Por
-  teclado se ancla al costado del propio elemento.
+- **Tres burbujas, cada una con su trabajo** (2.0.0). `Tooltip`: explicación
+  breve de algo que no es un control, anclada encima del elemento (debajo si no
+  cabe); al pasar el puntero espera `--delay-tip` antes de salir. **Sobre un
+  botón, un enlace o un campo no sale**: el control se explica solo, y una
+  burbuja en cada botón tapaba lo que se miraba (uno deshabilitado sí la
+  conserva, para decir por qué). `InfoTip`: el ⓘ junto a una cifra o una
+  abreviatura. `DataTip`: la lectura de un dato de un gráfico, blanca y encima
+  del punto. `FloatingTip` sigue al costado del cursor, solo en superficies con
+  miles de celdas.
+- **Lo único que se anima al llegar son los gráficos** (2.0.0): sus barras
+  crecen cada vez que se muestran y se reacomodan al cambiar los datos. La
+  pantalla, las tarjetas y las cifras no tienen entrada; lo que flota conserva
+  su entrada y su salida. Se probó una pantalla que se armaba por partes y se
+  retiró: retrasaba la lectura y cortaba la fluidez.
 - **Un menú se abre hacia donde quepa** (debajo del disparador o, si no, encima) y
   se acota a la ventana en los dos ejes; si no cabe entero, se desplaza.
 - El espacio disponible se mide con `anchoVisible()` (`src/viewport.js`), no con
@@ -181,8 +193,35 @@ La convención que el kit muestra y las aplicaciones aplican:
 
 ### 3.5 Objetivos táctiles
 
-Mínimo **40 px** de alto en cualquier control interactivo (`--touch-target`);
-44 px (`--touch-target-lg`) en acciones principales o de uso frecuente.
+En una pantalla táctil (`pointer: coarse`), mínimo **40 px** de alto en cualquier
+control interactivo (`--touch-target`) y 44 px (`--touch-target-lg`) en acciones
+principales o de uso frecuente, en cualquier densidad.
+
+Con ratón, la densidad compacta (la de siempre desde 2.1.0) baja esos tokens a
+**36 / 40 px**, y los botones de icono dentro de una fila de tabla a 30 px. Nunca
+por debajo de 24 px (WCAG 2.5.8). Un control nuevo toma su alto de
+`--touch-target`, no de un número: así sigue a la densidad y vuelve a 40 px con el
+dedo sin escribir nada.
+
+### 3.5.1 Densidad
+
+Dos densidades, elegidas por la preferencia `density` (`usePreferences`, o
+«Densidad» en la personalización de `AppShell`):
+
+- **Compacta** (por defecto): rellenos, separaciones, alto de controles y de filas
+  medio escalón por debajo; esquinas más cortas; cifras grandes y titulares de
+  tarjeta más bajos; y lo que cabe va lado a lado (la cifra de `StatCard` junto a
+  su etiqueta, la descripción de `Card` junto a su título, más secciones por fila
+  en `Mosaic`). El saludo de la cabecera (`PageHeader`) conserva su fila y sus
+  36 px, y el texto de lectura no cambia.
+- **Cómoda**: el aspecto de 2.0.0. Se activa con `data-densidad-hrl="normal"` en
+  `<html>`, que es lo que escribe la preferencia.
+
+Las medidas de la densidad son tokens (`compact` en `tokens.json`) más una capa
+por componente al final de `tokens.css` («Densidad compacta: componentes»). Un
+componente nuevo que escriba un relleno o un alto a mano lleva ahí su versión
+compacta; si usa la escala (`--space-*`, `--radius*`, `--touch-target`), ya la
+tiene.
 
 ### 3.6 Accesibilidad mínima
 
@@ -209,7 +248,8 @@ Los componentes tienen que poder decir la verdad:
   en el último mes con datos y rotula el bloque vacío (`emptyTail`).
 - Si una cifra puede leerse de dos maneras (personas o atenciones, suma por
   categoría o total único), el componente ofrece dónde decirlo: tooltip o leyenda.
-- Todo KPI, botón, icono y abreviatura lleva su `Tooltip`.
+- Toda cifra o abreviatura que hay que explicar lleva su ⓘ (`InfoTip`, `info`
+  de `StatCard`); un botón no lleva tooltip: su texto o su `aria-label` lo dicen.
 
 ---
 
@@ -224,9 +264,11 @@ Las escalas que un componente debe usar en vez de un valor suelto:
 
 | Qué | Tokens |
 |---|---|
-| Tamaño de fuente | `--text-xs` 11 · `sm` 12.5 · `base` 13.5 · `md` 14 · `lg` 17 · `xl` 22 · `2xl` 30 |
+| Tamaño de fuente | `--text-xs` 11 · `sm` 12.5 · `base` 13.5 · `md` 14 · `lg` 17 · `xl` 20 · `2xl` 28 · `3xl` 36 (en cómoda, `xl` 22 y `2xl` 32) |
 | Familia | `--font-sans`, `--font-mono` |
-| Radio | `--radius-xs/sm/md`, `--radius`, `--radius-lg`, `--radius-card`, `--radius-xl`, `--radius-full` |
+| Radio | `--radius-xs/sm/md`, `--radius` (8), `--radius-nav` (8), `--radius-lg` (9), `--radius-xl` (10), `--radius-tile` (10), `--radius-card` (14), `--radius-full` · en cómoda 12 · 13 · 14 · 18 · 18 · 22 |
+| Espaciado | `--space-1` … `--space-6`: 4 · 8 · 10 · 14 · 20 · 26 px; en cómoda 4 · 8 · 12 · 16 · 24 · 32 |
+| Táctil | `--touch-target` 36 · `--touch-target-lg` 40 con ratón; 40 · 44 con el dedo o en cómoda |
 | Movimiento | `--duration-fast/base/slow`, `--ease`, `--transition-fast/base/slow` |
 
 El tema oscuro solo redefine lo que cambia; el resto se resuelve por cascada. Un

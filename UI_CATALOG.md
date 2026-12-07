@@ -37,20 +37,28 @@ pantalla de ingreso y el logo del hospital **sí** son del kit (ver §5).
 
 | Grupo | Tokens |
 |---|---|
-| Superficie | `--background` `--foreground` `--surface` `--muted` `--muted-foreground` `--subtle-foreground` |
+| Superficie | `--background` `--foreground` `--surface` `--surface-sunken` (baldosas dentro de una tarjeta) `--muted` `--muted-foreground` `--subtle-foreground` · menú: `--nav-text` `--nav-icon` |
 | Acción | `--primary` `--primary-foreground` `--primary-strong` `--primary-hover` `--accent` `--accent-foreground` |
 | Estado | `--destructive` `--destructive-foreground` `--destructive-text` `--success` `--success-text` `--warning` `--warning-fg` `--info` `--info-fg` |
 | Fondos tenidos | `--info-soft` `--success-soft` `--warning-soft` `--destructive-soft` `--neutral-soft` |
 | Formulario | `--border` `--input` `--input-border` `--ring` |
-| Radios | `--radius` (12px) `--radius-xs` `-sm` `-md` `-lg` `-xl` `-full` |
+| Radios | `--radius` (8px) `--radius-xs` `-sm` `-md` `-nav` (8) `-lg` (9) `-xl` `-tile` (10) `-card` (14) `-full` · en cómoda 12 · 13 · 14 · 18 · 22 |
 | Sombras | `--shadow-sm` `--shadow-md` `--shadow-lg` `--shadow-overlay` |
-| Tipografía | `--font-sans` `--font-mono` · `--text-xs` … `--text-2xl` · `--weight-*` · `--leading-*` |
+| Tipografía | `--font-sans` (Plus Jakarta Sans) `--font-mono` · `--text-xs` … `--text-3xl` (36 px, el título de página) · `--weight-*` (hasta `extrabold`, 800) · `--leading-*` |
 | Movimiento | `--ease` `--duration-fast|base|slow` `--transition-fast|base|slow` |
-| Táctil | `--touch-target` (40px) `--touch-target-lg` (44px) |
-| Espaciado | `--space-1` … `--space-6` (4 · 8 · 12 · 16 · 24 · 32 px). Las separaciones entre bloques salen de aquí; `Stack` y `Grid` las usan por ti. |
+| Táctil | `--touch-target` (36px con ratón; 40px con el dedo o en cómoda) `--touch-target-lg` (40px; 44px) |
+| Espaciado | `--space-1` … `--space-6` (4 · 8 · 10 · 14 · 20 · 26 px; en cómoda 4 · 8 · 12 · 16 · 24 · 32). Las separaciones entre bloques salen de aquí; `Stack` y `Grid` las usan por ti. |
 
 El modo oscuro redefine **solo tokens**, nunca reglas. Se activa con
 `data-tema-hrl="oscuro"` en `<html>`; lo gestiona `applyTheme()`.
+
+**Densidad.** Desde 2.1.0 el kit es **compacto** por defecto: más datos en una sola
+vista, esquinas más cortas, y lo que cabe va lado a lado (la cifra de `StatCard`
+junto a su etiqueta, la descripción de `Card` junto a su título). La preferencia
+`density` (`'compact'` · `'comfortable'`) de `usePreferences` —«Densidad» en la
+personalización de `AppShell`— vuelve al aspecto de 2.0.0 escribiendo
+`data-densidad-hrl="normal"` en `<html>`. No hay que hacer nada para tener la
+compacta.
 
 ```js
 import { preset, token, literalColor, tokensToCss } from '@/core-ui';
@@ -68,16 +76,19 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 |---|---|---|
 | `Button` | `@/core-ui` | `tone` cta·blue·ghost·danger·plain·link (`link`: acción que se lee como enlace, p. ej. abrir un registro desde su celda; 24 px de alto) · `size` md·sm · `icon` · `loading` · `disabled` · `onClick` |
 | `IconButton` | `@/core-ui` | `icon` **(req.)** · `aria-label` **(req.)** · `tone` plain·action |
-| `Input` | `@/core-ui` | `label` **(req.)** · `kind` text·number·date·password·select · `value` · `onChange` · `options` `{value,label}[]` · `groups` · `error` · `info` · `required` · `searchIcon` · `disabled` · `labelHidden` · `autoFocus` · `kind="password"` trae botón para mostrar/ocultar (`aria-pressed`). `error` y `hint` se asocian al control con `aria-describedby`; con `error`, `aria-invalid` |
+| `Input` | `@/core-ui` | `label` **(req.)** · `kind` text·number·date·time·month·password·select · `value` · `onChange` · `options` `{value,label}[]` · `groups` · `error` · `info` · `required` · `searchIcon` · `disabled` · `labelHidden` · `autoFocus` · `kind="password"` trae botón para mostrar/ocultar (`aria-pressed`). `error` y `hint` se asocian al control con `aria-describedby`; con `error`, `aria-invalid` |
 | `Badge` | `@/core-ui` | `label` · `tone` ok·warn·crit·info·none |
-| `Card` | `@/core-ui` | `title` · `subtitle` · `total` · `accent` (barra de color junto al título; tiñe el icono) · `icon` (sh-…, en baldosa junto al título) · `meta` (el estado: insignias o chips) · `actions` · `flush` · `wide` (siempre a lo ancho en un `Mosaic`) · `headingLevel` (2 por defecto) · `children`. La cabecera es una banda: barra, icono, título, estado y acción a la misma altura |
+| `Card` | `@/core-ui` | `title` · `subtitle` · `total` · `meta` (el estado: insignias o chips) · `actions` · `flush` · `wide` (siempre a lo ancho en un `Mosaic`) · `headingLevel` (2 por defecto) · `children`. Tarjeta blanca sin borde, esquina de 22 px; la cabecera es el título con su descripción, y a la misma altura el estado y la acción. `accent` e `icon` se aceptan pero ya no se dibujan (1.11.0); `accent` fija `--accent` dentro |
 | `Mascot` | `@/core-ui` | La mascota del hospital, Dr. Mochi. `state` idle·thinking·done·problem·sleeping · `size` sm 40·md 64·lg 104·xl 160 o px · `mouth` · `interactive` (clic y teclado: se aplasta; mantenido se aprieta; cinco clics lo marean) · `onReact` (`'tap'`·`'squeeze'`·`'dizzy'`) · `label`. Mira a su alrededor y parpadea solo, sin seguir el cursor. Sin `label` es decorativa: lo que expresa se dice también en texto. Colores en `--mascota-*` |
-| `StatCard` | `@/core-ui` | `label` · `value` · `note` · `severity` neutral·normal·suspect·abnormal·nodata · `percent` · `info` · `delay` |
+| `MascotAlert` | `@/core-ui` | El aviso del momento, dicho por Dr. Mochi (bajo la cabecera: `AppShell notice`). `state` (de `Mascot`) · `tone` info·success·warning·danger · `label` (la etiqueta corta) · `icon` · `title` **(req.)** · `children` (el detalle) · `actions` · `headingLevel`. Para lo que alguien tiene que hacer; un estado informativo no lo necesita |
+| `StatCard` | `@/core-ui` | `label` · `value` · `note` · `severity` neutral·normal·suspect·abnormal·nodata (sin icono: el tono va en la barra) · `percent` · `info` (explicación detrás de un ⓘ junto a la etiqueta) · `delay` (retrasa el crecimiento de la barra) · `trend` `{points:{label,value,title?}[],label?,format?}` (barras de los últimos periodos junto a la cifra; `value: null` es un hueco, no un cero) |
 | `Alert` | `@/core-ui` | `tone` info·success·warning·error · `title` · `action` · `children` |
-| `Dialog` | `@/core-ui` | `title` **(req.)** · `subtitle` · `onClose` **(req.)** · `maxWidth` · `footer` · `children` |
+| `Dialog` | `@/core-ui` | `title` **(req.)** · `subtitle` · `onClose` **(req.)** · `maxWidth` · `size` md·full (`full`: ocupa la ventana; cabecera y pie fijos, solo el cuerpo se desplaza en vertical) · `closeButton` (false quita la X; Esc y clic fuera siguen cerrando) · `footer` · `children` |
 | `DetailDialog` | `@/core-ui` | `title` · `subtitle` · `badge` · `icon` · `tone` · `fields` · `block` · `aside` · `onClose` |
-| `Tooltip` | `@/core-ui` | `title` · `body` **(req.)** · `focusable` · `as` · `style` · Con `focusable`, el objetivo mide al menos 24 px de alto sin mover el texto |
-| `Tabs` | `@/core-ui` | `tabs` `{key,label}[]` · `active` · `onChange` · `alerts` · `style` |
+| `Tooltip` | `@/core-ui` | `title` · `body` · `focusable` · `as` · `placement` top·right · `style` · Explicación breve de algo que **no es un control**: sobre un botón, enlace o campo habilitado no sale (uno deshabilitado sí, para decir por qué). Anclado encima del elemento; espera `--delay-tip` al pasar el puntero |
+| `InfoTip` | `@/core-ui` | `label` **(req.)** · `title` · `children`/`body` · `size` · El ⓘ que explica una cifra, una abreviatura o una columna. Es un botón: Tab, «Qué significa: …», y se abre al tocarlo |
+| `DataTip` | `@/core-ui` | `open` · `anchor` `{x,y}`/`{x,top,bottom}` · `label` · `value` · `detail` · `children` · `hint` · `expanded` · La lectura de un dato de un gráfico: tarjeta blanca encima del punto |
+| `Tabs` | `@/core-ui` | `tabs` `{key,label}[]` · `active` · `onChange` · `alerts` · `style`. Píldora gris con la pestaña activa rellena, como las vistas de la barra |
 | `Toast` | `@/core-ui` | `message` · `onClose` **(req.)** · `duration` (3600 ms) |
 | `DropdownMenu` | `@/core-ui` | `trigger` **(req.)** · `items` `{id,label,icon,onSelect,tone,disabled,separator}[]` · `align` |
 | `Skeleton` / `SkeletonRows` | `@/core-ui` | `width` · `height` · `radius` / `rows` · `columns` |
@@ -118,13 +129,29 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 }
 ```
 
+## 3.1 Agenda y programación
+
+Para roles, turnos, salas y cupos. Comparten los tonos `ok`·`info`·`warn`·`crit`·`none`·`violet`
+(`TONES`, `toneVars()`): los mismos pares texto/fondo que `Badge`. `violet` distingue un **origen**
+(otro sistema, otra sede), no un estado. Con `outline` el tono va en el borde (borrador, pendiente).
+
+| Componente | Import | Props principales |
+|---|---|---|
+| `ScheduleGrid` | `@/core-ui` | `columns` `{key,label,sublabel?,muted?}[]` · `rows` `{key,title,subtitle?}[]` · `entriesOf(row,col)` → `{key,label,tone?,outline?,tip?,ariaLabel?,onSelect?}[]` · `label` **(req.)** · `rowHeader` · `legend` `{label,tone,outline?}[]` · `empty` · `loading`. Rol de un mes: primera columna fija al desplazar; cada asignación es una píldora corta (28 px) con tooltip |
+| `DayTimeline` | `@/core-ui` | `rows` `{key,title,subtitle?,blocks}[]` (bloque: `{key,start,end,label,detail?,tone?,outline?,tip?,onSelect?}`, horas `HH:MM`) · `start` (07:00) · `end` (20:00) · `step` (60) · `now` · `label` **(req.)** · `legend` · `empty`. Un día a escala: los bloques que se cruzan bajan a otro carril; lo que sale del eje se recorta y lo dice el tooltip |
+| `SlotGrid` | `@/core-ui` | `slots` `{key,time,status,extra?,note?,tip?,tone?}[]` (`status` free·taken·held·blocked·past) · `label` **(req.)** · `onSelect` · `selectable(slot)` (por defecto, libres) · `selected` · `legend` · `empty`. Los cupos hora por hora, con fondo **e** icono; un solo punto de tabulación, flechas entre los elegibles |
+| `CapacityMeter` | `@/core-ui` | `total` (`null` = sin dato, no cero) · `segments` `{key,label,value,tone?}[]` · `label` **(req.)** · `unit` · `compact` · `format`. Barra `role="meter"` con «12 de 20 · 8 libres» y tooltip por tramo; el exceso sobre la capacidad se dice, no se recorta |
+| `Avatar` | `@/core-ui` | `name` · `size` sm·md·lg · `tone` · `label` (sin él es decorativo: el nombre va al lado) |
+
 ## 4. Gráficos
 
 `GaugeArc` · `Sparkline` · `StackedBars` · `SeriesBars` · `Funnel` · `Ranking` ·
-`SplitBar`. Todos en SVG o CSS, sin librería. `StackedBars` lleva tooltip por
-tramo y anima cada tramo por separado; acepta `unit` para nombrar lo que cuenta.
+`SplitBar`. Todos en SVG o CSS, sin librería. `StackedBars` se lee por tramo
+(`DataTip` encima de la barra) y anima cada tramo por separado; acepta `unit` para nombrar lo que
+cuenta. Los gráficos son lo único del kit que se anima al aparecer: sus barras crecen cada vez que se
+muestran y se reacomodan al cambiar los datos.
 
-`SeriesBars` es la serie de una sola medida: `points` `{key?,label,title?,value,detail?}[]`
+`SeriesBars` es la serie de una sola medida (a ancho de teléfono rotula un mes de cada dos o tres, siempre el último; todos siguen en su lectura): `points` `{key?,label,title?,value,detail?}[]`
 donde `value: null` **no se dibuja como cero**. Un hueco en medio de la serie
 sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 (`emptyTail`).
@@ -133,15 +160,16 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 
 | Componente | Props |
 |---|---|
-| `AppShell` | `preferencesKey` (clave de las preferencias de lectura: contraste, tamaño del texto, subrayar enlaces; se eligen en el cajón del perfil, junto al modo oscuro) · `navItems` `{id,label,icon,group?,badge?,href?}[]` · `active` · `onSelect` · `title` · `subtitle` · `breadcrumbs` · `actions` · `banner` `{status?,mascot?,actions?,clock?}` (la vista se presenta con `PageBanner` al principio del contenido, en vez de `PageHeader` en la barra fija) · `user` `{name,email?,role?,avatar?}` · `logo` (por defecto `HrlLogo`, que con el menú plegado queda en solo el escudo; `null` la deja sin marca) · `brand` (nombre del sistema; el kit no lo sabe) · `themeKey` · `notifications` · `onSignOut` · `children`. Plegado, los módulos conservan la altura que tienen con el menú abierto. · El contenido es `<main id={ID_CONTENIDO}>` (exportado; enfóquelo al cambiar de pantalla) con enlace «Saltar al contenido». Por debajo de 900 px el menú es un cajón |
+| `AppShell` | `navItems` `{id,label,icon,group?,badge?,href?}[]` · `collapsibleGroups` (títulos de `group` que se pliegan con un clic en su rótulo; se abren solos si contienen `active`) · `active` · `onSelect` · `title` · `subtitle` · `breadcrumbs` · `date` (la fecha bajo la ruta) · `actions` · `banner` `{status?,actions?,clock?,mascot?}` (el estado, sus acciones y la hora van a la cabecera; `mascot` ya no se dibuja) · `primaryAction` `{icon,label,description?,onClick}` (el botón verde agua al inicio de la barra) · `tabs` `{items:{id,label}[],active,onSelect,label?}` (las vistas de la sección, en la píldora del centro de la barra) · `user` `{name,email?,role?,avatar?}` (al pie del menú lateral, con un botón de cerrar sesión al lado; con `accountItems` el perfil abre un menú con ellos) · `accountItems` (ítems de `DropdownMenu` propios del sistema) · `notice` (nodo bajo la cabecera: `MascotAlert`) · `logo` (por defecto el escudo con el nombre del hospital y `brand`; `null` lo quita) · `brand` (nombre del sistema; el kit no lo sabe) · `themeKey` · `preferencesKey` (contraste, tamaño del texto, densidad, subrayar enlaces; se eligen en el cajón de personalización, junto al modo oscuro) · `notifications` · `onSignOut` · `children`. Menú blanco: el módulo activo va relleno en verde agua. Plegado, quedan el escudo, los iconos y el avatar, con tooltip. · El contenido es `<main id={ID_CONTENIDO}>` (exportado; enfóquelo al cambiar de pantalla) con enlace «Saltar al contenido». Por debajo de 900 px el menú es un cajón |
 | `Stack` | `direction` column·row · `gap` 1…6 (escala `--space-*`) · `align` start·center·end·stretch·baseline · `justify` start·center·end·between · `wrap` · `as`. Una fila o columna con separación fija: reemplaza `style={{ display: 'flex', gap }}`. |
 | `Grid` | `min` (px, 240 por defecto: cuantas celdas quepan) · `columns` (número fijo; sustituye a `min`) · `gap` 1…6 · `as`. |
 | `Mosaic` | `min` (px, 420 por defecto) · `gap` 1…6 · `stacked` (una debajo de otra) · `as`. Las secciones de una página, acomodadas solas: las `Card` cortas comparten fila; las que traen tabla, calendario, pasos o tira (o `wide`), y lo que no es tarjeta, ocupan la fila entera; una fila incompleta se reparte el ancho. |
 | `HrlLogo` | `variant` full·mark · `width` (px o medida CSS) · `label`. El logo del Hospital Regional de Loreto, incluido en el paquete. `AppShell` lo pone solo en la barra lateral. |
-| `LoginScreen` | `systemName` · `onSubmit({username,password})` (async; si lanza, se muestra su mensaje) · `backdrop` auto·none·dawn·morning·afternoon·dusk·lit-night·night · `labels` · `footer`. Pantalla de ingreso con la fachada del hospital según la hora. Ocupa exactamente la ventana, sin scroll: si no cabe, se desplaza la tarjeta. No consulta nada. · Campos con `autocomplete` (`username`, `current-password`, `new-password`): funcionan los gestores de contraseñas |
+| `LoginScreen` | `systemName` · `onSubmit({username,password,remember})` (async; si lanza, se muestra su mensaje) · `remember` `{label,hint?,defaultChecked?}`: casilla de mantener la sesión entre la contraseña y el botón (sin la prop no se dibuja) · `backdrop` auto·none·dawn·morning·afternoon·dusk·lit-night·night · `labels` · `footer`. Pantalla de ingreso con la fachada del hospital según la hora. Ocupa exactamente la ventana, sin scroll: si no cabe, se desplaza la tarjeta. No consulta nada. · Campos con `autocomplete` (`username`, `current-password`, `new-password`): funcionan los gestores de contraseñas |
 | `ChangePasswordScreen` | `systemName` · `onSubmit({current,next})` · `minLength` · `backdrop` · `labels` · `footer`. Cambio obligatorio de contraseña, con el mismo fondo. |
-| `PageHeader` | `title` **(req.)** · `description` · `breadcrumbs` `{label,href?}[]` · `actions` |
-| `PageBanner` | `title` · `description` · `breadcrumbs` · `clock` (añade la hora: «… \| 5:36 p. m.») · `status` `{icon,label,detail,tone}` (`tone` warning: etiqueta sobre amarillo) · `mascot` (estado de `Mascot`; mejor solo en la portada) · `actions` (`Button tone="cta"` sale en blanco; `ghost`, con borde claro). Cabecera en banda: degradado verde con ondas, el título a un lado y el estado —dicho una vez— con sus acciones al otro. Colores fijos en `--banda-*`. Lleva el borde de la página (32 px; `--hrl-banda-borde` para otro). Conserva la ranura de `PageActions` |
+| `PageHeader` | `title` **(req.)** · `description` · `breadcrumbs` `{label,href?}[]` · `date` · `clock` · `status` `{icon,label,detail,tone}` · `actions`. La cabecera de la vista (la monta el `AppShell`): título de 36 px con el mensaje debajo; a la derecha la ruta y la fecha; debajo, el estado y las acciones (destino de `PageActions`) |
+| `PageBanner` | (desde 1.11.0 el `AppShell` no la usa; se conserva para quien la monte suelta) `title` · `description` · `breadcrumbs` · `clock` (añade la hora: «… \| 5:36 p. m.») · `status` `{icon,label,detail,tone}` (`tone` warning: etiqueta sobre amarillo) · `mascot` (estado de `Mascot`; mejor solo en la portada) · `actions` (`Button tone="cta"` sale en blanco; `ghost`, con borde claro). Cabecera en banda: degradado verde con ondas, el título a un lado y el estado —dicho una vez— con sus acciones al otro. Colores fijos en `--banda-*`. Lleva el borde de la página (32 px; `--hrl-banda-borde` para otro). Conserva la ranura de `PageActions` |
+| `PageTabs` | `tabs` `{key,label}[]` · `active` · `onChange` · `label` · `alerts`. Lleva las vistas de la pantalla abierta a la píldora del centro de la barra, por un portal. Solo para vistas que no están en el menú lateral |
 | `PageActions` | `children`. Lleva controles de la vista abierta (periodo, Exportar) a la ranura de `PageHeader`, junto al título, sin subir su estado al shell. |
 | `FilterBar` | `children` (los campos) · `actions` · `footer` · `columns` |
 
@@ -154,6 +182,7 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 | `useExpandedRows()` | Filas desplegables con fase de cierre, para tablas con detalle. |
 | `useFloatingTip()` | Tooltip único compartido por muchos objetivos (miles de celdas). |
 | `readTheme(key)` / `applyTheme(tema, key)` | Modo claro/oscuro. La clave de almacenamiento es un parámetro: `hrl_theme` por defecto. |
+| `usePreferences(key)` / `applyPreferences(prefs, key)` | Preferencias de lectura: `contrast` (system·standard·high), `textScale` (1·1.15·1.3·1.5), `density` (compact·comfortable) y `underlineLinks`. `AppShell` ya las usa con `preferencesKey`. |
 | `memoize(key, fn)` / `invalidate(prefix)` | Caché de promesas por clave, viva durante la sesión. |
 | `sortRows(rows, sort, columns)` | Orden estable respetando `numeric`. |
 | `variants(base, map, defaults)` / `cx(...)` | Variantes de clase y unión condicional. |

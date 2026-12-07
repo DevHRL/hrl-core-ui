@@ -1,9 +1,8 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Sprite, Icon } from './icons.jsx';
 import { EmptyState } from './EmptyState.jsx';
 import { HrlLogo } from './HrlLogo.jsx';
 import { PageHeader } from './PageHeader.jsx';
-import { PageBanner } from './PageBanner.jsx';
 import { Tooltip } from './Tooltip.jsx';
 import { readTheme, applyTheme } from './theme.js';
 import { usePreferences, PREFERENCE_DEFAULTS } from './preferences.js';
@@ -11,18 +10,29 @@ import { SegmentedControl } from './SegmentedControl.jsx';
 import { Switch } from './Switch.jsx';
 import { Button } from './Button.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { DropdownMenu } from './DropdownMenu.jsx';
+import { TabsPill, PAGE_TABS_ID } from './PageTabs.jsx';
+import { devolverFoco } from './focus.js';
 
 const TABS_NOTIF = ['Todas', 'No leídas', 'Archivadas'];
 
-/* Logo por defecto: el extendido con el menú abierto y solo el escudo con el
-   menú plegado, que no deja sitio para el nombre. Se montan los dos y el CSS
-   decide cuál se ve, así plegar no vuelve a pintar el árbol. */
-const LOGO_POR_DEFECTO = (
-  <>
-    <HrlLogo width={158} className="hrl-sidebar__logo-completo" />
-    <HrlLogo variant="mark" width={52} className="hrl-sidebar__logo-escudo" />
-  </>
-);
+/* Marca por defecto: el escudo del hospital en su baldosa y, al lado, el
+   hospital y el nombre del sistema (`brand`) en dos líneas. Con el menú
+   plegado queda solo el escudo: el CSS esconde los textos, así plegar no
+   vuelve a pintar el árbol. */
+function MarcaPorDefecto({ brand }) {
+  return (
+    <span className="hrl-marca">
+      <span className="hrl-marca__escudo">
+        <HrlLogo variant="mark" width={30} />
+      </span>
+      <span className="hrl-marca__textos">
+        <span className="hrl-marca__hospital">Hospital Regional de Loreto</span>
+        {brand && <span className="hrl-marca__sistema">{brand}</span>}
+      </span>
+    </span>
+  );
+}
 
 /* Contrato de usuario del shell:
      { name, email?, role?, avatar? }
@@ -55,14 +65,60 @@ function agrupar(navItems) {
   return grupos;
 }
 
+/* Un grupo desplegable se abre solo cuando la pantalla activa cae dentro: si
+   quedara cerrado, el menú escondería dónde está el usuario. Cerrarlo después
+   es decisión suya y se respeta hasta que vuelva a entrar desde fuera. */
+function useGruposAbiertos(navItems, active, collapsibleGroups) {
+  const grupoActivo = navItems.find((n) => n.id === active)?.group ?? null;
+  const [abiertos, setAbiertos] = useState(() => new Set(grupoActivo ? [grupoActivo] : []));
+  const [ultimoActivo, setUltimoActivo] = useState(grupoActivo);
+  if (grupoActivo !== ultimoActivo) {
+    setUltimoActivo(grupoActivo);
+    if (grupoActivo && collapsibleGroups.includes(grupoActivo) && !abiertos.has(grupoActivo)) {
+      setAbiertos(new Set(abiertos).add(grupoActivo));
+    }
+  }
+  const alternar = useCallback((titulo) => {
+    setAbiertos((prev) => {
+      const sig = new Set(prev);
+      if (sig.has(titulo)) sig.delete(titulo);
+      else sig.add(titulo);
+      return sig;
+    });
+  }, []);
+  return [abiertos, alternar];
+}
+
 /* Memorizado: el AppShell se vuelve a pintar por cosas que no son del menú
    (abrir un cajón, plegar) y el menú solo cambia con sus propias props. */
-const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado }) {
+const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+  const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
+  const idBase = useId();
   return (
     <nav className="hrl-sidebar__nav">
-      {agrupar(navItems).map((sec, i) => (
-        <div className="hrl-sidebar__group" key={sec.title || `g-${i}`}>
-          {sec.title && <div className="hrl-sidebar__group-label">{sec.title}</div>}
+      {agrupar(navItems).map((sec, i) => {
+        /* Plegado, el rótulo es solo una línea y no hay dónde hacer clic: los
+           iconos del grupo se muestran todos, como en un grupo normal. */
+        const desplegable = !plegado && sec.title && collapsibleGroups.includes(sec.title);
+        const abierto = !desplegable || abiertos.has(sec.title);
+        const idLista = `${idBase}-g${i}`;
+        return (
+        <div className={`hrl-sidebar__group${desplegable ? ' hrl-sidebar__group--desplegable' : ''}`} key={sec.title || `g-${i}`}>
+          {desplegable ? (
+            <button
+              type="button"
+              className="hrl-sidebar__group-toggle"
+              aria-expanded={abierto}
+              aria-controls={idLista}
+              onClick={() => alternar(sec.title)}
+            >
+              <span className="hrl-sidebar__group-label">{sec.title}</span>
+              <Icon name="sh-chevron-down" size={16} className="hrl-sidebar__group-chevron" />
+            </button>
+          ) : (
+            sec.title && <div className="hrl-sidebar__group-label">{sec.title}</div>
+          )}
+          <div className="hrl-sidebar__group-items" id={idLista} hidden={!abierto}>
           {sec.items.map((item) => {
             const Etiqueta = item.href ? 'a' : 'button';
             const boton = (
@@ -89,8 +145,8 @@ const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegad
                 as="div"
                 style={{ display: 'block', width: '100%' }}
                 focusable={false}
+                placement="right"
                 title={item.label}
-                body={item.group ? `${item.group} · ${item.label}` : item.label}
               >
                 {boton}
               </Tooltip>
@@ -98,15 +154,16 @@ const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegad
               boton
             );
           })}
+          </div>
         </div>
-      ))}
+        );
+      })}
     </nav>
   );
 });
 
-/* Ni la banda ni la cabecera dependen de que el menú esté plegado: sin memo,
-   cada plegado las volvía a pintar enteras (con la mascota y el reloj). */
-const BandaMemo = memo(PageBanner);
+/* La cabecera no depende de que el menú esté plegado: sin memo, cada plegado
+   la volvía a pintar entera (con el reloj). */
 const CabeceraMemo = memo(PageHeader);
 
 /* El menú cambia de ancho por CSS; el contenido no se anima con su margen
@@ -162,7 +219,7 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
             icon="sh-bell"
             tone="var(--info)"
             title="Sin notificaciones"
-            body="El sistema todavía no registra avisos. Este panel se llenará cuando el backend exponga el endpoint de notificaciones."
+            body="No hay avisos por ahora. Aquí aparecerán los plazos que se acercan, los envíos y las observaciones."
           />
         ) : (
           visibles.map((n, i) => (
@@ -171,8 +228,10 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
               className="hrl-notif-row"
               style={{
                 display: 'flex',
-                gap: 14,
-                padding: '16px 20px',
+                /* De la escala (14 y 16/20 px en cómoda): la densidad compacta
+                   también aprieta las notificaciones. */
+                gap: 'calc(var(--space-3) + 2px)',
+                padding: 'var(--space-4) calc(var(--space-4) + 4px)',
                 borderBottom: '1px dashed var(--border)',
                 background: n.unread ? 'var(--info-soft)' : 'transparent',
                 animation: `hrl-rowIn .4s var(--ease) both`,
@@ -251,11 +310,18 @@ const CONTRASTES = [
 ];
 const NOMBRE_CONTRASTE = { system: 'como el sistema', standard: 'estándar', high: 'alto' };
 const TAMANOS_TEXTO = [1, 1.15, 1.3, 1.5];
+const DENSIDADES = [
+  { value: 'compact', label: 'Compacta' },
+  { value: 'comfortable', label: 'Cómoda' },
+];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 
-/* Apariencia y accesibilidad: modo oscuro, contraste, tamaño del texto y
-   subrayado de enlaces. Todo se aplica al instante —el cambio es su propia
-   vista previa— y una región aria-live dice qué cambió sin mover el foco. */
+/* Apariencia y accesibilidad: modo oscuro, contraste, tamaño del texto,
+   densidad y subrayado de enlaces. Todo se aplica al instante —el cambio es su propia
+   vista previa— y una región aria-live dice qué cambió sin mover el foco.
+   No hay interruptor de animaciones (se probó en 2.0.0 y se retiró el
+   27/11/2026): el kit solo anima lo que responde a una acción, y quien no
+   quiere movimiento lo pide en su sistema operativo. */
 function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const [anuncio, setAnuncio] = useState('');
   const cambiado = Object.keys(PREFERENCE_DEFAULTS).some((k) => prefs[k] !== PREFERENCE_DEFAULTS[k]);
@@ -301,6 +367,20 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         />
       </div>
 
+      <div className="hrl-pref__opcion">
+        <p className="hrl-pref__nombre">Densidad</p>
+        <p className="hrl-pref__ayuda">Compacta muestra más datos en una sola vista. Cómoda da más aire a tarjetas, filas y controles. El texto no cambia.</p>
+        <SegmentedControl
+          label="Densidad"
+          options={DENSIDADES}
+          value={prefs.density}
+          onChange={(v) => {
+            onPrefs({ density: v });
+            setAnuncio(v === 'compact' ? 'Densidad compacta' : 'Densidad cómoda');
+          }}
+        />
+      </div>
+
       <Switch
         label="Subrayar enlaces"
         description={prefs.underlineLinks ? 'Los enlaces se subrayan' : 'Los enlaces se distinguen por su color'}
@@ -328,63 +408,64 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   );
 }
 
-function ProfileDrawer({ user, onClose, onSignOut, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
+/* Personalización: apariencia y accesibilidad. Se abre con el engranaje de la
+   barra. La cuenta (quién es, cambiar de ámbito, cerrar sesión) está en el
+   menú del perfil, al pie del menú lateral: así cada botón hace una sola cosa. */
+function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
   return (
     <aside
       className={`hrl-drawer hrl-drawer--profile${leaving ? ' hrl-drawer--saliendo' : ''}`}
       role="dialog"
-      aria-label="Perfil"
+      aria-label="Personalización"
     >
-      <div style={{ padding: '16px 16px 0' }}>
+      <div className="hrl-drawer__head">
+        <h2>Personalización</h2>
         <button type="button" className="hrl-iconbtn" onClick={onClose} aria-label="Cerrar">
           <Icon name="sh-close" size={18} />
         </button>
       </div>
 
-      <div className="hrl-profile__head">
-        <span className="hrl-profile__ring">
-          {user?.avatar ? (
-            <img className="hrl-profile__foto" src={user.avatar} alt="" />
-          ) : (
-            <span className="hrl-profile__initials">{iniciales(user?.name)}</span>
-          )}
-        </span>
-        <strong className="hrl-profile__name">{user?.name ?? 'Sin sesión'}</strong>
-        <span className="hrl-profile__mail">{user?.email ?? user?.role ?? '—'}</span>
-      </div>
-
       <div className="hrl-perfil__cuerpo">
         <Preferencias tema={tema} onTema={onTema} prefs={prefs} onPrefs={onPrefs} onRestablecer={onRestablecer} />
-      </div>
-
-      <div className="hrl-profile__foot">
-        <button type="button" className="hrl-signout" onClick={onSignOut}>
-          Cerrar sesión
-        </button>
       </div>
     </aside>
   );
 }
 
-/* Layout maestro: menú lateral replegable, barra superior con ranura de
-   acciones, cajón de notificaciones, menú de perfil con tema y encabezado de
-   página. Todo lo que muestra llega por props; no consulta nada.
+/* Layout maestro: menú lateral replegable (marca y botón de replegar arriba,
+   la cuenta al pie), barra superior (las vistas al centro; notificaciones y
+   personalización al final), cajones de notificaciones y de personalización,
+   y al principio del contenido la cabecera de la página y el aviso del momento.
+   Todo lo que muestra llega por props; no consulta nada.
 
      navItems  { id, label, icon, group?, badge?, href? }[]
-     user      { name, email?, role?, avatar? }
-     logo      nodo libre para la marca; si se omite, el logo del hospital (HrlLogo),
-               que al plegar el menú queda en solo el escudo.
-               Pasar `logo={null}` deja la barra lateral sin marca
-     brand     nombre del sistema en la barra superior; el kit no lo sabe
+     collapsibleGroups  títulos de `group` que se pliegan y despliegan con un
+               clic en su rótulo; se abren solos si contienen la pantalla
+               activa. Pásalo como constante: el menú está memorizado
+     user      { name, email?, role?, avatar? }: al pie del menú lateral. Al
+               pulsarlo se abre el menú de la cuenta: `accountItems`, la
+               personalización y «Cerrar sesión»
+     accountItems  ítems de DropdownMenu propios del sistema para ese menú (por
+               ejemplo, cambiar de ámbito)
+     logo      nodo libre para la marca; si se omite, el escudo del hospital con
+               su nombre y el de `brand`. `logo={null}` deja el menú sin marca
+     brand     nombre del sistema, bajo el del hospital; el kit no lo sabe
+     title, subtitle, breadcrumbs
+               la cabecera de la página (PageHeader): la ruta encima, el título
+               grande y el mensaje debajo
+     date      la fecha, a la derecha de la cabecera; la decide la aplicación
+     actions   controles de la cabecera (y destino de PageActions)
+     notice    nodo bajo la cabecera: el aviso del momento (MascotAlert)
+     banner    { status?, actions?, clock? }: compatibilidad con 1.10. Su estado
+               y sus acciones van a la cabecera; `mascot` no se dibuja
+     tabs      { items: { id, label }[], active, onSelect, label? }: las vistas,
+               en la píldora del centro de la barra. Sin `tabs`, el centro es el
+               destino de PageTabs, y si nadie lo llena queda libre
+     primaryAction  { icon, label, description?, onClick }: botón de crear al
+               inicio de la barra (opcional)
      themeKey  clave con la que se recuerda el modo oscuro
-     preferencesKey  clave con la que se recuerdan contraste, tamaño del texto y
-               subrayado de enlaces (usePreferences); por defecto, la de
-               themeKey con «_prefs»
-     banner    { status?, mascot?, actions?, clock? }: la vista se presenta con
-               PageBanner (la cabecera en banda) al principio del contenido, en
-               vez de con PageHeader dentro de la barra superior. Usa el mismo
-               title, subtitle y breadcrumbs; `actions` de la barra se suma a
-               las de la banda */
+     preferencesKey  clave de contraste, tamaño del texto, densidad y
+               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
    Exportado para que la aplicación lleve el foco ahí al cambiar de pantalla. */
 export const ID_CONTENIDO = 'contenido-principal';
@@ -394,14 +475,20 @@ const ANCHO_MOVIL = 899;
 
 export function AppShell({
   navItems = [],
+  collapsibleGroups,
   active,
   onSelect,
   title,
   subtitle,
   breadcrumbs,
+  date,
   actions,
+  notice,
   banner,
+  primaryAction,
+  tabs,
   user,
+  accountItems = [],
   logo,
   brand,
   themeKey,
@@ -412,7 +499,7 @@ export function AppShell({
   children,
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState('Todas');
   const [leidas, setLeidas] = useState({});
   /* La preferencia se recuerda entre sesiones: quien trabaja en pantallas
@@ -430,12 +517,10 @@ export function AppShell({
     applyTheme(tema, themeKey);
   }, [tema, themeKey]);
 
-  /* Alto real de la barra superior (fila + título de página, con o sin migas
-     ni subtítulo): un panel con lateral fijo lo necesita para anclar su propio
-     `sticky` justo debajo, y ese alto cambia de un módulo a otro. Se mide en
-     vez de adivinarlo, porque un valor fijo se desalinea en cuanto el título
-     ocupa dos líneas o el módulo no trae subtítulo. Vive en <html>, fuera del
-     árbol de React, igual que el atributo del tema. */
+  /* Alto real de la barra superior: un panel con lateral fijo lo necesita para
+     anclar su propio `sticky` justo debajo. Se mide en vez de adivinarlo,
+     porque la barra baja a dos filas en pantallas medianas (las vistas pasan
+     debajo). Vive en <html>, fuera del árbol de React, igual que el tema. */
   const topbarRef = useRef(null);
   const mainRef = useRef(null);
   /* Dónde empezaba el contenido antes de plegar o desplegar: se mide en el
@@ -458,9 +543,9 @@ export function AppShell({
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [title, subtitle, breadcrumbs, banner]);
+  }, []);
 
-  const abierto = notifOpen || profileOpen;
+  const abierto = notifOpen || prefsOpen;
 
   useEffect(() => {
     if (!menuMovil) return undefined;
@@ -479,10 +564,16 @@ export function AppShell({
     document.getElementById(ID_CONTENIDO)?.focus();
   };
 
+  /* Quien abrió un cajón recupera el foco al cerrarlo (§ 3.1). */
+  const disparador = useRef(null);
+
   /* Antes del efecto que lo usa: `close` es una constante y no se iza. */
   const ocultar = useCallback(() => {
     setNotifOpen(false);
-    setProfileOpen(false);
+    setPrefsOpen(false);
+    const el = disparador.current;
+    disparador.current = null;
+    if (el) requestAnimationFrame(() => devolverFoco(el));
   }, []);
   const { leaving, close } = useExitAnimation(ocultar);
 
@@ -523,11 +614,39 @@ export function AppShell({
     [onSelect],
   );
 
-  /* Un fragmento nuevo en cada pintada anularía el memo de la banda. */
-  const accionesBanda = useMemo(
-    () => (banner && (banner.actions || actions) ? <>{banner.actions}{actions}</> : null),
+  const abrirPreferencias = (el) => {
+    disparador.current = el ?? null;
+    setMenuMovil(false);
+    setPrefsOpen(true);
+    setNotifOpen(false);
+  };
+
+  /* Un fragmento nuevo en cada pintada anularía el memo de la cabecera. */
+  const accionesCabecera = useMemo(
+    () => (banner?.actions || actions ? <>{banner?.actions}{actions}</> : null),
     [banner, actions],
   );
+
+  const marca = logo === undefined ? <MarcaPorDefecto brand={brand} /> : logo;
+  const nombreCuenta = user?.name ?? 'Sin sesión';
+  const detalleCuenta = user?.role ?? user?.email;
+  /* El nombre y el cargo se recortan en el menú: el tooltip los da completos, con el
+     correo, abierto o plegado. */
+  const detalleCompleto = [user?.role, user?.email].filter(Boolean).join('. ') || nombreCuenta;
+
+  const perfil = (
+    <Tooltip as="span" focusable={false} title={nombreCuenta} body={detalleCompleto} style={{ minWidth: 0, gap: 'inherit' }}>
+      <span className="hrl-cuenta__avatar" aria-hidden="true">
+        {user?.avatar ? <img className="hrl-avatar__foto" src={user.avatar} alt="" /> : iniciales(user?.name)}
+      </span>
+      <span className="hrl-cuenta__textos">
+        <span className="hrl-cuenta__nombre">{nombreCuenta}</span>
+        {detalleCuenta && <span className="hrl-cuenta__detalle">{detalleCuenta}</span>}
+      </span>
+    </Tooltip>
+  );
+
+  const vistas = tabs?.items?.length > 1;
 
   return (
     <div className="hrl-nuevo">
@@ -537,76 +656,132 @@ export function AppShell({
       </a>
       <div className={`hrl-shell${plegado ? ' hrl-shell--plegado' : ''}${menuMovil ? ' hrl-shell--menu-abierto' : ''}`}>
         <aside className="hrl-sidebar" aria-label="Menú principal">
-          <div className="hrl-sidebar__logo">{logo === undefined ? LOGO_POR_DEFECTO : logo}</div>
-          <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} />
+          {marca && <div className="hrl-sidebar__logo">{marca}</div>}
+          <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} />
+          {user && (
+            <div className="hrl-sidebar__pie">
+              {/* La cuenta: quién tiene la sesión y, al lado, cerrarla. La
+                  personalización está en el engranaje de la barra. Solo si el
+                  sistema da algo propio para la cuenta (`accountItems`: cambiar
+                  de ámbito) el perfil abre un menú con eso. */}
+              {accountItems.length ? (
+                <DropdownMenu
+                  label={`Cuenta de ${nombreCuenta}`}
+                  align="left"
+                  items={accountItems}
+                  trigger={
+                    <button type="button" className="hrl-cuenta hrl-cuenta--menu" aria-label={`Cuenta de ${nombreCuenta}: cambiar de ámbito`}>
+                      {perfil}
+                      <Icon name="sh-chevron-down" size={16} className="hrl-cuenta__mas" />
+                    </button>
+                  }
+                />
+              ) : (
+                <div className="hrl-cuenta">{perfil}</div>
+              )}
+              {onSignOut && (
+                <Tooltip title="Cerrar sesión" body="Sale del sistema en este equipo. Lo que no se envió queda guardado como borrador." focusable={false}>
+                  <button type="button" className="hrl-iconbtn hrl-salir" onClick={onSignOut} aria-label="Cerrar sesión">
+                    <Icon name="sh-logout" size={19} />
+                  </button>
+                </Tooltip>
+              )}
+            </div>
+          )}
         </aside>
         {menuMovil && <button type="button" className="hrl-sidebar__velo" onClick={() => setMenuMovil(false)} aria-label="Cerrar el menú" />}
 
         <div className="hrl-main" ref={mainRef}>
           <header className="hrl-topbar" ref={topbarRef}>
             <div className="hrl-topbar__row">
-              {/* Sin tooltip a propósito: el gesto se explica solo y el aviso
-                  estorbaba justo donde está el cursor al navegar. */}
-              <button
-                type="button"
-                className={`hrl-plegar${plegado ? ' hrl-plegar--plegado' : ''}`}
-                onClick={alternarMenu}
-                aria-label={plegado ? 'Mostrar el menú lateral' : 'Replegar el menú lateral'}
-                aria-expanded={menuMovil || !plegado}
-              >
-                <Icon name="sh-sidebar-collapse" size={18} />
-              </button>
-              {brand && <span className="hrl-topbar__brand">{brand}</span>}
-              <div className="hrl-topbar__spacer" />
-              {/* Ranura para las acciones del módulo activo. La llena el propio
-                  módulo con un portal, para que la barra no tenga que saber
-                  qué acciones existen en cada panel. */}
-              <div className="hrl-topbar__acciones" id="hrl-acciones-modulo" />
-              <button
-                type="button"
-                className={`hrl-bell${notifOpen ? ' hrl-bell--on' : ''}`}
-                onClick={() => {
-                  setNotifOpen((v) => !v);
-                  setProfileOpen(false);
-                }}
-                aria-label={`Notificaciones${noLeidas ? `: ${noLeidas} sin leer` : ''}`}
-              >
-                <Icon name="sh-bell" size={21} />
-                {noLeidas > 0 && <span className="hrl-bell__badge">{noLeidas}</span>}
-              </button>
-              <button
-                type="button"
-                className="hrl-avatar"
-                onClick={() => {
-                  setProfileOpen(true);
-                  setNotifOpen(false);
-                }}
-                aria-label="Perfil"
-              >
-                {user?.avatar ? (
-                  <img className="hrl-avatar__foto" src={user.avatar} alt="" />
-                ) : (
-                  <span className="hrl-avatar__initials">{iniciales(user?.name)}</span>
+              <div className="hrl-topbar__inicio">
+                {/* Replegar o extender el menú, al inicio de la barra, junto al
+                    borde del menú que mueve. En pantallas estrechas abre el
+                    menú como cajón. Sin tooltip a propósito: el gesto se explica
+                    solo y el aviso estorbaba justo donde está el cursor. */}
+                <button
+                  type="button"
+                  className={`hrl-barra-boton hrl-plegar${plegado ? ' hrl-plegar--plegado' : ''}`}
+                  onClick={alternarMenu}
+                  aria-label={menuMovil ? 'Cerrar el menú' : plegado ? 'Mostrar el menú lateral' : 'Replegar el menú lateral'}
+                  aria-expanded={menuMovil || !plegado}
+                >
+                  <Icon name="sh-sidebar-collapse" size={19} />
+                </button>
+                {primaryAction && (
+                  <Tooltip title={primaryAction.label} body={primaryAction.description ?? primaryAction.label} focusable={false}>
+                    <button type="button" className="hrl-barra-boton hrl-barra-boton--primario" onClick={primaryAction.onClick} aria-label={primaryAction.label}>
+                      <Icon name={primaryAction.icon ?? 'sh-plus'} size={20} />
+                    </button>
+                  </Tooltip>
                 )}
-              </button>
+              </div>
+
+              {vistas ? (
+                <TabsPill
+                  items={tabs.items.map((v) => ({ key: v.id, label: v.label, href: v.href }))}
+                  active={tabs.active}
+                  onSelect={tabs.onSelect}
+                  label={tabs.label ?? 'Vistas de la sección'}
+                  current="page"
+                />
+              ) : (
+                <div className="hrl-topbar__centro" id={PAGE_TABS_ID} />
+              )}
+
+              <div className="hrl-topbar__fin">
+                {/* Ranura para controles del módulo activo. La llena el propio
+                    módulo con un portal, para que la barra no tenga que saber
+                    qué controles existen en cada panel. */}
+                <div className="hrl-topbar__acciones" id="hrl-acciones-modulo" />
+                <Tooltip
+                  title="Notificaciones"
+                  body={noLeidas ? `${noLeidas} sin leer: plazos, envíos y observaciones de ahora.` : 'Plazos, envíos y observaciones de ahora.'}
+                  focusable={false}
+                >
+                  <button
+                    type="button"
+                    className={`hrl-barra-boton hrl-bell${notifOpen ? ' hrl-bell--on' : ''}`}
+                    onClick={(e) => {
+                      disparador.current = e.currentTarget;
+                      setNotifOpen((v) => !v);
+                      setPrefsOpen(false);
+                    }}
+                    aria-label={`Notificaciones${noLeidas ? `: ${noLeidas} sin leer` : ''}`}
+                  >
+                    <Icon name="sh-bell" size={19} />
+                    {noLeidas > 0 && <span className="hrl-bell__badge">{noLeidas}</span>}
+                  </button>
+                </Tooltip>
+                <Tooltip title="Personalización" body="Modo oscuro, contraste, tamaño del texto y subrayado de enlaces." focusable={false}>
+                  <button
+                    type="button"
+                    className={`hrl-barra-boton${prefsOpen ? ' hrl-bell--on' : ''}`}
+                    onClick={(e) => abrirPreferencias(e.currentTarget)}
+                    aria-label="Personalización"
+                  >
+                    <Icon name="sh-gear" size={19} />
+                  </button>
+                </Tooltip>
+              </div>
             </div>
-            {!banner && <CabeceraMemo title={title} description={subtitle} breadcrumbs={breadcrumbs} actions={actions} />}
           </header>
 
           {/* `main`, con id y enfocable: es el destino del enlace de salto y adonde la
               aplicación debe llevar el foco al cambiar de pantalla. */}
           <main id={ID_CONTENIDO} tabIndex={-1} className={`hrl-content${panelLeaving ? ' hrl-content--saliendo' : ''}`}>
-            {banner && (
-              <BandaMemo
+            {title && (
+              <CabeceraMemo
                 title={title}
                 description={subtitle}
                 breadcrumbs={breadcrumbs}
-                clock={banner.clock}
-                status={banner.status}
-                mascot={banner.mascot}
-                actions={accionesBanda}
+                date={date}
+                clock={banner?.clock}
+                status={banner?.status}
+                actions={accionesCabecera}
               />
             )}
+            {notice && <div className="hrl-aviso-pagina">{notice}</div>}
             {children}
           </main>
         </div>
@@ -631,11 +806,9 @@ export function AppShell({
           />
         )}
 
-        {profileOpen && (
-          <ProfileDrawer
-            user={user}
+        {prefsOpen && (
+          <PreferencesDrawer
             onClose={close}
-            onSignOut={onSignOut}
             leaving={leaving}
             tema={tema}
             onTema={cambiarTema}

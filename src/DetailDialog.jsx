@@ -114,7 +114,7 @@ export function DetailDialog({
 
         <div className="hrl-modal__body">
           <div className="hrl-detalle">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
               <div className="hrl-campos">{fields}</div>
 
               <div className="hrl-bloque" style={{ '--tono': tone, '--tono-texto': toneText }}>

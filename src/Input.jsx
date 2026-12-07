@@ -2,6 +2,10 @@ import { useId, useState } from 'react';
 import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
 
+/* Tipos que se delegan al control nativo del navegador: su selector (calendario,
+   reloj, mes) ya es accesible y respeta el idioma del sistema. */
+const NATIVOS = ['date', 'time', 'month'];
+
 export function Input({
   label = 'Campo',
   kind = 'text',
@@ -31,6 +35,10 @@ export function Input({
      parte de su nombre, pero un lector de pantalla no los anunciaba como lo
      que son, ni marcaba el campo como inválido. */
   const base = useId();
+  /* El nombre del campo es su etiqueta y nada más: dentro del <label> también estaba
+     el botón «Mostrar la contraseña», y el campo se llamaba «Contraseña * Mostrar la
+     contraseña» (1.11.0-redesign.9). */
+  const idEtiqueta = `${base}-etiqueta`;
   const idError = error ? `${base}-error` : undefined;
   const idPista = hint ? `${base}-pista` : undefined;
   const describe = [idError, idPista].filter(Boolean).join(' ') || undefined;
@@ -43,11 +51,7 @@ export function Input({
       {label}
       {required && <span className="hrl-field__req">*</span>}
       {info && (
-        <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style={{ color: 'var(--subtle-foreground)', flex: '0 0 auto' }}>
-          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />
-          <circle cx="12" cy="7.8" r="1.3" fill="currentColor" />
-          <path d="M12 11v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        <Icon name="sh-info" size={14} style={{ color: 'var(--subtle-foreground)', flex: '0 0 auto' }} />
       )}
     </>
   );
@@ -56,12 +60,12 @@ export function Input({
     <label className={`hrl-field${error ? ' hrl-field--error' : ''}`}>
       {info ? (
         <Tooltip title={label} body={info} as="span">
-          <span className="hrl-field__label" style={{ cursor: 'help' }}>
+          <span id={idEtiqueta} className="hrl-field__label" style={{ cursor: 'help' }}>
             {etiquetaVisible}
           </span>
         </Tooltip>
       ) : (
-        <span className={labelHidden ? 'hrl-oculto-visual' : 'hrl-field__label'}>{etiquetaVisible}</span>
+        <span id={idEtiqueta} className={labelHidden ? 'hrl-oculto-visual' : 'hrl-field__label'}>{etiquetaVisible}</span>
       )}
 
       {esSelect ? (
@@ -97,10 +101,7 @@ export function Input({
       ) : (
         <span className="hrl-field__wrap">
           {searchIcon && (
-            <svg width="16" height="16" viewBox="0 0 24 24" style={{ color: 'var(--subtle-foreground)', flex: '0 0 auto' }} aria-hidden="true">
-              <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M15.5 15.5L20 20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
+            <Icon name="sh-search" size={17} style={{ color: 'var(--subtle-foreground)', flex: '0 0 auto' }} />
           )}
           {/* `number` va como texto con teclado numérico y no como
               type="number": el control nativo cambia de valor con la rueda del
@@ -108,7 +109,7 @@ export function Input({
               desplazarse sin que nadie lo note. */}
           <input
             className="hrl-field__input"
-            type={kind === 'date' ? 'date' : kind === 'password' && !verClave ? 'password' : 'text'}
+            type={NATIVOS.includes(kind) ? kind : kind === 'password' && !verClave ? 'password' : 'text'}
             inputMode={kind === 'number' ? 'decimal' : undefined}
             style={kind === 'number' ? { textAlign: 'right' } : undefined}
             disabled={disabled}
@@ -117,6 +118,7 @@ export function Input({
             onChange={onChange}
             autoComplete={autoComplete}
             autoFocus={autoFocus}
+            aria-labelledby={kind === 'password' ? idEtiqueta : undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={describe}
           />
@@ -139,10 +141,7 @@ export function Input({
 
       {error && (
         <span className="hrl-field__error" id={idError}>
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.2" />
-            <path d="M12 7.5v6M12 16.6h0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <Icon name="sh-crit" size={15} />
           {error}
         </span>
       )}

@@ -6,12 +6,13 @@ import { Card } from "./Card.js";
 import { Stack, Grid, Mosaic } from "./Layout.js";
 import { HrlLogo } from "./HrlLogo.js";
 import { Mascot, MASCOT_STATES } from "./Mascot.js";
+import { MascotAlert } from "./MascotAlert.js";
 import { LoginScreen, ChangePasswordScreen, backdropForHour, LOGIN_BACKDROPS } from "./LoginScreen.js";
 import { StatCard } from "./StatCard.js";
 import { Alert } from "./Alert.js";
 import { Dialog } from "./Dialog.js";
 import { DetailDialog, Field, Timeline } from "./DetailDialog.js";
-import { Tooltip, FloatingTip } from "./Tooltip.js";
+import { Tooltip, FloatingTip, InfoTip, DataTip } from "./Tooltip.js";
 import { TruncatedText } from "./TruncatedText.js";
 import { Tabs } from "./Tabs.js";
 import { Toast } from "./Toast.js";
@@ -33,10 +34,17 @@ import { usePagination, ROWS_PER_PAGE, PAGE_SIZES } from "./paginate.js";
 import { sortRows, nextSort } from "./sort.js";
 import { GaugeArc, Sparkline, StackedBars, SeriesBars, Funnel, Ranking, SplitBar } from "./Charts.js";
 import { Calendar } from "./Calendar.js";
+import { Avatar } from "./Avatar.js";
+import { CapacityMeter } from "./CapacityMeter.js";
+import { SlotGrid } from "./SlotGrid.js";
+import { ScheduleGrid } from "./ScheduleGrid.js";
+import { DayTimeline } from "./DayTimeline.js";
+import { TONES, toneVars } from "./tones.js";
 import { AppShell, ID_CONTENIDO } from "./AppShell.js";
 import { PageHeader } from "./PageHeader.js";
 import { PageBanner } from "./PageBanner.js";
 import { PageActions, PAGE_ACTIONS_ID } from "./PageActions.js";
+import { PageTabs, PAGE_TABS_ID } from "./PageTabs.js";
 import { FilterBar } from "./FilterBar.js";
 import { Icon, IconSprite, Sprite } from "./icons.js";
 import { ICONS, ICON_ALIASES } from "./icon-catalog.js";
@@ -51,15 +59,19 @@ import { memoize, invalidate } from "./cache.js";
 export {
   Alert,
   AppShell,
+  Avatar,
   Badge,
   Button,
   Calendar,
+  CapacityMeter,
   Card,
   ChangePasswordScreen,
   Checkbox,
   CompactSelect,
   DEPRECATED,
   DataTable,
+  DataTip,
+  DayTimeline,
   DetailDialog,
   Dialog,
   DropdownMenu,
@@ -78,31 +90,37 @@ export {
   Icon,
   IconButton,
   IconSprite,
+  InfoTip,
   Input,
   LOGIN_BACKDROPS,
   LoginScreen,
   MASCOT_STATES,
   Mascot,
+  MascotAlert,
   Mosaic,
   NumberCell,
   PAGE_ACTIONS_ID,
   PAGE_SIZES,
+  PAGE_TABS_ID,
   PREFERENCE_DEFAULTS,
   PREFERENCE_OPTIONS,
   PageActions,
   PageBanner,
   PageHeader,
+  PageTabs,
   PaginatedTable,
   Pagination,
   Paginator,
   ProgressSteps,
   ROWS_PER_PAGE,
   Ranking,
+  ScheduleGrid,
   SegmentedControl,
   SelectionStrip,
   SeriesBars,
   Skeleton,
   SkeletonRows,
+  SlotGrid,
   Sparkline,
   Spinner,
   SplitBar,
@@ -112,6 +130,7 @@ export {
   StatCard,
   Steps,
   Switch,
+  TONES,
   Tabs,
   Timeline,
   Toast,
@@ -132,6 +151,7 @@ export {
   sortRows,
   token,
   tokensToCss,
+  toneVars,
   useExitAnimation,
   useExpandedRows,
   useFloatingTip,

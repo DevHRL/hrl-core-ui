@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ThemeState } from '@ladle/react';
 import { applyTheme } from '../src/theme.js';
+import { applyPreferences, readPreferences } from '../src/preferences.js';
 import { IconSprite } from '../src/icons.jsx';
 import '../tokens.css';
 import './showroom.css';
@@ -11,6 +12,63 @@ import './showroom.css';
    cualquier app que consume el kit. */
 function esOscuroDelSistema() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
+/* Densidad del catálogo: «Antes» es la cómoda (el aspecto de 2.0.0) y
+   «Después» la compacta, la de siempre desde 2.1.0. Se guarda con la clave de preferencias del catálogo, la misma
+   que usan las demos de AppShell, así que el perfil y el interruptor dicen lo
+   mismo. Shift+D alterna. Con ?densidad=normal|compacta en la URL la historia
+   queda fijada y el interruptor no aparece: así la comparación lado a lado
+   monta las dos densidades en dos marcos. */
+const CLAVE_PREFS = 'hrl_catalogo_prefs';
+const DENSIDAD_FIJA = (() => {
+  const v = new URLSearchParams(window.location.search).get('densidad');
+  return v === 'compacta' ? 'compact' : v === 'normal' ? 'comfortable' : null;
+})();
+
+function InterruptorDensidad() {
+  const [densidad, setDensidad] = useState(() => DENSIDAD_FIJA ?? readPreferences(CLAVE_PREFS).density);
+
+  useEffect(() => {
+    if (DENSIDAD_FIJA) {
+      document.documentElement.dataset.densidadHrl = DENSIDAD_FIJA === 'compact' ? 'compacta' : 'normal';
+      return;
+    }
+    applyPreferences({ ...readPreferences(CLAVE_PREFS), density: densidad }, CLAVE_PREFS);
+  }, [densidad]);
+
+  useEffect(() => {
+    if (DENSIDAD_FIJA) return undefined;
+    const alTeclear = (e) => {
+      if (!e.shiftKey || e.key.toLowerCase() !== 'd' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      setDensidad((d) => (d === 'compact' ? 'comfortable' : 'compact'));
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, []);
+
+  if (DENSIDAD_FIJA) return null;
+  return (
+    <div className="showroom-densidad" role="group" aria-label="Densidad del catálogo">
+      <span className="showroom-densidad__rotulo">Densidad</span>
+      {[
+        ['comfortable', 'Antes', 'v2.0.0'],
+        ['compact', 'Después', 'compacta'],
+      ].map(([valor, nombre, nota]) => (
+        <button
+          key={valor}
+          type="button"
+          className="showroom-densidad__opcion"
+          aria-pressed={densidad === valor}
+          onClick={() => setDensidad(valor)}
+        >
+          {nombre} <span>· {nota}</span>
+        </button>
+      ))}
+      <kbd className="showroom-densidad__atajo" title="Alterna con Shift+D">⇧D</kbd>
+    </div>
+  );
 }
 
 export const Provider = ({ globalState, storyMeta, children }) => {
@@ -38,6 +96,7 @@ export const Provider = ({ globalState, storyMeta, children }) => {
       {/* La mayoría de los iconos son <use href="#nombre">: sin el sprite
          montado en algún punto del árbol, se ven en blanco. */}
       <IconSprite />
+      <InterruptorDensidad />
       <div className={pantallaCompleta ? 'hrl-nuevo' : 'hrl-nuevo showroom'}>{children}</div>
     </>
   );

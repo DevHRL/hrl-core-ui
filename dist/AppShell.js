@@ -1,10 +1,9 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sprite, Icon } from "./icons.js";
 import { EmptyState } from "./EmptyState.js";
 import { HrlLogo } from "./HrlLogo.js";
 import { PageHeader } from "./PageHeader.js";
-import { PageBanner } from "./PageBanner.js";
 import { Tooltip } from "./Tooltip.js";
 import { readTheme, applyTheme } from "./theme.js";
 import { usePreferences, PREFERENCE_DEFAULTS } from "./preferences.js";
@@ -12,11 +11,19 @@ import { SegmentedControl } from "./SegmentedControl.js";
 import { Switch } from "./Switch.js";
 import { Button } from "./Button.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { DropdownMenu } from "./DropdownMenu.js";
+import { TabsPill, PAGE_TABS_ID } from "./PageTabs.js";
+import { devolverFoco } from "./focus.js";
 const TABS_NOTIF = ["Todas", "No le\xEDdas", "Archivadas"];
-const LOGO_POR_DEFECTO = /* @__PURE__ */ jsxs(Fragment, { children: [
-  /* @__PURE__ */ jsx(HrlLogo, { width: 158, className: "hrl-sidebar__logo-completo" }),
-  /* @__PURE__ */ jsx(HrlLogo, { variant: "mark", width: 52, className: "hrl-sidebar__logo-escudo" })
-] });
+function MarcaPorDefecto({ brand }) {
+  return /* @__PURE__ */ jsxs("span", { className: "hrl-marca", children: [
+    /* @__PURE__ */ jsx("span", { className: "hrl-marca__escudo", children: /* @__PURE__ */ jsx(HrlLogo, { variant: "mark", width: 30 }) }),
+    /* @__PURE__ */ jsxs("span", { className: "hrl-marca__textos", children: [
+      /* @__PURE__ */ jsx("span", { className: "hrl-marca__hospital", children: "Hospital Regional de Loreto" }),
+      brand && /* @__PURE__ */ jsx("span", { className: "hrl-marca__sistema", children: brand })
+    ] })
+  ] });
+}
 function iniciales(nombre) {
   if (!nombre) return "\xB7\xB7";
   const partes = nombre.trim().split(/\s+/).slice(0, 2);
@@ -35,44 +42,83 @@ function agrupar(navItems) {
   }
   return grupos;
 }
-const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado }) {
-  return /* @__PURE__ */ jsx("nav", { className: "hrl-sidebar__nav", children: agrupar(navItems).map((sec, i) => /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__group", children: [
-    sec.title && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__group-label", children: sec.title }),
-    sec.items.map((item) => {
-      const Etiqueta = item.href ? "a" : "button";
-      const boton = /* @__PURE__ */ jsxs(
-        Etiqueta,
+function useGruposAbiertos(navItems, active, collapsibleGroups) {
+  const grupoActivo = navItems.find((n) => n.id === active)?.group ?? null;
+  const [abiertos, setAbiertos] = useState(() => new Set(grupoActivo ? [grupoActivo] : []));
+  const [ultimoActivo, setUltimoActivo] = useState(grupoActivo);
+  if (grupoActivo !== ultimoActivo) {
+    setUltimoActivo(grupoActivo);
+    if (grupoActivo && collapsibleGroups.includes(grupoActivo) && !abiertos.has(grupoActivo)) {
+      setAbiertos(new Set(abiertos).add(grupoActivo));
+    }
+  }
+  const alternar = useCallback((titulo) => {
+    setAbiertos((prev) => {
+      const sig = new Set(prev);
+      if (sig.has(titulo)) sig.delete(titulo);
+      else sig.add(titulo);
+      return sig;
+    });
+  }, []);
+  return [abiertos, alternar];
+}
+const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+  const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
+  const idBase = useId();
+  return /* @__PURE__ */ jsx("nav", { className: "hrl-sidebar__nav", children: agrupar(navItems).map((sec, i) => {
+    const desplegable = !plegado && sec.title && collapsibleGroups.includes(sec.title);
+    const abierto = !desplegable || abiertos.has(sec.title);
+    const idLista = `${idBase}-g${i}`;
+    return /* @__PURE__ */ jsxs("div", { className: `hrl-sidebar__group${desplegable ? " hrl-sidebar__group--desplegable" : ""}`, children: [
+      desplegable ? /* @__PURE__ */ jsxs(
+        "button",
         {
-          type: item.href ? void 0 : "button",
-          href: item.href,
-          className: `hrl-nav-item${item.id === active ? " hrl-nav-item--on" : ""}`,
-          onClick: () => onSelect?.(item.id),
-          "aria-current": item.id === active ? "page" : void 0,
-          "aria-label": plegado ? item.label : void 0,
+          type: "button",
+          className: "hrl-sidebar__group-toggle",
+          "aria-expanded": abierto,
+          "aria-controls": idLista,
+          onClick: () => alternar(sec.title),
           children: [
-            /* @__PURE__ */ jsx(Icon, { name: item.icon }),
-            /* @__PURE__ */ jsx("span", { className: "hrl-nav-item__label", children: item.label }),
-            item.badge != null && /* @__PURE__ */ jsx("span", { className: "hrl-nav-item__badge", children: item.badge })
+            /* @__PURE__ */ jsx("span", { className: "hrl-sidebar__group-label", children: sec.title }),
+            /* @__PURE__ */ jsx(Icon, { name: "sh-chevron-down", size: 16, className: "hrl-sidebar__group-chevron" })
           ]
-        },
-        item.id
-      );
-      return plegado ? /* @__PURE__ */ jsx(
-        Tooltip,
-        {
-          as: "div",
-          style: { display: "block", width: "100%" },
-          focusable: false,
-          title: item.label,
-          body: item.group ? `${item.group} \xB7 ${item.label}` : item.label,
-          children: boton
-        },
-        item.id
-      ) : boton;
-    })
-  ] }, sec.title || `g-${i}`)) });
+        }
+      ) : sec.title && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__group-label", children: sec.title }),
+      /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__group-items", id: idLista, hidden: !abierto, children: sec.items.map((item) => {
+        const Etiqueta = item.href ? "a" : "button";
+        const boton = /* @__PURE__ */ jsxs(
+          Etiqueta,
+          {
+            type: item.href ? void 0 : "button",
+            href: item.href,
+            className: `hrl-nav-item${item.id === active ? " hrl-nav-item--on" : ""}`,
+            onClick: () => onSelect?.(item.id),
+            "aria-current": item.id === active ? "page" : void 0,
+            "aria-label": plegado ? item.label : void 0,
+            children: [
+              /* @__PURE__ */ jsx(Icon, { name: item.icon }),
+              /* @__PURE__ */ jsx("span", { className: "hrl-nav-item__label", children: item.label }),
+              item.badge != null && /* @__PURE__ */ jsx("span", { className: "hrl-nav-item__badge", children: item.badge })
+            ]
+          },
+          item.id
+        );
+        return plegado ? /* @__PURE__ */ jsx(
+          Tooltip,
+          {
+            as: "div",
+            style: { display: "block", width: "100%" },
+            focusable: false,
+            placement: "right",
+            title: item.label,
+            children: boton
+          },
+          item.id
+        ) : boton;
+      }) })
+    ] }, sec.title || `g-${i}`);
+  }) });
 });
-const BandaMemo = memo(PageBanner);
 const CabeceraMemo = memo(PageHeader);
 function deslizarContenido(main, desde) {
   if (!main || !desde || typeof main.animate !== "function") return;
@@ -109,7 +155,7 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
             icon: "sh-bell",
             tone: "var(--info)",
             title: "Sin notificaciones",
-            body: "El sistema todav\xEDa no registra avisos. Este panel se llenar\xE1 cuando el backend exponga el endpoint de notificaciones."
+            body: "No hay avisos por ahora. Aqu\xED aparecer\xE1n los plazos que se acercan, los env\xEDos y las observaciones."
           }
         ) : visibles.map((n, i) => /* @__PURE__ */ jsxs(
           "div",
@@ -117,8 +163,10 @@ function NotificationsDrawer({ items, tab, onTab, onMarkAllRead, onClose, leavin
             className: "hrl-notif-row",
             style: {
               display: "flex",
-              gap: 14,
-              padding: "16px 20px",
+              /* De la escala (14 y 16/20 px en cómoda): la densidad compacta
+                 también aprieta las notificaciones. */
+              gap: "calc(var(--space-3) + 2px)",
+              padding: "var(--space-4) calc(var(--space-4) + 4px)",
               borderBottom: "1px dashed var(--border)",
               background: n.unread ? "var(--info-soft)" : "transparent",
               animation: `hrl-rowIn .4s var(--ease) both`,
@@ -187,6 +235,10 @@ const CONTRASTES = [
 ];
 const NOMBRE_CONTRASTE = { system: "como el sistema", standard: "est\xE1ndar", high: "alto" };
 const TAMANOS_TEXTO = [1, 1.15, 1.3, 1.5];
+const DENSIDADES = [
+  { value: "compact", label: "Compacta" },
+  { value: "comfortable", label: "C\xF3moda" }
+];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const [anuncio, setAnuncio] = useState("");
@@ -234,6 +286,22 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         }
       )
     ] }),
+    /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+      /* @__PURE__ */ jsx("p", { className: "hrl-pref__nombre", children: "Densidad" }),
+      /* @__PURE__ */ jsx("p", { className: "hrl-pref__ayuda", children: "Compacta muestra m\xE1s datos en una sola vista. C\xF3moda da m\xE1s aire a tarjetas, filas y controles. El texto no cambia." }),
+      /* @__PURE__ */ jsx(
+        SegmentedControl,
+        {
+          label: "Densidad",
+          options: DENSIDADES,
+          value: prefs.density,
+          onChange: (v) => {
+            onPrefs({ density: v });
+            setAnuncio(v === "compact" ? "Densidad compacta" : "Densidad c\xF3moda");
+          }
+        }
+      )
+    ] }),
     /* @__PURE__ */ jsx(
       Switch,
       {
@@ -261,22 +329,19 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
     /* @__PURE__ */ jsx("p", { className: "hrl-oculto-visual", "aria-live": "polite", children: anuncio })
   ] });
 }
-function ProfileDrawer({ user, onClose, onSignOut, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
+function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
   return /* @__PURE__ */ jsxs(
     "aside",
     {
       className: `hrl-drawer hrl-drawer--profile${leaving ? " hrl-drawer--saliendo" : ""}`,
       role: "dialog",
-      "aria-label": "Perfil",
+      "aria-label": "Personalizaci\xF3n",
       children: [
-        /* @__PURE__ */ jsx("div", { style: { padding: "16px 16px 0" }, children: /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: onClose, "aria-label": "Cerrar", children: /* @__PURE__ */ jsx(Icon, { name: "sh-close", size: 18 }) }) }),
-        /* @__PURE__ */ jsxs("div", { className: "hrl-profile__head", children: [
-          /* @__PURE__ */ jsx("span", { className: "hrl-profile__ring", children: user?.avatar ? /* @__PURE__ */ jsx("img", { className: "hrl-profile__foto", src: user.avatar, alt: "" }) : /* @__PURE__ */ jsx("span", { className: "hrl-profile__initials", children: iniciales(user?.name) }) }),
-          /* @__PURE__ */ jsx("strong", { className: "hrl-profile__name", children: user?.name ?? "Sin sesi\xF3n" }),
-          /* @__PURE__ */ jsx("span", { className: "hrl-profile__mail", children: user?.email ?? user?.role ?? "\u2014" })
+        /* @__PURE__ */ jsxs("div", { className: "hrl-drawer__head", children: [
+          /* @__PURE__ */ jsx("h2", { children: "Personalizaci\xF3n" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: onClose, "aria-label": "Cerrar", children: /* @__PURE__ */ jsx(Icon, { name: "sh-close", size: 18 }) })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "hrl-perfil__cuerpo", children: /* @__PURE__ */ jsx(Preferencias, { tema, onTema, prefs, onPrefs, onRestablecer }) }),
-        /* @__PURE__ */ jsx("div", { className: "hrl-profile__foot", children: /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-signout", onClick: onSignOut, children: "Cerrar sesi\xF3n" }) })
+        /* @__PURE__ */ jsx("div", { className: "hrl-perfil__cuerpo", children: /* @__PURE__ */ jsx(Preferencias, { tema, onTema, prefs, onPrefs, onRestablecer }) })
       ]
     }
   );
@@ -285,14 +350,20 @@ const ID_CONTENIDO = "contenido-principal";
 const ANCHO_MOVIL = 899;
 function AppShell({
   navItems = [],
+  collapsibleGroups,
   active,
   onSelect,
   title,
   subtitle,
   breadcrumbs,
+  date,
   actions,
+  notice,
   banner,
+  primaryAction,
+  tabs,
   user,
+  accountItems = [],
   logo,
   brand,
   themeKey,
@@ -303,7 +374,7 @@ function AppShell({
   children
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState("Todas");
   const [leidas, setLeidas] = useState({});
   const [plegado, setPlegado] = useState(() => localStorage.getItem("hrl_menu") === "plegado");
@@ -333,8 +404,8 @@ function AppShell({
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [title, subtitle, breadcrumbs, banner]);
-  const abierto = notifOpen || profileOpen;
+  }, []);
+  const abierto = notifOpen || prefsOpen;
   useEffect(() => {
     if (!menuMovil) return void 0;
     const alTeclear = (e) => {
@@ -347,9 +418,13 @@ function AppShell({
     e.preventDefault();
     document.getElementById(ID_CONTENIDO)?.focus();
   };
+  const disparador = useRef(null);
   const ocultar = useCallback(() => {
     setNotifOpen(false);
-    setProfileOpen(false);
+    setPrefsOpen(false);
+    const el = disparador.current;
+    disparador.current = null;
+    if (el) requestAnimationFrame(() => devolverFoco(el));
   }, []);
   const { leaving, close } = useExitAnimation(ocultar);
   useEffect(() => {
@@ -382,84 +457,134 @@ function AppShell({
     },
     [onSelect]
   );
-  const accionesBanda = useMemo(
-    () => banner && (banner.actions || actions) ? /* @__PURE__ */ jsxs(Fragment, { children: [
-      banner.actions,
+  const abrirPreferencias = (el) => {
+    disparador.current = el ?? null;
+    setMenuMovil(false);
+    setPrefsOpen(true);
+    setNotifOpen(false);
+  };
+  const accionesCabecera = useMemo(
+    () => banner?.actions || actions ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      banner?.actions,
       actions
     ] }) : null,
     [banner, actions]
   );
+  const marca = logo === void 0 ? /* @__PURE__ */ jsx(MarcaPorDefecto, { brand }) : logo;
+  const nombreCuenta = user?.name ?? "Sin sesi\xF3n";
+  const detalleCuenta = user?.role ?? user?.email;
+  const detalleCompleto = [user?.role, user?.email].filter(Boolean).join(". ") || nombreCuenta;
+  const perfil = /* @__PURE__ */ jsxs(Tooltip, { as: "span", focusable: false, title: nombreCuenta, body: detalleCompleto, style: { minWidth: 0, gap: "inherit" }, children: [
+    /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__avatar", "aria-hidden": "true", children: user?.avatar ? /* @__PURE__ */ jsx("img", { className: "hrl-avatar__foto", src: user.avatar, alt: "" }) : iniciales(user?.name) }),
+    /* @__PURE__ */ jsxs("span", { className: "hrl-cuenta__textos", children: [
+      /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__nombre", children: nombreCuenta }),
+      detalleCuenta && /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__detalle", children: detalleCuenta })
+    ] })
+  ] });
+  const vistas = tabs?.items?.length > 1;
   return /* @__PURE__ */ jsxs("div", { className: "hrl-nuevo", children: [
     /* @__PURE__ */ jsx(Sprite, {}),
     /* @__PURE__ */ jsx("a", { className: "hrl-saltar", href: `#${ID_CONTENIDO}`, onClick: saltarAlContenido, children: "Saltar al contenido" }),
     /* @__PURE__ */ jsxs("div", { className: `hrl-shell${plegado ? " hrl-shell--plegado" : ""}${menuMovil ? " hrl-shell--menu-abierto" : ""}`, children: [
       /* @__PURE__ */ jsxs("aside", { className: "hrl-sidebar", "aria-label": "Men\xFA principal", children: [
-        /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: logo === void 0 ? LOGO_POR_DEFECTO : logo }),
-        /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado })
+        marca && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: marca }),
+        /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups }),
+        user && /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__pie", children: [
+          accountItems.length ? /* @__PURE__ */ jsx(
+            DropdownMenu,
+            {
+              label: `Cuenta de ${nombreCuenta}`,
+              align: "left",
+              items: accountItems,
+              trigger: /* @__PURE__ */ jsxs("button", { type: "button", className: "hrl-cuenta hrl-cuenta--menu", "aria-label": `Cuenta de ${nombreCuenta}: cambiar de \xE1mbito`, children: [
+                perfil,
+                /* @__PURE__ */ jsx(Icon, { name: "sh-chevron-down", size: 16, className: "hrl-cuenta__mas" })
+              ] })
+            }
+          ) : /* @__PURE__ */ jsx("div", { className: "hrl-cuenta", children: perfil }),
+          onSignOut && /* @__PURE__ */ jsx(Tooltip, { title: "Cerrar sesi\xF3n", body: "Sale del sistema en este equipo. Lo que no se envi\xF3 queda guardado como borrador.", focusable: false, children: /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn hrl-salir", onClick: onSignOut, "aria-label": "Cerrar sesi\xF3n", children: /* @__PURE__ */ jsx(Icon, { name: "sh-logout", size: 19 }) }) })
+        ] })
       ] }),
       menuMovil && /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-sidebar__velo", onClick: () => setMenuMovil(false), "aria-label": "Cerrar el men\xFA" }),
       /* @__PURE__ */ jsxs("div", { className: "hrl-main", ref: mainRef, children: [
-        /* @__PURE__ */ jsxs("header", { className: "hrl-topbar", ref: topbarRef, children: [
-          /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__row", children: [
+        /* @__PURE__ */ jsx("header", { className: "hrl-topbar", ref: topbarRef, children: /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__row", children: [
+          /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__inicio", children: [
             /* @__PURE__ */ jsx(
               "button",
               {
                 type: "button",
-                className: `hrl-plegar${plegado ? " hrl-plegar--plegado" : ""}`,
+                className: `hrl-barra-boton hrl-plegar${plegado ? " hrl-plegar--plegado" : ""}`,
                 onClick: alternarMenu,
-                "aria-label": plegado ? "Mostrar el men\xFA lateral" : "Replegar el men\xFA lateral",
+                "aria-label": menuMovil ? "Cerrar el men\xFA" : plegado ? "Mostrar el men\xFA lateral" : "Replegar el men\xFA lateral",
                 "aria-expanded": menuMovil || !plegado,
-                children: /* @__PURE__ */ jsx(Icon, { name: "sh-sidebar-collapse", size: 18 })
+                children: /* @__PURE__ */ jsx(Icon, { name: "sh-sidebar-collapse", size: 19 })
               }
             ),
-            brand && /* @__PURE__ */ jsx("span", { className: "hrl-topbar__brand", children: brand }),
-            /* @__PURE__ */ jsx("div", { className: "hrl-topbar__spacer" }),
-            /* @__PURE__ */ jsx("div", { className: "hrl-topbar__acciones", id: "hrl-acciones-modulo" }),
-            /* @__PURE__ */ jsxs(
-              "button",
-              {
-                type: "button",
-                className: `hrl-bell${notifOpen ? " hrl-bell--on" : ""}`,
-                onClick: () => {
-                  setNotifOpen((v) => !v);
-                  setProfileOpen(false);
-                },
-                "aria-label": `Notificaciones${noLeidas ? `: ${noLeidas} sin leer` : ""}`,
-                children: [
-                  /* @__PURE__ */ jsx(Icon, { name: "sh-bell", size: 21 }),
-                  noLeidas > 0 && /* @__PURE__ */ jsx("span", { className: "hrl-bell__badge", children: noLeidas })
-                ]
-              }
-            ),
-            /* @__PURE__ */ jsx(
-              "button",
-              {
-                type: "button",
-                className: "hrl-avatar",
-                onClick: () => {
-                  setProfileOpen(true);
-                  setNotifOpen(false);
-                },
-                "aria-label": "Perfil",
-                children: user?.avatar ? /* @__PURE__ */ jsx("img", { className: "hrl-avatar__foto", src: user.avatar, alt: "" }) : /* @__PURE__ */ jsx("span", { className: "hrl-avatar__initials", children: iniciales(user?.name) })
-              }
-            )
+            primaryAction && /* @__PURE__ */ jsx(Tooltip, { title: primaryAction.label, body: primaryAction.description ?? primaryAction.label, focusable: false, children: /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-barra-boton hrl-barra-boton--primario", onClick: primaryAction.onClick, "aria-label": primaryAction.label, children: /* @__PURE__ */ jsx(Icon, { name: primaryAction.icon ?? "sh-plus", size: 20 }) }) })
           ] }),
-          !banner && /* @__PURE__ */ jsx(CabeceraMemo, { title, description: subtitle, breadcrumbs, actions })
-        ] }),
+          vistas ? /* @__PURE__ */ jsx(
+            TabsPill,
+            {
+              items: tabs.items.map((v) => ({ key: v.id, label: v.label, href: v.href })),
+              active: tabs.active,
+              onSelect: tabs.onSelect,
+              label: tabs.label ?? "Vistas de la secci\xF3n",
+              current: "page"
+            }
+          ) : /* @__PURE__ */ jsx("div", { className: "hrl-topbar__centro", id: PAGE_TABS_ID }),
+          /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__fin", children: [
+            /* @__PURE__ */ jsx("div", { className: "hrl-topbar__acciones", id: "hrl-acciones-modulo" }),
+            /* @__PURE__ */ jsx(
+              Tooltip,
+              {
+                title: "Notificaciones",
+                body: noLeidas ? `${noLeidas} sin leer: plazos, env\xEDos y observaciones de ahora.` : "Plazos, env\xEDos y observaciones de ahora.",
+                focusable: false,
+                children: /* @__PURE__ */ jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: `hrl-barra-boton hrl-bell${notifOpen ? " hrl-bell--on" : ""}`,
+                    onClick: (e) => {
+                      disparador.current = e.currentTarget;
+                      setNotifOpen((v) => !v);
+                      setPrefsOpen(false);
+                    },
+                    "aria-label": `Notificaciones${noLeidas ? `: ${noLeidas} sin leer` : ""}`,
+                    children: [
+                      /* @__PURE__ */ jsx(Icon, { name: "sh-bell", size: 19 }),
+                      noLeidas > 0 && /* @__PURE__ */ jsx("span", { className: "hrl-bell__badge", children: noLeidas })
+                    ]
+                  }
+                )
+              }
+            ),
+            /* @__PURE__ */ jsx(Tooltip, { title: "Personalizaci\xF3n", body: "Modo oscuro, contraste, tama\xF1o del texto y subrayado de enlaces.", focusable: false, children: /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: `hrl-barra-boton${prefsOpen ? " hrl-bell--on" : ""}`,
+                onClick: (e) => abrirPreferencias(e.currentTarget),
+                "aria-label": "Personalizaci\xF3n",
+                children: /* @__PURE__ */ jsx(Icon, { name: "sh-gear", size: 19 })
+              }
+            ) })
+          ] })
+        ] }) }),
         /* @__PURE__ */ jsxs("main", { id: ID_CONTENIDO, tabIndex: -1, className: `hrl-content${panelLeaving ? " hrl-content--saliendo" : ""}`, children: [
-          banner && /* @__PURE__ */ jsx(
-            BandaMemo,
+          title && /* @__PURE__ */ jsx(
+            CabeceraMemo,
             {
               title,
               description: subtitle,
               breadcrumbs,
-              clock: banner.clock,
-              status: banner.status,
-              mascot: banner.mascot,
-              actions: accionesBanda
+              date,
+              clock: banner?.clock,
+              status: banner?.status,
+              actions: accionesCabecera
             }
           ),
+          notice && /* @__PURE__ */ jsx("div", { className: "hrl-aviso-pagina", children: notice }),
           children
         ] })
       ] }),
@@ -483,12 +608,10 @@ function AppShell({
           leaving
         }
       ),
-      profileOpen && /* @__PURE__ */ jsx(
-        ProfileDrawer,
+      prefsOpen && /* @__PURE__ */ jsx(
+        PreferencesDrawer,
         {
-          user,
           onClose: close,
-          onSignOut,
           leaving,
           tema,
           onTema: cambiarTema,

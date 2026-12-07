@@ -8,6 +8,7 @@
 
      node scripts/humo.mjs   (después de `npm run build`) */
 
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as kit from '../dist/index.js';
@@ -21,6 +22,8 @@ const CASOS = [
   ['Input', { label: 'Clave', kind: 'password', autoComplete: 'current-password', error: 'Requerida', hint: 'Mínimo 10' }],
   ['Input', { label: 'Lista', kind: 'select', options: [{ value: 'a', label: 'A' }] }],
   ['Input', { label: 'Monto', kind: 'number', disabled: true }],
+  ['Input', { label: 'Hora', kind: 'time', value: '08:00', onChange: () => {} }],
+  ['Input', { label: 'Mes', kind: 'month', value: '2026-11', onChange: () => {} }],
   ['CompactSelect', { 'aria-label': 'Año', options: ['2026'] }],
   ['Checkbox', { label: 'Incluir', checked: true, onChange: () => {} }],
   ['NumberCell', { 'aria-label': 'Atenciones', value: 4.5, onChange: () => {} }],
@@ -51,6 +54,17 @@ const CASOS = [
   ['ProgressSteps', { steps: [{ key: 'a', title: 'Subir', status: 'ok' }, { key: 'b', title: 'Revisar', note: '2 errores', status: 'error' }], active: 'b' }],
   ['SelectionStrip', { items: [{ key: '1', title: '1', subtitle: 'L', marked: true }], active: '1', onChange: () => {} }],
   ['Calendar', { year: 2026, month: 9, selected: 3, onSelect: () => {}, statusOf: (d) => (d % 3 ? 'empty' : 'full') }],
+  ['Avatar', { name: 'Ana María Torres' }],
+  ['Avatar', { name: '', size: 'lg', tone: 'ok', label: 'Con disponibilidad' }],
+  ['CapacityMeter', { label: 'Cupos', total: 20, unit: 'cupos', segments: [{ key: 'a', label: 'Ocupados', value: 12 }, { key: 'b', label: 'Otro origen', value: 3, tone: 'violet' }] }],
+  ['CapacityMeter', { label: 'Cupos', total: null, segments: [{ key: 'a', label: 'Ocupados', value: 2 }] }],
+  ['CapacityMeter', { label: 'Cupos', total: 4, compact: true, segments: [{ key: 'a', label: 'Ocupados', value: 6 }] }],
+  ['SlotGrid', { label: 'Cupos', slots: [] }],
+  ['SlotGrid', { label: 'Cupos', selected: 'b', onSelect: () => {}, slots: [{ key: 'a', time: '08:00', status: 'taken', note: 'Nuevo' }, { key: 'b', time: '08:20', status: 'free', extra: true }, { key: 'c', time: '08:40', status: 'held' }, { key: 'd', time: '09:00', status: 'blocked' }, { key: 'e', time: '07:40', status: 'past' }] }],
+  ['ScheduleGrid', { label: 'Rol', rowHeader: 'Persona', columns: [{ key: '1', label: '1', sublabel: 'lu' }, { key: '2', label: '2', sublabel: 'do', muted: true }], rows: [{ key: 'r', title: 'Persona 1', subtitle: 'Área' }], entriesOf: (r, c) => (c.key === '1' ? [{ key: 'x', label: 'M', tone: 'ok', onSelect: () => {} }, { key: 'y', label: 'T', tone: 'violet', outline: true }] : []), legend: [{ label: 'Publicado', tone: 'ok' }] }],
+  ['ScheduleGrid', { label: 'Rol', columns: [{ key: '1', label: '1' }], rows: [] }],
+  ['DayTimeline', { label: 'Salas', now: '10:30', rows: [{ key: 's1', title: 'Sala 1', subtitle: 'Piso 2', blocks: [{ key: 'a', start: '08:00', end: '12:00', label: 'Persona 1', tone: 'ok', onSelect: () => {} }, { key: 'b', start: '09:00', end: '10:00', label: 'Persona 2', outline: true }, { key: 'c', start: '19:00', end: '22:00', label: 'Fuera de eje' }] }, { key: 's2', title: 'Sala 2', blocks: [] }], legend: [{ label: 'Publicado', tone: 'ok' }] }],
+  ['DayTimeline', { label: 'Salas', rows: [] }],
   ['EmptyState', { title: 'Sin datos', body: 'x' }],
   ['Spinner', { text: 'Cargando…' }],
   ['Skeleton', {}],
@@ -73,6 +87,8 @@ const CASOS = [
   ['SegmentedControl', { label: 'Contraste', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'b', onChange: () => {} }],
   ['PageBanner', { title: 'Portada', description: 'Hoy', clock: true, mascot: 'idle', status: { icon: 'sh-clock', label: 'Pendiente', detail: 'Hasta el 5', tone: 'warning' } }],
   ['FilterBar', { children: 'x' }],
+  ['MascotAlert', { title: 'El reporte de septiembre vence hoy', tone: 'warning', state: 'thinking', label: 'Vence hoy', children: 'Último día del plazo.' }],
+  ['PageTabs', { tabs: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }], active: 'a', onChange: () => {} }],
   ['IconSprite', {}],
   ['Icon', { name: 'sh-ok' }],
 ];
@@ -130,6 +146,13 @@ const ASERCIONES = [
   ['los seis fondos del login existen como clase', () => kit.LOGIN_BACKDROPS.length === 6],
   ['LoginScreen con fondo fijo pinta esa fachada', () => html('LoginScreen', { backdrop: 'dusk', onSubmit: () => {} }).includes('hrl-login--dusk')],
   ['LoginScreen con backdrop="none" no pinta ninguna', () => !html('LoginScreen', { backdrop: 'none', onSubmit: () => {} }).includes('hrl-login--')],
+  ['LoginScreen con remember dibuja la casilla entre la contraseña y el botón, con su ayuda', () => { const h = html('LoginScreen', { onSubmit: () => {}, remember: { label: 'Mantener la sesión iniciada', hint: 'No la marque en una computadora compartida.' } }); return h.includes('hrl-login__recordar') && h.includes('Mantener la sesión iniciada') && h.includes('computadora compartida') && h.indexOf('hrl-login__recordar') < h.indexOf('hrl-login__enviar'); }],
+  ['LoginScreen sin remember no dibuja la casilla', () => !html('LoginScreen', { onSubmit: () => {} }).includes('hrl-login__recordar')],
+  ['SeriesBars rotula todos los meses mientras no se ha medido el ancho', () => { const h = html('SeriesBars', { points: [{ label: 'Ene', value: 1 }, { label: 'Feb', value: 2 }, { label: 'Mar', value: 3 }] }); return (h.match(/hrl-barras__etiqueta/g) ?? []).length === 3 && !h.includes('hrl-barras__etiqueta--oculta'); }],
+  ['StatCard mide su ancho para que la cifra no pase bajo su tendencia', () => { const css = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8'); return css.includes('.hrl-stat { container-type: inline-size;') && css.includes('@container (max-width: 330px)'); }],
+  ['Calendar agrupa sus días en filas (role=row), una por semana', () => { const h = html('Calendar', { year: 2026, month: 9, selected: 3, onSelect: () => {} }); return (h.match(/role="row"/g) ?? []).length >= 5 && !/role="grid"[^>]*>\s*<button/.test(h); }],
+  ['Input de contraseña se nombra solo con su etiqueta, no con el botón del ojo', () => { const h = html('Input', { label: 'Clave', kind: 'password' }); const id = h.match(/aria-labelledby="([^"]+)"/)?.[1]; return Boolean(id) && h.includes(`id="${id}"`); }],
+  ['DropdownMenu pone aria-haspopup en el botón que lo abre, no en un span', () => { const h = html('DropdownMenu', { trigger: createElement('button', { type: 'button' }, 'Abrir'), items: [{ id: '1', label: 'Editar', onSelect: () => {} }] }); return /<button[^>]*aria-haspopup="menu"/.test(h) && !/<span[^>]*aria-haspopup/.test(h); }],
   ['LoginScreen lleva el logo y el nombre del sistema', () => { const h = html('LoginScreen', { systemName: 'Mi sistema', onSubmit: () => {} }); return h.includes('hrl-logo') && h.includes('Mi sistema'); }],
   ['ChangePasswordScreen pide tres contraseñas', () => (html('ChangePasswordScreen', { onSubmit: () => {} }).match(/type="password"/g) || []).length === 3],
   ['Stack: la separación sale de la escala de espaciado', () => html('Stack', { gap: 5 }).includes('var(--space-5)')],
@@ -155,9 +178,48 @@ const ASERCIONES = [
     globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     return JSON.stringify(p) === JSON.stringify(kit.PREFERENCE_DEFAULTS);
   }],
-  ['AppShell con banner dibuja la banda y no la cabecera de la barra', () => {
+  /* 1.11.0: la cabecera es PageHeader al principio del contenido, con el
+     estado del `banner` en su franja; la banda verde ya no se dibuja. */
+  ['AppShell con banner dibuja la cabecera nueva con su estado, sin la banda', () => {
     const h = html('AppShell', { navItems: [], title: 'x', banner: { status: { label: 'Pendiente' } } });
-    return h.includes('hrl-banda') && !h.includes('hrl-pagehead');
+    return h.includes('hrl-pagehead') && h.includes('Pendiente') && !h.includes('hrl-banda');
+  }],
+  ['AppShell pone el perfil al pie del menú y no en la barra', () => {
+    const h = html('AppShell', { navItems: [], title: 'x', user: { name: 'Ana Ruiz', role: 'Jefatura' } });
+    return h.includes('hrl-cuenta') && h.includes('Ana Ruiz') && !h.includes('hrl-avatar"');
+  }],
+  ['AppShell dibuja las vistas al centro con la activa marcada', () => {
+    const tabs = { items: [{ id: 'a', label: 'Uno' }, { id: 'b', label: 'Dos' }], active: 'b' };
+    const h = html('AppShell', { navItems: [], title: 'x', tabs });
+    return h.includes('hrl-vistas') && /aria-current="page"[^>]*>Dos</.test(h);
+  }],
+  ['AppShell con primaryAction dibuja el botón principal con su nombre', () => {
+    const h = html('AppShell', { navItems: [], title: 'x', primaryAction: { label: 'Nuevo registro', onClick: () => {} } });
+    return h.includes('hrl-barra-boton--primario') && h.includes('aria-label="Nuevo registro"');
+  }],
+  ['la cuenta tiene un solo botón, el de cerrar sesión, con su nombre', () => {
+    const h = html('AppShell', { navItems: [], title: 'x', user: { name: 'Ana' }, onSignOut: () => {} });
+    return h.includes('aria-label="Cerrar sesión"') && !h.includes('hrl-cuenta--menu');
+  }],
+  ['StatCard con tendencia dibuja una barra por periodo y marca el hueco', () => {
+    const h = html('StatCard', { label: 'X', value: '3', trend: { label: 'Seis meses', points: [{ label: 'Ene', value: 2 }, { label: 'Feb', value: null }, { label: 'Mar', value: 3 }] } });
+    return (h.match(/<rect/g) ?? []).length === 2 && h.includes('hrl-stat__tendencia-hueco') && h.includes('Feb sin dato');
+  }],
+  ['MascotAlert dice su etiqueta, su título y lleva a Dr. Mochi', () => {
+    const h = html('MascotAlert', { title: 'Vence hoy', label: 'Plazo', tone: 'warning', state: 'thinking' });
+    return h.includes('hrl-mochi-aviso--warning') && h.includes('hrl-mascota') && h.includes('Vence hoy') && h.includes('aria-labelledby');
+  }],
+  ['AppShell deja el centro de la barra libre para PageTabs y el engranaje abre la personalización', () => {
+    const h = html('AppShell', { navItems: [], title: 'x', user: { name: 'Ana' } });
+    return h.includes('id="hrl-vistas-pagina"') && h.includes('aria-label="Personalización"');
+  }],
+  ['la ruta va encima del título', () => {
+    const h = html('PageHeader', { title: 'Vista', breadcrumbs: [{ label: 'Oficina' }] });
+    return h.indexOf('hrl-migas') < h.indexOf('<h1');
+  }],
+  ['los iconos son de relleno: el sprite no dibuja ningún trazo', () => {
+    const h = html('IconSprite', {});
+    return !/stroke/.test(h) && h.includes('fill-rule="evenodd"');
   }],
   ['Input con autoFocus lo declara', () => html('Input', { label: 'X', autoFocus: true }).length > 0],
 ];

@@ -1,7 +1,8 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./icons.js";
+import { devolverFoco as devolverFocoA } from "./focus.js";
 import { aliasObsoleto, PROP_ALIASES } from "./deprecated.js";
 import { anchoVisible } from "./viewport.js";
 const ALIGN_ALIASES = PROP_ALIASES.DropdownMenu.align;
@@ -19,10 +20,10 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
   const refMenu = useRef(null);
   const id = useId();
   const seleccionables = items.filter((i) => !i.separator && !i.disabled);
-  const cerrar = useCallback((devolverFoco = true) => {
+  const cerrar = useCallback((conFoco = true) => {
     setAbierto(false);
     setActivo(-1);
-    if (devolverFoco) refDisparador.current?.focus();
+    if (conFoco) devolverFocoA(refDisparador.current?.querySelector("button, a, [tabindex]") ?? refDisparador.current);
   }, []);
   const abrir = () => {
     const r = refDisparador.current?.getBoundingClientRect();
@@ -90,6 +91,8 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
       refMenu.current?.querySelectorAll('[role="menuitem"]')[activo]?.focus();
     }
   }, [abierto, colocacion, activo]);
+  const aria = { "aria-haspopup": "menu", "aria-expanded": abierto, "aria-controls": abierto ? id : void 0 };
+  const esElemento = isValidElement(trigger);
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(
       "span",
@@ -104,10 +107,8 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
           }
         },
         style: { display: "inline-flex" },
-        "aria-haspopup": "menu",
-        "aria-expanded": abierto,
-        "aria-controls": abierto ? id : void 0,
-        children: trigger
+        ...esElemento ? {} : { role: "button", tabIndex: 0, ...aria },
+        children: esElemento ? cloneElement(trigger, aria) : trigger
       }
     ),
     abierto && ancla && createPortal(

@@ -16,6 +16,7 @@ export const ICONS = Object.freeze([
   'sh-bell',
   'sh-close',
   'sh-chevron',
+  'sh-arrow-right',
   'sh-crit',
   'sh-eye',
   'sh-eye-off',
@@ -60,7 +61,21 @@ export const ICONS = Object.freeze([
   'sh-inbox',
   'sh-pencil',
   'sh-scissors',
-  'sh-box'
+  'sh-box',
+
+  /* Barra superior y tablas de la nueva interfaz (1.11.0). */
+  'sh-search',
+  'sh-plus',
+  'sh-sort',
+  'sh-more',
+  'sh-logout',
+
+  /* Agendas y programación (1.11.0-redesign.4). */
+  'sh-refresh',
+  'sh-stethoscope',
+  'sh-door',
+  'sh-print',
+  'sh-fullscreen'
 ]);
 
 /* Nombres anteriores, en español, de iconos ya renombrados. Se siguen

@@ -2,6 +2,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useId, useState } from "react";
 import { Tooltip } from "./Tooltip.js";
 import { Icon } from "./icons.js";
+const NATIVOS = ["date", "time", "month"];
 function Input({
   label = "Campo",
   kind = "text",
@@ -28,6 +29,7 @@ function Input({
 }) {
   const esSelect = kind === "select";
   const base = useId();
+  const idEtiqueta = `${base}-etiqueta`;
   const idError = error ? `${base}-error` : void 0;
   const idPista = hint ? `${base}-pista` : void 0;
   const describe = [idError, idPista].filter(Boolean).join(" ") || void 0;
@@ -35,14 +37,10 @@ function Input({
   const etiquetaVisible = /* @__PURE__ */ jsxs(Fragment, { children: [
     label,
     required && /* @__PURE__ */ jsx("span", { className: "hrl-field__req", children: "*" }),
-    info && /* @__PURE__ */ jsxs("svg", { width: "13", height: "13", viewBox: "0 0 24 24", "aria-hidden": "true", style: { color: "var(--subtle-foreground)", flex: "0 0 auto" }, children: [
-      /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "9", fill: "none", stroke: "currentColor", strokeWidth: "2" }),
-      /* @__PURE__ */ jsx("circle", { cx: "12", cy: "7.8", r: "1.3", fill: "currentColor" }),
-      /* @__PURE__ */ jsx("path", { d: "M12 11v6", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" })
-    ] })
+    info && /* @__PURE__ */ jsx(Icon, { name: "sh-info", size: 14, style: { color: "var(--subtle-foreground)", flex: "0 0 auto" } })
   ] });
   return /* @__PURE__ */ jsxs("label", { className: `hrl-field${error ? " hrl-field--error" : ""}`, children: [
-    info ? /* @__PURE__ */ jsx(Tooltip, { title: label, body: info, as: "span", children: /* @__PURE__ */ jsx("span", { className: "hrl-field__label", style: { cursor: "help" }, children: etiquetaVisible }) }) : /* @__PURE__ */ jsx("span", { className: labelHidden ? "hrl-oculto-visual" : "hrl-field__label", children: etiquetaVisible }),
+    info ? /* @__PURE__ */ jsx(Tooltip, { title: label, body: info, as: "span", children: /* @__PURE__ */ jsx("span", { id: idEtiqueta, className: "hrl-field__label", style: { cursor: "help" }, children: etiquetaVisible }) }) : /* @__PURE__ */ jsx("span", { id: idEtiqueta, className: labelHidden ? "hrl-oculto-visual" : "hrl-field__label", children: etiquetaVisible }),
     esSelect ? /* @__PURE__ */ jsxs(
       "select",
       {
@@ -62,15 +60,12 @@ function Input({
         ]
       }
     ) : /* @__PURE__ */ jsxs("span", { className: "hrl-field__wrap", children: [
-      searchIcon && /* @__PURE__ */ jsxs("svg", { width: "16", height: "16", viewBox: "0 0 24 24", style: { color: "var(--subtle-foreground)", flex: "0 0 auto" }, "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx("circle", { cx: "11", cy: "11", r: "6", fill: "none", stroke: "currentColor", strokeWidth: "1.8" }),
-        /* @__PURE__ */ jsx("path", { d: "M15.5 15.5L20 20", stroke: "currentColor", strokeWidth: "1.8", strokeLinecap: "round" })
-      ] }),
+      searchIcon && /* @__PURE__ */ jsx(Icon, { name: "sh-search", size: 17, style: { color: "var(--subtle-foreground)", flex: "0 0 auto" } }),
       /* @__PURE__ */ jsx(
         "input",
         {
           className: "hrl-field__input",
-          type: kind === "date" ? "date" : kind === "password" && !verClave ? "password" : "text",
+          type: NATIVOS.includes(kind) ? kind : kind === "password" && !verClave ? "password" : "text",
           inputMode: kind === "number" ? "decimal" : void 0,
           style: kind === "number" ? { textAlign: "right" } : void 0,
           disabled,
@@ -79,6 +74,7 @@ function Input({
           onChange,
           autoComplete,
           autoFocus,
+          "aria-labelledby": kind === "password" ? idEtiqueta : void 0,
           "aria-invalid": error ? true : void 0,
           "aria-describedby": describe
         }
@@ -97,10 +93,7 @@ function Input({
       )
     ] }),
     error && /* @__PURE__ */ jsxs("span", { className: "hrl-field__error", id: idError, children: [
-      /* @__PURE__ */ jsxs("svg", { width: "14", height: "14", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx("circle", { cx: "12", cy: "12", r: "9", fill: "currentColor", opacity: "0.2" }),
-        /* @__PURE__ */ jsx("path", { d: "M12 7.5v6M12 16.6h0", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round" })
-      ] }),
+      /* @__PURE__ */ jsx(Icon, { name: "sh-crit", size: 15 }),
       error
     ] }),
     hint && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint", id: idPista, children: hint })
