@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Badge } from './Badge.jsx';
 import { Icon } from './icons.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useModalLayer } from './capas.js';
 
 export function Field({ k, v, mono }) {
   return (
@@ -79,13 +80,13 @@ export function DetailDialog({
 }) {
   const { leaving, close } = useExitAnimation(onClose);
 
-  useEffect(() => {
-    const alTeclear = (e) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', alTeclear);
-    return () => window.removeEventListener('keydown', alTeclear);
-  }, [close]);
+  const refCapa = useRef(null);
+  const refPanel = useRef(null);
+  const idTitulo = useId();
+
+  /* Capa modal como `Dialog` (2.2.0). Sin destinos: es una ficha para leer,
+     así que el foco queda en el diálogo y el lector empieza por el título. */
+  useModalLayer({ refCapa, refPanel, onEscape: close });
 
   /* Va a document.body: dentro del panel, la animación `panelIn` de
      .hrl-content deja un transform rellenando hacia adelante, y eso convierte
@@ -94,10 +95,11 @@ export function DetailDialog({
      vista, muy por encima del scroll. */
   return createPortal(
     <div
+      ref={refCapa}
       className={`hrl-portal hrl-modal-overlay${leaving ? ' hrl-modal-overlay--saliendo' : ''}`}
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div className="hrl-modal" style={{ maxWidth: 1020 }} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={refPanel} tabIndex={-1} className="hrl-modal" style={{ maxWidth: 1020 }} role="dialog" aria-modal="true" aria-labelledby={idTitulo}>
         <button type="button" className="hrl-iconbtn hrl-modal__cerrar" onClick={close} aria-label="Cerrar">
           <Icon name="sh-close" size={18} />
         </button>
@@ -107,7 +109,7 @@ export function DetailDialog({
           </span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <Badge label={badge.label} tone={badge.tone} />
-            <h2 className="hrl-detalle__titulo">{title}</h2>
+            <h2 id={idTitulo} className="hrl-detalle__titulo">{title}</h2>
             <p className="hrl-detalle__sub">{subtitle}</p>
           </div>
         </div>

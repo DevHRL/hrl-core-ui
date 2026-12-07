@@ -93,12 +93,12 @@ const CASOS = [
   ['Icon', { name: 'sh-ok' }],
 ];
 
-/* Dialog, DetailDialog y Toast se montan con createPortal en document.body,
+/* Dialog, DetailDialog, Drawer y Toast se montan con createPortal en document.body,
    que en Node no existe: no se pueden renderizar aquí sin traer un DOM falso,
    y un DOM falso taparía los errores que esta prueba busca. De ellos se
    comprueba que el paquete los exporta; su render lo cubre la prueba de humo
    de la aplicación, que corre con el cargador de Vite. */
-const PORTALES = ['Dialog', 'DetailDialog', 'Toast'];
+const PORTALES = ['Dialog', 'DetailDialog', 'Drawer', 'Toast'];
 
 /* En SSR no hay almacenamiento; sin esto fallaría por el entorno y no por un
    defecto del componente. */
