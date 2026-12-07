@@ -98,7 +98,7 @@ const CASOS = [
    y un DOM falso taparía los errores que esta prueba busca. De ellos se
    comprueba que el paquete los exporta; su render lo cubre la prueba de humo
    de la aplicación, que corre con el cargador de Vite. */
-const PORTALES = ['Dialog', 'DetailDialog', 'Drawer', 'Toast'];
+const PORTALES = ['Dialog', 'DetailDialog', 'Drawer', 'CommandPalette', 'Toast'];
 
 /* En SSR no hay almacenamiento; sin esto fallaría por el entorno y no por un
    defecto del componente. */
@@ -138,6 +138,8 @@ const ASERCIONES = [
   ['ningún alias sigue en el registro', () => kit.ICONS.every((n) => !(n in kit.ICON_ALIASES))],
   ['Icon con nombre obsoleto resuelve al nuevo', () => html('Icon', { name: 'sh-pastilla' }).includes('#sh-pill')],
   ['Icon con nombre nuevo', () => html('Icon', { name: 'sh-pill' }).includes('#sh-pill')],
+  ['CommandPalette cerrada no dibuja nada (sin DOM no se abre)', () => html('CommandPalette', { open: false, items: [] }) === ''],
+  ['COMMAND_SHORTCUT y useCommandShortcut existen', () => typeof kit.COMMAND_SHORTCUT === 'string' && typeof kit.useCommandShortcut === 'function'],
   ['IconButton tone="action"', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'action' }).includes('hrl-accion')],
   ['IconButton tone="accion" (obsoleto)', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'accion' }).includes('hrl-accion')],
   ['IconButton por defecto no es de acción', () => !html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver' }).includes('hrl-accion')],
