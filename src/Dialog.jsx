@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useModalLayer } from './capas.js';
 
 /* Se monta en document.body. Dentro del panel no serviría: la animación
    `panelIn` de .hrl-content deja un transform rellenando hacia adelante, lo
@@ -13,30 +14,42 @@ import { useExitAnimation } from './useExitAnimation.js';
                y que se recorre con los botones del pie.
    closeButton false quita la X de la esquina: el diálogo se cierra con un
                botón del pie que dice qué pasa al salir. Esc y el clic fuera
-               siguen llamando a `onClose`. */
-export function Dialog({ title, subtitle, onClose, maxWidth = 960, size = 'md', closeButton = true, children, footer }) {
+               siguen llamando a `onClose`.
+   initialFocus ref del control que recibe el foco al abrir. Sin ella: el
+               marcado con `data-autofocus`, el primer control del cuerpo o,
+               en una confirmación sin campos, la primera acción del pie
+               (por eso «Cancelar» va antes que «Eliminar»).
+
+   Foco (2.2.0, § 3.1): entra al abrir, Tab da la vuelta dentro, el fondo
+   queda inerte, Esc cierra solo el diálogo de arriba y al cerrar vuelve a
+   quien lo abrió. Un diálogo abierto desde otro es una capa más. */
+export function Dialog({ title, subtitle, onClose, maxWidth = 960, size = 'md', closeButton = true, children, footer, initialFocus }) {
   /* El cierre pasa por `close`, que anima la salida antes de desmontar. */
   const { leaving, close } = useExitAnimation(onClose);
+  const refCapa = useRef(null);
+  const refPanel = useRef(null);
+  const refCuerpo = useRef(null);
+  const refPie = useRef(null);
+  const idTitulo = useId();
 
-  useEffect(() => {
-    const alTeclear = (e) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', alTeclear);
-    return () => window.removeEventListener('keydown', alTeclear);
-  }, [close]);
+  useModalLayer({ refCapa, refPanel, onEscape: close, initialFocus, destinos: [refCuerpo, refPie] });
 
   return createPortal(
     <div
+      ref={refCapa}
       className={`hrl-portal hrl-modal-overlay${size === 'full' ? ' hrl-modal-overlay--full' : ''}${leaving ? ' hrl-modal-overlay--saliendo' : ''}`}
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
       <div
+        ref={refPanel}
+        tabIndex={-1}
         className={`hrl-modal${size === 'full' ? ' hrl-modal--full' : ''}${closeButton ? '' : ' hrl-modal--sin-cerrar'}`}
         style={size === 'full' ? undefined : { maxWidth }}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        /* El nombre es el título visible: con aria-label se repetía y podía
+           quedar distinto del texto en pantalla. */
+        aria-labelledby={idTitulo}
       >
         {closeButton && (
           <button type="button" className="hrl-iconbtn hrl-modal__cerrar" onClick={close} aria-label="Cerrar">
@@ -45,12 +58,12 @@ export function Dialog({ title, subtitle, onClose, maxWidth = 960, size = 'md', 
         )}
         <div className="hrl-modal__head">
           <div style={{ minWidth: 0 }}>
-            <h2 className="hrl-modal__title">{title}</h2>
+            <h2 id={idTitulo} className="hrl-modal__title">{title}</h2>
             {subtitle && <p className="hrl-modal__subtitle">{subtitle}</p>}
           </div>
         </div>
-        <div className="hrl-modal__body">{children}</div>
-        {footer && <div className="hrl-modal__foot">{footer}</div>}
+        <div ref={refCuerpo} className="hrl-modal__body">{children}</div>
+        {footer && <div ref={refPie} className="hrl-modal__foot">{footer}</div>}
       </div>
     </div>,
     document.body,

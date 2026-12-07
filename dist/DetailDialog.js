@@ -1,9 +1,10 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { useEffect } from "react";
+import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "./Badge.js";
 import { Icon } from "./icons.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useModalLayer } from "./capas.js";
 function Field({ k, v, mono }) {
   return /* @__PURE__ */ jsxs("div", { children: [
     /* @__PURE__ */ jsx("span", { className: "hrl-campos__k", children: k }),
@@ -53,26 +54,24 @@ function DetailDialog({
   note
 }) {
   const { leaving, close } = useExitAnimation(onClose);
-  useEffect(() => {
-    const alTeclear = (e) => {
-      if (e.key === "Escape") close();
-    };
-    window.addEventListener("keydown", alTeclear);
-    return () => window.removeEventListener("keydown", alTeclear);
-  }, [close]);
+  const refCapa = useRef(null);
+  const refPanel = useRef(null);
+  const idTitulo = useId();
+  useModalLayer({ refCapa, refPanel, onEscape: close });
   return createPortal(
     /* @__PURE__ */ jsx(
       "div",
       {
+        ref: refCapa,
         className: `hrl-portal hrl-modal-overlay${leaving ? " hrl-modal-overlay--saliendo" : ""}`,
         onMouseDown: (e) => e.target === e.currentTarget && close(),
-        children: /* @__PURE__ */ jsxs("div", { className: "hrl-modal", style: { maxWidth: 1020 }, role: "dialog", "aria-modal": "true", "aria-label": title, children: [
+        children: /* @__PURE__ */ jsxs("div", { ref: refPanel, tabIndex: -1, className: "hrl-modal", style: { maxWidth: 1020 }, role: "dialog", "aria-modal": "true", "aria-labelledby": idTitulo, children: [
           /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn hrl-modal__cerrar", onClick: close, "aria-label": "Cerrar", children: /* @__PURE__ */ jsx(Icon, { name: "sh-close", size: 18 }) }),
           /* @__PURE__ */ jsxs("div", { className: "hrl-detalle__cabecera", style: { "--tono": tone }, children: [
             /* @__PURE__ */ jsx("span", { className: "hrl-detalle__sello", children: /* @__PURE__ */ jsx(Icon, { name: icon, size: 22 }) }),
             /* @__PURE__ */ jsxs("div", { style: { flex: 1, minWidth: 0 }, children: [
               /* @__PURE__ */ jsx(Badge, { label: badge.label, tone: badge.tone }),
-              /* @__PURE__ */ jsx("h2", { className: "hrl-detalle__titulo", children: title }),
+              /* @__PURE__ */ jsx("h2", { id: idTitulo, className: "hrl-detalle__titulo", children: title }),
               /* @__PURE__ */ jsx("p", { className: "hrl-detalle__sub", children: subtitle })
             ] })
           ] }),

@@ -103,12 +103,12 @@ const CASOS = [
   ['Icon', { name: 'sh-ok' }],
 ];
 
-/* Dialog, DetailDialog y Toast se montan con createPortal en document.body,
+/* Dialog, DetailDialog, Drawer y Toast se montan con createPortal en document.body,
    que en Node no existe: no se pueden renderizar aquí sin traer un DOM falso,
    y un DOM falso taparía los errores que esta prueba busca. De ellos se
    comprueba que el paquete los exporta; su render lo cubre la prueba de humo
    de la aplicación, que corre con el cargador de Vite. */
-const PORTALES = ['Dialog', 'DetailDialog', 'Toast'];
+const PORTALES = ['Dialog', 'DetailDialog', 'Drawer', 'CommandPalette', 'Toast'];
 
 /* En SSR no hay almacenamiento; sin esto fallaría por el entorno y no por un
    defecto del componente. */
@@ -154,6 +154,8 @@ const ASERCIONES = [
   ['RadioCards: grupo de radios con un solo punto de tabulación', () => { const h = html('RadioCards', { label: 'Tipo', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'b' }); return h.includes('role="radiogroup"') && (h.match(/tabindex="0"/g) ?? []).length === 1 && h.includes('aria-checked="true"'); }],
   ['DateField muestra la fecha ISO como dd/mm/aaaa', () => html('DateField', { label: 'Fecha', value: '2026-12-06' }).includes('value="06/12/2026"')],
   ['toast expone success, error, info, warning y dismiss', () => ['success', 'error', 'info', 'warning', 'dismiss'].every((k) => typeof kit.toast[k] === 'function')],
+  ['CommandPalette cerrada no dibuja nada (sin DOM no se abre)', () => html('CommandPalette', { open: false, items: [] }) === ''],
+  ['COMMAND_SHORTCUT y useCommandShortcut existen', () => typeof kit.COMMAND_SHORTCUT === 'string' && typeof kit.useCommandShortcut === 'function'],
   ['IconButton tone="action"', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'action' }).includes('hrl-accion')],
   ['IconButton tone="accion" (obsoleto)', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'accion' }).includes('hrl-accion')],
   ['IconButton por defecto no es de acción', () => !html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver' }).includes('hrl-accion')],

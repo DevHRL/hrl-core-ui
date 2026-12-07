@@ -15,6 +15,8 @@ import { LoginScreen, ChangePasswordScreen, backdropForHour, LOGIN_BACKDROPS } f
 import { StatCard } from "./StatCard.js";
 import { Alert } from "./Alert.js";
 import { Dialog } from "./Dialog.js";
+import { Drawer } from "./Drawer.js";
+import { CommandPalette, useCommandShortcut, COMMAND_SHORTCUT } from "./CommandPalette.js";
 import { DetailDialog, Field, Timeline } from "./DetailDialog.js";
 import { Tooltip, FloatingTip, InfoTip, DataTip } from "./Tooltip.js";
 import { TruncatedText } from "./TruncatedText.js";
@@ -67,12 +69,14 @@ export {
   Avatar,
   Badge,
   Button,
+  COMMAND_SHORTCUT,
   Calendar,
   CapacityMeter,
   Card,
   ChangePasswordScreen,
   Checkbox,
   Combobox,
+  CommandPalette,
   CompactSelect,
   DEPRECATED,
   DataTable,
@@ -81,6 +85,7 @@ export {
   DayTimeline,
   DetailDialog,
   Dialog,
+  Drawer,
   DropdownMenu,
   EXIT_MS,
   EmptyState,
@@ -164,6 +169,7 @@ export {
   token,
   tokensToCss,
   toneVars,
+  useCommandShortcut,
   useExitAnimation,
   useExpandedRows,
   useFloatingTip,
