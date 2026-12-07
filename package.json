@@ -13,12 +13,19 @@
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
+  "types": "./index.d.ts",
   "sideEffects": [
     "*.css"
   ],
   "exports": {
-    ".": "./dist/index.js",
-    "./landing": "./dist/landing.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./landing": {
+      "types": "./landing.d.ts",
+      "default": "./dist/landing.js"
+    },
     "./tokens.css": "./tokens.css",
     "./landing.css": "./landing.css",
     "./package.json": "./package.json"
@@ -29,6 +36,8 @@
     "tokens.css",
     "landing.css",
     "tokens.json",
+    "index.d.ts",
+    "landing.d.ts",
     "fonts",
     "assets",
     "README.md",

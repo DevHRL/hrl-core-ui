@@ -307,5 +307,23 @@ for (const [nombre, prueba] of LANDING) {
   else { fallos += 1; console.log(`  FALLA landing · ${nombre}`); }
 }
 
+/* Los tipos declaran exactamente lo que exporta cada punto de entrada
+   (index.d.ts el barril, landing.d.ts el módulo landing): un componente nuevo
+   sin declarar, o un tipo de algo que ya no existe, falla. */
+for (const [archivo, modulo] of [['index.d.ts', kit], ['landing.d.ts', landing]]) {
+  const dts = readFileSync(new URL(`../${archivo}`, import.meta.url), 'utf8');
+  const declarados = new Set([...dts.matchAll(/^export (?:function|const) (\w+)/gm)].map((m) => m[1]));
+  const exportados = Object.keys(modulo);
+  const sinTipo = exportados.filter((n) => !declarados.has(n));
+  const sobran = [...declarados].filter((n) => !exportados.includes(n));
+  if (sinTipo.length || sobran.length) {
+    fallos += 1;
+    if (sinTipo.length) console.log(`  FALLA ${archivo} no declara: ${sinTipo.join(', ')}`);
+    if (sobran.length) console.log(`  FALLA ${archivo} declara lo que el paquete no exporta: ${sobran.join(', ')}`);
+  } else {
+    console.log(`  ok   ${archivo} declara los ${exportados.length} exports, ni uno más`);
+  }
+}
+
 console.log(`\n${fallos === 0 ? 'Sin fallos.' : `${fallos} fallo(s).`}`);
 process.exit(fallos === 0 ? 0 : 1);

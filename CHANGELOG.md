@@ -5,6 +5,15 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## Sin publicar
 
+### Tipos de TypeScript
+
+- **`index.d.ts`** declara la API pública (props, valores de `tone`, `kind`, `status`…, hooks y
+  utilidades). El paquete la anuncia en `types` y en `exports`, así el editor autocompleta las props
+  también en los proyectos en JavaScript, y uno en TypeScript la comprueba.
+- **`landing.d.ts`**, los del módulo `@hrl/core-ui/landing` (anunciados en su entrada de `exports`).
+- La prueba de humo falla si un punto de entrada exporta un nombre que su `.d.ts` no declara, o al revés.
+- Sin cambios en el código: el kit sigue en JavaScript.
+
 ### Módulo `landing`: la página pública de un sistema
 
 Algunos sistemas (el primero, la Oficina de Apoyo a la Docencia e Investigación) tienen, además del

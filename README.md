@@ -136,6 +136,9 @@ import '@hrl/core-ui/landing.css';
 import { PublicShell, Hero, Section } from '@hrl/core-ui/landing';
 ```
 
+El paquete trae sus tipos (`index.d.ts`): el editor autocompleta las props y sus valores
+también en un proyecto en JavaScript.
+
 Catálogo completo en [`UI_CATALOG.md`](UI_CATALOG.md) y, para verlo en pantalla, en el
 catálogo visual (`npm run ladle:serve` en este repositorio).
 
