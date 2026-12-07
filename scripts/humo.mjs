@@ -243,5 +243,22 @@ if (faltan.length) {
   console.log(`  FALLA barril: no exporta ${faltan.join(', ')}`);
 }
 
+/* Los tipos (index.d.ts) declaran exactamente lo que exporta el paquete: un
+   componente nuevo sin declarar, o un tipo de algo que ya no existe, falla. */
+{
+  const dts = readFileSync(new URL('../index.d.ts', import.meta.url), 'utf8');
+  const declarados = new Set([...dts.matchAll(/^export (?:function|const) (\w+)/gm)].map((m) => m[1]));
+  const exportados = Object.keys(kit);
+  const sinTipo = exportados.filter((n) => !declarados.has(n));
+  const sobran = [...declarados].filter((n) => !exportados.includes(n));
+  if (sinTipo.length || sobran.length) {
+    fallos += 1;
+    if (sinTipo.length) console.log(`  FALLA index.d.ts no declara: ${sinTipo.join(', ')}`);
+    if (sobran.length) console.log(`  FALLA index.d.ts declara lo que el paquete no exporta: ${sobran.join(', ')}`);
+  } else {
+    console.log(`  ok   index.d.ts declara los ${exportados.length} exports del paquete, ni uno más`);
+  }
+}
+
 console.log(`\n${fallos === 0 ? 'Sin fallos.' : `${fallos} fallo(s).`}`);
 process.exit(fallos === 0 ? 0 : 1);

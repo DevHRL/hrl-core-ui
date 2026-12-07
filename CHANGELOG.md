@@ -3,6 +3,16 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## Sin publicar
+
+### Tipos de TypeScript
+
+- **`index.d.ts`** declara la API pública (props, valores de `tone`, `kind`, `status`…, hooks y
+  utilidades). El paquete la anuncia en `types` y en `exports`, así el editor autocompleta las props
+  también en los proyectos en JavaScript, y uno en TypeScript la comprueba.
+- La prueba de humo falla si el paquete exporta un nombre que `index.d.ts` no declara, o al revés.
+- Sin cambios en el código: el kit sigue en JavaScript.
+
 ## 2.1.2 — 01/12/2026
 
 Dos componentes que se apretaban en una tarjeta angosta. Los encontró un recorrido por el Sistema de

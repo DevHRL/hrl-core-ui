@@ -13,11 +13,15 @@
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
+  "types": "./index.d.ts",
   "sideEffects": [
     "*.css"
   ],
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./tokens.css": "./tokens.css",
     "./package.json": "./package.json"
   },
@@ -26,6 +30,7 @@
     "src",
     "tokens.css",
     "tokens.json",
+    "index.d.ts",
     "fonts",
     "assets",
     "README.md",
