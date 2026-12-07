@@ -32,3 +32,23 @@ export const ConError = () => (
 );
 
 export const Busqueda = () => <Input label="Buscar" labelHidden searchIcon placeholder="Buscar registro…" />;
+
+/* kind="textarea" (2.2.0): con contador y crecimiento automático. */
+export const VariasLineas = () => {
+  const [texto, setTexto] = useState('');
+  return (
+    <div style={{ maxWidth: 520 }}>
+      <Input
+        label="Observaciones del comité"
+        kind="textarea"
+        rows={4}
+        maxLength={600}
+        autoGrow
+        placeholder="Describe las observaciones al protocolo"
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        hint="Se envían al investigador principal."
+      />
+    </div>
+  );
+};

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, Button } from '../src/index.js';
+import { Dialog, Button, Input } from '../src/index.js';
 
 export default { title: 'Capas flotantes / Dialog' };
 
@@ -38,6 +38,60 @@ export const Destructivo = () => {
           }
         >
           ¿Confirmas que quieres eliminar este registro?
+        </Dialog>
+      )}
+    </>
+  );
+};
+
+/* Una confirmación abierta desde un formulario (2.2.0): el foco entra al
+   campo, Tab da la vuelta dentro del diálogo de arriba y el primer Esc cierra
+   solo la confirmación. Al cerrarla, el foco vuelve a «Descartar». */
+export const Anidados = () => {
+  const [abierto, setAbierto] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
+  const [nombre, setNombre] = useState('');
+  return (
+    <>
+      <Button onClick={() => setAbierto(true)}>Editar protocolo</Button>
+      {abierto && (
+        <Dialog
+          title="Editar protocolo"
+          subtitle="Los cambios se guardan al pulsar Guardar"
+          maxWidth={560}
+          onClose={() => setAbierto(false)}
+          footer={
+            <>
+              <Button tone="ghost" onClick={() => setConfirmar(true)}>Descartar</Button>
+              <Button onClick={() => setAbierto(false)}>Guardar</Button>
+            </>
+          }
+        >
+          <Input label="Título del protocolo" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          {confirmar && (
+            <Dialog
+              title="¿Descartar los cambios?"
+              subtitle="Lo escrito en este formulario se perderá."
+              maxWidth={440}
+              onClose={() => setConfirmar(false)}
+              footer={
+                <>
+                  <Button tone="ghost" onClick={() => setConfirmar(false)}>Seguir editando</Button>
+                  <Button
+                    tone="danger"
+                    onClick={() => {
+                      setConfirmar(false);
+                      setAbierto(false);
+                    }}
+                  >
+                    Descartar
+                  </Button>
+                </>
+              }
+            >
+              El formulario se cerrará sin guardar.
+            </Dialog>
+          )}
         </Dialog>
       )}
     </>

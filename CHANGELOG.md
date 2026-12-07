@@ -27,6 +27,63 @@ nuevas, nada cambia.
 - **Clases nuevas**: `hrl-login__reglas*`, `hrl-pasos-marco`, `hrl-pasos__resumen`,
   `hrl-avatar__foto*`, `hrl-section__abrir`, `hrl-section__flecha`.
 
+### Formularios (`feat/forms`)
+
+Lo que OADI hacía con shadcn/Radix y el kit no tenía. Todo es nuevo o aditivo: ningún componente
+existente cambia de comportamiento.
+
+- **`Combobox`** y **`MultiCombobox`**: selección con buscador (sin tildes ni mayúsculas), grupos,
+  búsqueda en servidor (`onSearch` + `loading`) y alta en línea (`onCreate`). La lista se monta en
+  `document.body` y se coloca como un menú (§ 3.1); Esc la cierra sin cerrar el diálogo que la
+  contiene. La múltiple muestra los elegidos como fichas que se quitan con su ×.
+- **`Input kind="textarea"`** con `rows`, `maxLength` (contador asociado con `aria-describedby`) y
+  `autoGrow`. `doctor` ya mandaba cambiar `<textarea>` por `Input`; ahora se puede.
+- **`RadioCards`**: una opción entre pocas, cada una con su descripción e icono.
+- **`FileInput`**: botón y zona para soltar, con validación de tipo y tamaño y miniatura de imagen.
+  Cierra el hueco de `<input type="file">` anotado en MIGRACION.md.
+- **`DateField`**: fecha dd/mm/aaaa con calendario en español, independiente del idioma del
+  navegador. `Input kind="date"` no cambia.
+- **`ToastHost` + `toast`**: cola de avisos con tono (icono y color), hasta tres a la vista y
+  reemplazo por `id`. `Toast` sigue igual.
+- **Tokens nuevos**: `--toast-icono-error`, `--toast-icono-aviso`, `--toast-icono-info`.
+- **Clases nuevas**: `hrl-combo*`, `hrl-radiocard*`, `hrl-archivo*`, `hrl-fecha*`, `hrl-avisos*`,
+  `hrl-field__wrap--area`, `hrl-field__area`, `hrl-field__contador`.
+- **Catálogo**: historias de cada uno (`Primitivos / Combobox`, `RadioCards`, `FileInput`,
+  `DateField`, `Input / Varias lineas`, `Capas flotantes / Toast / Cola`).
+
+### Paleta de comandos (`feat/command-palette`)
+
+Depende de las capas modales (abajo): la paleta es una capa más.
+
+- **`CommandPalette`**: buscar y saltar a cualquier sitio con el teclado, con los resultados por
+  grupos, como la de OADI. El kit no sabe qué se busca: la aplicación pasa `items` con su
+  `onSelect`. Filtra sin tildes ni mayúsculas, o deja que la aplicación busque en el servidor
+  (`filter={false}` + `onQueryChange` + `loading`). Combobox con `aria-activedescendant`: ↑/↓
+  recorren sin dejar de escribir, Intro abre, Esc cierra y el foco vuelve a quien la abrió.
+- **`useCommandShortcut(abrir)`** y **`COMMAND_SHORTCUT`** («Ctrl K» o «⌘ K»).
+- **Clases nuevas**: `hrl-paleta*`.
+- **Catálogo**: historias `Capas flotantes / CommandPalette`.
+
+### Capas modales con foco (`feat/capas-foco`)
+
+Lo pidió la adaptación de OADI, que con Radix ya tenía este comportamiento: con el `Dialog` del
+kit, quien usa teclado abría una confirmación y el Tab seguía recorriendo la página de detrás, y
+un Esc cerraba a la vez la confirmación y el formulario que la había abierto.
+
+- **`Dialog` y `DetailDialog`** siguen el patrón de diálogo modal (design.md § 3.1): el foco entra
+  al abrir, Tab da la vuelta dentro, el fondo queda `inert`, Esc cierra solo la capa de arriba y,
+  al cerrar, el foco vuelve a quien abrió. Se nombran con su título visible (`aria-labelledby`)
+  en lugar de repetirlo en `aria-label`.
+- **`Dialog initialFocus`** (nueva, opcional): ref del control que recibe el foco. Sin ella, el
+  marcado con `data-autofocus`, un `autoFocus`, el primer control del cuerpo o la primera acción
+  del pie.
+- **`Drawer`** (nuevo): el cajón lateral de `AppShell` para el contenido del proyecto, con
+  `title`, `subtitle`, `actions`, `footer`, `width`, `padded` e `initialFocus`. Misma gestión de foco.
+- **Clases nuevas**: `hrl-drawer__subtitle`, `hrl-drawer__body--relleno`, `hrl-drawer__foot--acciones`.
+- **Catálogo**: historias `Capas flotantes / Dialog / Anidados` y `Capas flotantes / Drawer`.
+
+Sin cambios ni retiros de props: lo existente se comporta igual salvo por el foco.
+
 ## 2.1.2 — 01/12/2026
 
 Dos componentes que se apretaban en una tarjeta angosta. Los encontró un recorrido por el Sistema de

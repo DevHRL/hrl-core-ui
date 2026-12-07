@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
 
@@ -29,8 +29,16 @@ export function Input({
   /* Dentro de una tabla el nombre del campo ya lo da la cabecera de la
      columna. La etiqueta sigue existiendo para los lectores de pantalla. */
   labelHidden = false,
+  /* kind="textarea" (2.2.0): texto de varias líneas. `rows` es el alto
+     inicial; con `maxLength` se ve un contador; con `autoGrow`, el campo
+     crece con lo escrito en vez de mostrar su propia barra. */
+  rows = 3,
+  maxLength,
+  autoGrow = false,
 }) {
   const esSelect = kind === 'select';
+  const esArea = kind === 'textarea';
+  const refArea = useRef(null);
   /* El error y la pista se asocian al control: dentro de la etiqueta formaban
      parte de su nombre, pero un lector de pantalla no los anunciaba como lo
      que son, ni marcaba el campo como inválido. */
@@ -41,7 +49,16 @@ export function Input({
   const idEtiqueta = `${base}-etiqueta`;
   const idError = error ? `${base}-error` : undefined;
   const idPista = hint ? `${base}-pista` : undefined;
-  const describe = [idError, idPista].filter(Boolean).join(' ') || undefined;
+  const idContador = esArea && maxLength ? `${base}-contador` : undefined;
+  const describe = [idError, idPista, idContador].filter(Boolean).join(' ') || undefined;
+
+  /* Antes de pintar, para que el campo no dé un salto con cada letra. */
+  useLayoutEffect(() => {
+    const area = refArea.current;
+    if (!esArea || !autoGrow || !area) return;
+    area.style.height = 'auto';
+    area.style.height = `${area.scrollHeight}px`;
+  }, [esArea, autoGrow, value]);
   const [verClave, setVerClave] = useState(false);
 
   /* La aclaración va en tooltip y no en `hint`: una línea extra bajo un campo
@@ -68,7 +85,25 @@ export function Input({
         <span id={idEtiqueta} className={labelHidden ? 'hrl-oculto-visual' : 'hrl-field__label'}>{etiquetaVisible}</span>
       )}
 
-      {esSelect ? (
+      {esArea ? (
+        <span className="hrl-field__wrap hrl-field__wrap--area">
+          <textarea
+            ref={refArea}
+            className="hrl-field__input hrl-field__area"
+            rows={rows}
+            maxLength={maxLength}
+            disabled={disabled}
+            placeholder={placeholder}
+            value={value}
+            onChange={onChange}
+            autoComplete={autoComplete}
+            autoFocus={autoFocus}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describe}
+            style={autoGrow ? { resize: 'none', overflow: 'hidden' } : undefined}
+          />
+        </span>
+      ) : esSelect ? (
         <select
           className="hrl-field__control"
           value={value}
@@ -148,6 +183,11 @@ export function Input({
       {hint && (
         <span className="hrl-field__hint" id={idPista}>
           {hint}
+        </span>
+      )}
+      {idContador && (
+        <span className="hrl-field__hint hrl-field__contador" id={idContador}>
+          {`${String(value ?? '').length} / ${maxLength}`}
         </span>
       )}
     </label>
