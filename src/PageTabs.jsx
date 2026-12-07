@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
+import { Enlace } from './Enlace.jsx';
 
 /* Las vistas de una pantalla, en la píldora del centro de la barra superior.
 
@@ -25,7 +26,7 @@ export const PAGE_TABS_ID = 'hrl-vistas-pagina';
 /* La píldora en sí. La usan PageTabs y el AppShell (con `tabs`), para que las
    vistas se vean igual vengan de donde vengan. Con muchas vistas se desplaza de
    lado, y la activa se trae a la parte visible. */
-export function TabsPill({ items, active, onSelect, label, current = 'true', alerts = {} }) {
+export function TabsPill({ items, active, onSelect, label, current = 'true', alerts = {}, linkComponent }) {
   const ref = useRef(null);
   useEffect(() => {
     const nav = ref.current;
@@ -60,13 +61,14 @@ export function TabsPill({ items, active, onSelect, label, current = 'true', ale
       <nav className="hrl-vistas" ref={ref} aria-label={label}>
         {items.map((v) => {
           const activa = v.key === active;
-          const Etiqueta = v.href ? 'a' : 'button';
+          const Etiqueta = v.href ? Enlace : 'button';
           const aviso = !activa ? alerts[v.key] : null;
           return (
             <Etiqueta
               key={v.key}
               type={v.href ? undefined : 'button'}
               href={v.href}
+              as={v.href ? linkComponent : undefined}
               className={`hrl-vistas__item${activa ? ' hrl-vistas__item--on' : ''}`}
               aria-current={activa ? current : undefined}
               onClick={() => onSelect?.(v.key)}
@@ -96,7 +98,7 @@ export function TabsPill({ items, active, onSelect, label, current = 'true', ale
   );
 }
 
-export function PageTabs({ tabs = [], active, onChange, label = 'Vistas de la pantalla', alerts }) {
+export function PageTabs({ tabs = [], active, onChange, label = 'Vistas de la pantalla', alerts, linkComponent }) {
   /* El destino se busca tras montar: durante el primer render del árbol la
      barra todavía no está en el DOM. */
   const [destino, setDestino] = useState(null);
@@ -105,5 +107,5 @@ export function PageTabs({ tabs = [], active, onChange, label = 'Vistas de la pa
   }, []);
 
   if (!destino || tabs.length < 2) return null;
-  return createPortal(<TabsPill items={tabs} active={active} onSelect={onChange} label={label} alerts={alerts} />, destino);
+  return createPortal(<TabsPill items={tabs} active={active} onSelect={onChange} label={label} alerts={alerts} linkComponent={linkComponent} />, destino);
 }

@@ -3,6 +3,7 @@ import { Sprite, Icon } from './icons.jsx';
 import { EmptyState } from './EmptyState.jsx';
 import { HrlLogo } from './HrlLogo.jsx';
 import { PageHeader } from './PageHeader.jsx';
+import { Enlace } from './Enlace.jsx';
 import { Tooltip } from './Tooltip.jsx';
 import { readTheme, applyTheme } from './theme.js';
 import { usePreferences, PREFERENCE_DEFAULTS } from './preferences.js';
@@ -91,7 +92,7 @@ function useGruposAbiertos(navItems, active, collapsibleGroups) {
 
 /* Memorizado: el AppShell se vuelve a pintar por cosas que no son del menú
    (abrir un cajón, plegar) y el menú solo cambia con sus propias props. */
-const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado, collapsibleGroups = [], linkComponent }) {
   const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
   const idBase = useId();
   return (
@@ -120,12 +121,13 @@ const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegad
           )}
           <div className="hrl-sidebar__group-items" id={idLista} hidden={!abierto}>
           {sec.items.map((item) => {
-            const Etiqueta = item.href ? 'a' : 'button';
+            const Etiqueta = item.href ? Enlace : 'button';
             const boton = (
               <Etiqueta
                 key={item.id}
                 type={item.href ? undefined : 'button'}
                 href={item.href}
+                as={item.href ? linkComponent : undefined}
                 className={`hrl-nav-item${item.id === active ? ' hrl-nav-item--on' : ''}`}
                 onClick={() => onSelect?.(item.id)}
                 aria-current={item.id === active ? 'page' : undefined}
@@ -465,7 +467,11 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
                inicio de la barra (opcional)
      themeKey  clave con la que se recuerda el modo oscuro
      preferencesKey  clave de contraste, tamaño del texto, densidad y
-               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
+               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs»
+     linkComponent  (2.2.0) el componente de enlace del enrutador de la
+               aplicación, para el menú, las vistas y las migas que llevan
+               `href`: ({ href, ...props }) => <Link to={href} {...props} />.
+               Sin él son <a href>, como siempre */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
    Exportado para que la aplicación lleve el foco ahí al cambiar de pantalla. */
 export const ID_CONTENIDO = 'contenido-principal';
@@ -496,6 +502,7 @@ export function AppShell({
   notifications = [],
   onSignOut,
   panelLeaving,
+  linkComponent,
   children,
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
@@ -657,7 +664,7 @@ export function AppShell({
       <div className={`hrl-shell${plegado ? ' hrl-shell--plegado' : ''}${menuMovil ? ' hrl-shell--menu-abierto' : ''}`}>
         <aside className="hrl-sidebar" aria-label="Menú principal">
           {marca && <div className="hrl-sidebar__logo">{marca}</div>}
-          <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} />
+          <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} linkComponent={linkComponent} />
           {user && (
             <div className="hrl-sidebar__pie">
               {/* La cuenta: quién tiene la sesión y, al lado, cerrarla. La
@@ -724,6 +731,7 @@ export function AppShell({
                   onSelect={tabs.onSelect}
                   label={tabs.label ?? 'Vistas de la sección'}
                   current="page"
+                  linkComponent={linkComponent}
                 />
               ) : (
                 <div className="hrl-topbar__centro" id={PAGE_TABS_ID} />
@@ -779,6 +787,7 @@ export function AppShell({
                 clock={banner?.clock}
                 status={banner?.status}
                 actions={accionesCabecera}
+                linkComponent={linkComponent}
               />
             )}
             {notice && <div className="hrl-aviso-pagina">{notice}</div>}

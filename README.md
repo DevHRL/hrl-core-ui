@@ -130,6 +130,10 @@ import '@hrl/core-ui/tokens.css';
 
 // En cualquier parte, solo desde el punto de entrada público:
 import { AppShell, Card, DataTable, Button } from '@hrl/core-ui';
+
+// Solo si el sistema tiene página pública (módulo aparte, desde 2.2.0):
+import '@hrl/core-ui/landing.css';
+import { PublicShell, Hero, Section } from '@hrl/core-ui/landing';
 ```
 
 El paquete trae sus tipos (`index.d.ts`): el editor autocompleta las props y sus valores

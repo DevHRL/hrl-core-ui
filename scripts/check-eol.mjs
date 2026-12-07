@@ -23,12 +23,12 @@ function probar(nombre, eol) {
     mkdirSync(join(dir, 'src'));
     cpSync(join(KIT, 'scripts'), join(dir, 'scripts'), { recursive: true });
     cpSync(join(KIT, 'tokens.json'), join(dir, 'tokens.json'));
-    for (const f of ['tokens.css', 'src/preset.js']) writeFileSync(join(dir, f), normalizado(f).replace(/\n/g, eol));
+    for (const f of ['tokens.css', 'landing.css', 'src/preset.js']) writeFileSync(join(dir, f), normalizado(f).replace(/\n/g, eol));
 
     const r = spawnSync(process.execPath, ['scripts/generate-tokens.mjs'], { cwd: dir, encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`el generador falló: ${r.stderr.split('\n')[0]}`);
 
-    for (const f of ['tokens.css', 'src/preset.js']) {
+    for (const f of ['tokens.css', 'landing.css', 'src/preset.js']) {
       const salida = readFileSync(join(dir, f), 'utf8');
       const mezclado = eol === '\n' ? salida.includes('\r') : /(^|[^\r])\n/.test(salida);
       const mismoContenido = salida.replace(/\r\n/g, '\n') === normalizado(f);

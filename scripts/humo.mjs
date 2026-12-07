@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as kit from '../dist/index.js';
+import * as landing from '../dist/landing.js';
 
 const CASOS = [
   ['Button', { children: 'Aceptar' }],
@@ -24,12 +25,24 @@ const CASOS = [
   ['Input', { label: 'Monto', kind: 'number', disabled: true }],
   ['Input', { label: 'Hora', kind: 'time', value: '08:00', onChange: () => {} }],
   ['Input', { label: 'Mes', kind: 'month', value: '2026-11', onChange: () => {} }],
+  ['Input', { label: 'Observaciones', kind: 'textarea', value: 'Hola', onChange: () => {}, maxLength: 500, autoGrow: true }],
+  ['Combobox', { label: 'Institución', options: [{ value: 1, label: 'Hospital' }, 'Universidad'], value: 1, onChange: () => {}, clearable: true }],
+  ['Combobox', { label: 'Línea', groups: [{ label: 'Salud', options: [{ value: 'a', label: 'A' }] }], value: null, error: 'Requerido', hint: 'Elige una' }],
+  ['MultiCombobox', { label: 'Coinvestigadores', options: [{ value: 1, label: 'Ana' }, { value: 2, label: 'Luis' }], value: [1, 3], valueLabel: (v) => `Persona ${v}`, onChange: () => {}, max: 5 }],
+  ['RadioCards', { label: 'Tipo', options: [{ value: 'n', label: 'Nuevo', description: 'Primera vez', icon: 'sh-doc' }, { value: 'e', label: 'Enmienda', disabled: true }], value: 'n', onChange: () => {} }],
+  ['RadioCards', { label: 'Tipo', options: [{ value: 'n', label: 'Nuevo' }], error: 'Elige uno' }],
+  ['FileInput', { label: 'Foto', accept: 'image/*', maxSize: 2000000, hint: 'JPG o PNG' }],
+  ['DateField', { label: 'Fecha de registro', value: '2026-12-06', onChange: () => {}, min: '2026-01-01' }],
+  ['DateField', { label: 'Fecha', value: '', error: 'Requerida' }],
+  ['ToastHost', {}],
   ['CompactSelect', { 'aria-label': 'Año', options: ['2026'] }],
   ['Checkbox', { label: 'Incluir', checked: true, onChange: () => {} }],
   ['NumberCell', { 'aria-label': 'Atenciones', value: 4.5, onChange: () => {} }],
   ['Badge', { label: 'Activo', tone: 'ok' }],
   ['Card', { title: 'Sección', children: 'x' }],
   ['Card', { title: 'Subsección', headingLevel: 3, children: 'x' }],
+  ['Card', { title: 'Mis protocolos', href: '/protocolos', children: 'x' }],
+  ['Card', { title: 'Abrir', onOpen: () => {}, children: 'x' }],
   ['Card', { title: 'Banda', icon: 'sh-calendar', meta: 'Vencido', actions: 'Acción', wide: true, children: 'x' }],
   ['Mosaic', { children: 'x' }],
   ['Stack', { direction: 'row', gap: 3, align: 'center', justify: 'between', wrap: true, children: 'x' }],
@@ -43,6 +56,9 @@ const CASOS = [
   ['LoginScreen', { systemName: 'Sistema de prueba', onSubmit: async () => {} }],
   ['LoginScreen', { backdrop: 'none', onSubmit: async () => {} }],
   ['ChangePasswordScreen', { onSubmit: async () => {} }],
+  ['ChangePasswordScreen', { onSubmit: async () => {}, rules: [{ label: '10 caracteres', test: (v) => v.length >= 10 }] }],
+  ['AuthScreen', { systemName: 'OADI', title: 'Recuperar contraseña', intro: 'Te enviaremos un enlace.', children: 'x', footer: 'Volver' }],
+  ['PasswordRules', { rules: [{ label: 'Una mayúscula', test: (v) => /[A-Z]/.test(v) }], value: 'Abc' }],
   ['StatCard', { label: 'KPI', value: '10', severity: 'nodata', info: 'Qué mide' }],
   ['Alert', { tone: 'warning', title: 'Atención', children: 'x' }],
 
@@ -55,6 +71,7 @@ const CASOS = [
   ['SelectionStrip', { items: [{ key: '1', title: '1', subtitle: 'L', marked: true }], active: '1', onChange: () => {} }],
   ['Calendar', { year: 2026, month: 9, selected: 3, onSelect: () => {}, statusOf: (d) => (d % 3 ? 'empty' : 'full') }],
   ['Avatar', { name: 'Ana María Torres' }],
+  ['Avatar', { name: 'Ana María Torres', src: '/foto.jpg', size: 'lg' }],
   ['Avatar', { name: '', size: 'lg', tone: 'ok', label: 'Con disponibilidad' }],
   ['CapacityMeter', { label: 'Cupos', total: 20, unit: 'cupos', segments: [{ key: 'a', label: 'Ocupados', value: 12 }, { key: 'b', label: 'Otro origen', value: 3, tone: 'violet' }] }],
   ['CapacityMeter', { label: 'Cupos', total: null, segments: [{ key: 'a', label: 'Ocupados', value: 2 }] }],
@@ -93,12 +110,12 @@ const CASOS = [
   ['Icon', { name: 'sh-ok' }],
 ];
 
-/* Dialog, DetailDialog y Toast se montan con createPortal en document.body,
+/* Dialog, DetailDialog, Drawer y Toast se montan con createPortal en document.body,
    que en Node no existe: no se pueden renderizar aquí sin traer un DOM falso,
    y un DOM falso taparía los errores que esta prueba busca. De ellos se
    comprueba que el paquete los exporta; su render lo cubre la prueba de humo
    de la aplicación, que corre con el cargador de Vite. */
-const PORTALES = ['Dialog', 'DetailDialog', 'Toast'];
+const PORTALES = ['Dialog', 'DetailDialog', 'Drawer', 'CommandPalette', 'Toast'];
 
 /* En SSR no hay almacenamiento; sin esto fallaría por el entorno y no por un
    defecto del componente. */
@@ -138,6 +155,19 @@ const ASERCIONES = [
   ['ningún alias sigue en el registro', () => kit.ICONS.every((n) => !(n in kit.ICON_ALIASES))],
   ['Icon con nombre obsoleto resuelve al nuevo', () => html('Icon', { name: 'sh-pastilla' }).includes('#sh-pill')],
   ['Icon con nombre nuevo', () => html('Icon', { name: 'sh-pill' }).includes('#sh-pill')],
+  ['AppShell con linkComponent lo usa en el menú con href', () => { const Enl = ({ href, children, ...p }) => createElement('a', { ...p, href, 'data-router': '' }, children); return html('AppShell', { navItems: [{ id: 'a', label: 'Inicio', icon: 'sh-home', href: '/inicio' }], title: 'x', linkComponent: Enl }).includes('data-router=""'); }],
+  ['PageHeader con linkComponent lo usa en las migas', () => { const Enl = ({ href, children }) => createElement('a', { href, 'data-router': '' }, children); return html('PageHeader', { title: 'x', breadcrumbs: [{ label: 'Inicio', href: '/' }], linkComponent: Enl }).includes('data-router=""'); }],
+  ['Steps: un paso con disabled no se puede elegir y review dibuja el ojo', () => { const h = html('Steps', { steps: [{ key: 'a', title: 'A', status: 'ok' }, { key: 'b', title: 'B', status: 'review', disabled: true }], active: 'a', summary: true }); return h.includes('disabled=""') && h.includes('#sh-eye') && h.includes('Paso 1 de 2 · 1 completo'); }],
+  ['Card con href: el título es el enlace', () => /<h2[^>]*><a[^>]*href="\/p"/.test(html('Card', { title: 'T', href: '/p' }))],
+  ['PasswordRules dice con texto si cada regla se cumple', () => { const h = html('PasswordRules', { rules: [{ label: 'A', test: () => true }, { label: 'B', test: () => false }], value: 'x' }); return h.includes('(cumple)') && h.includes('(falta)'); }],
+  ['Input kind="textarea" dibuja un <textarea> con su contador asociado', () => { const h = html('Input', { label: 'Obs', kind: 'textarea', value: 'abc', maxLength: 10, onChange: () => {} }); const id = h.match(/id="([^"]+-contador)"/)?.[1]; return h.includes('<textarea') && h.includes('3 / 10') && Boolean(id) && h.includes(`aria-describedby="${id}"`); }],
+  ['Combobox: el campo es un botón que abre una lista y se nombra con su etiqueta y su valor', () => { const h = html('Combobox', { label: 'Institución', options: [{ value: 1, label: 'Hospital' }], value: 1 }); return /<button[^>]*aria-haspopup="listbox"/.test(h) && h.includes('Hospital') && /aria-labelledby="[^"]+-etiqueta [^"]+-valor"/.test(h); }],
+  ['MultiCombobox: una ficha por elegido, cada una con su botón para quitarla', () => { const h = html('MultiCombobox', { label: 'Personas', options: [{ value: 1, label: 'Ana' }, { value: 2, label: 'Luis' }], value: [1, 2] }); return h.includes('aria-label="Quitar Ana"') && h.includes('aria-label="Quitar Luis"') && h.includes('2 seleccionados'); }],
+  ['RadioCards: grupo de radios con un solo punto de tabulación', () => { const h = html('RadioCards', { label: 'Tipo', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'b' }); return h.includes('role="radiogroup"') && (h.match(/tabindex="0"/g) ?? []).length === 1 && h.includes('aria-checked="true"'); }],
+  ['DateField muestra la fecha ISO como dd/mm/aaaa', () => html('DateField', { label: 'Fecha', value: '2026-12-06' }).includes('value="06/12/2026"')],
+  ['toast expone success, error, info, warning y dismiss', () => ['success', 'error', 'info', 'warning', 'dismiss'].every((k) => typeof kit.toast[k] === 'function')],
+  ['CommandPalette cerrada no dibuja nada (sin DOM no se abre)', () => html('CommandPalette', { open: false, items: [] }) === ''],
+  ['COMMAND_SHORTCUT y useCommandShortcut existen', () => typeof kit.COMMAND_SHORTCUT === 'string' && typeof kit.useCommandShortcut === 'function'],
   ['IconButton tone="action"', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'action' }).includes('hrl-accion')],
   ['IconButton tone="accion" (obsoleto)', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'accion' }).includes('hrl-accion')],
   ['IconButton por defecto no es de acción', () => !html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver' }).includes('hrl-accion')],
@@ -243,20 +273,55 @@ if (faltan.length) {
   console.log(`  FALLA barril: no exporta ${faltan.join(', ')}`);
 }
 
-/* Los tipos (index.d.ts) declaran exactamente lo que exporta el paquete: un
-   componente nuevo sin declarar, o un tipo de algo que ya no existe, falla. */
-{
-  const dts = readFileSync(new URL('../index.d.ts', import.meta.url), 'utf8');
+/* Módulo landing (2.2.0): se importa de '@hrl/core-ui/landing', no del barril
+   principal. Se renderiza igual que el resto y se comprueba lo que promete. */
+const pag = (nombre, props) => renderToString(createElement(landing[nombre], props));
+const LANDING = [
+  ['el barril principal no trae la portada (va en su propio módulo)', () => !('PublicShell' in kit) && !('Hero' in kit)],
+  ['PublicShell: raíz hrl-nuevo hrl-publico, saltar al contenido, logo y main con su id', () => {
+    const h = pag('PublicShell', { brand: 'OADI', links: [{ href: '#equipo', label: 'Equipo' }], cta: { label: 'Ingresar', href: '/login' }, footer: { legal: '© HRL' }, children: 'x' });
+    return h.includes('hrl-nuevo hrl-publico') && h.includes('hrl-saltar') && h.includes(`href="#${landing.ID_CONTENIDO_PUBLICO}"`) && h.includes(`<main id="${landing.ID_CONTENIDO_PUBLICO}"`) && h.includes('hrl-logo') && h.includes('Ingresar') && h.includes('© HRL');
+  }],
+  ['PublicShell: el menú del teléfono es un botón con aria-expanded que controla su lista', () => {
+    const h = pag('PublicShell', { links: [{ href: '#a', label: 'A' }], children: 'x' });
+    const id = h.match(/aria-controls="([^"]+)"/)?.[1];
+    return /aria-expanded="false"/.test(h) && Boolean(id) && h.includes(`id="${id}"`);
+  }],
+  ['PublicShell sin anclas no dibuja menú', () => !pag('PublicShell', { children: 'x' }).includes('aria-expanded')],
+  ['Hero: h1 nombrado, banda con ondas por defecto', () => { const h = pag('Hero', { title: 'Investigación', actions: 'x' }); return h.includes('<h1 id="inicio-titulo"') && h.includes('aria-labelledby="inicio-titulo"') && h.includes('hrl-hero--banda') && h.includes('hrl-banda__ondas'); }],
+  ['Hero con una fachada fija la pinta, sin ondas', () => { const h = pag('Hero', { title: 'x', backdrop: 'dusk' }); return h.includes('hrl-hero--fachada') && h.includes('hrl-hero--dusk') && !h.includes('hrl-banda__ondas'); }],
+  ['Hero con mascot dibuja a Dr. Mochi al lado', () => pag('Hero', { title: 'x', mascot: 'done' }).includes('hrl-mascota')],
+  ['Section: ancla, h2 y aria-labelledby; tone="band" en franja', () => { const h = pag('Section', { id: 'equipo', title: 'Equipo', tone: 'band', children: 'x' }); return h.includes('id="equipo"') && h.includes('<h2 id="equipo-titulo"') && h.includes('aria-labelledby="equipo-titulo"') && h.includes('hrl-publico__seccion--franja'); }],
+  ['ProcessSteps es una lista ordenada y dice «Paso n» al lector', () => { const h = pag('ProcessSteps', { steps: [{ title: 'Registrar' }, { title: 'Revisar' }] }); return h.startsWith('<ol') && (h.match(/<li/g) ?? []).length === 2 && h.includes('Paso 2: '); }],
+  ['PersonCard sin foto muestra las iniciales sin el título', () => pag('PersonCard', { name: 'Dra. Ana María Torres', role: 'Jefa' }).includes('>AT<')],
+  ['PersonCard con foto: imagen decorativa (el nombre ya está escrito)', () => pag('PersonCard', { name: 'Ana', photo: '/a.jpg' }).includes('alt=""')],
+  ['PeopleCarousel nombra el carrusel y numera sus elementos', () => { const h = pag('PeopleCarousel', { label: 'Equipo', children: [createElement('span', { key: 'a' }, 'a'), createElement('span', { key: 'b' }, 'b')] }); return h.includes('aria-roledescription="carrusel"') && h.includes('aria-label="Equipo"') && h.includes('aria-label="2 de 2"'); }],
+  ['DocumentList: cada documento es un enlace con su tipo y peso', () => { const h = pag('DocumentList', { items: [{ title: 'Reglamento', href: '/r.pdf', format: 'PDF', size: '1,2 MB', download: true }] }); return h.includes('href="/r.pdf"') && h.includes('PDF · 1,2 MB') && h.includes('download=""'); }],
+  ['DocumentList vacío lo dice', () => pag('DocumentList', { items: [] }).includes('Todavía no hay documentos')],
+  ['landing.css trae los tokens públicos generados', () => { const css = readFileSync(new URL('../landing.css', import.meta.url), 'utf8'); return css.includes('--text-display:') && css.includes('--container-public:') && css.includes('/* fin de los tokens públicos */'); }],
+];
+for (const [nombre, prueba] of LANDING) {
+  let ok = false;
+  try { ok = prueba(); } catch (e) { console.log(`  FALLA ${nombre}\n        ${e.message.split('\n')[0]}`); }
+  if (ok) console.log(`  ok   landing · ${nombre}`);
+  else { fallos += 1; console.log(`  FALLA landing · ${nombre}`); }
+}
+
+/* Los tipos declaran exactamente lo que exporta cada punto de entrada
+   (index.d.ts el barril, landing.d.ts el módulo landing): un componente nuevo
+   sin declarar, o un tipo de algo que ya no existe, falla. */
+for (const [archivo, modulo] of [['index.d.ts', kit], ['landing.d.ts', landing]]) {
+  const dts = readFileSync(new URL(`../${archivo}`, import.meta.url), 'utf8');
   const declarados = new Set([...dts.matchAll(/^export (?:function|const) (\w+)/gm)].map((m) => m[1]));
-  const exportados = Object.keys(kit);
+  const exportados = Object.keys(modulo);
   const sinTipo = exportados.filter((n) => !declarados.has(n));
   const sobran = [...declarados].filter((n) => !exportados.includes(n));
   if (sinTipo.length || sobran.length) {
     fallos += 1;
-    if (sinTipo.length) console.log(`  FALLA index.d.ts no declara: ${sinTipo.join(', ')}`);
-    if (sobran.length) console.log(`  FALLA index.d.ts declara lo que el paquete no exporta: ${sobran.join(', ')}`);
+    if (sinTipo.length) console.log(`  FALLA ${archivo} no declara: ${sinTipo.join(', ')}`);
+    if (sobran.length) console.log(`  FALLA ${archivo} declara lo que el paquete no exporta: ${sobran.join(', ')}`);
   } else {
-    console.log(`  ok   index.d.ts declara los ${exportados.length} exports del paquete, ni uno más`);
+    console.log(`  ok   ${archivo} declara los ${exportados.length} exports, ni uno más`);
   }
 }
 

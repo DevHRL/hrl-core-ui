@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icon } from './icons.jsx';
 import { PAGE_ACTIONS_ID } from './PageActions.jsx';
 import { cx } from './variants.js';
+import { Enlace } from './Enlace.jsx';
 
 /* Cabecera de una vista (1.11.0): arriba, pequeña, la ruta —dónde se está,
    lo primero que se lee de izquierda a derecha—; debajo el título grande con
@@ -22,7 +23,9 @@ import { cx } from './variants.js';
                   franja bajo el título. Para avisar de algo que hay que hacer,
                   mejor MascotAlert
      actions      nodos (Button). La ranura existe siempre: es también el
-                  destino de PageActions */
+                  destino de PageActions
+     linkComponent  (2.2.0) el enlace del enrutador para las migas con `href`
+                  (ver AppShell) */
 
 const HORA = new Intl.DateTimeFormat('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -40,7 +43,7 @@ function Reloj() {
   );
 }
 
-export function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
+export function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className, linkComponent }) {
   return (
     <header className={cx('hrl-pagehead', className)}>
       <div className="hrl-pagehead__fila">
@@ -50,7 +53,7 @@ export function PageHeader({ title, description, breadcrumbs = [], date, clock =
               {breadcrumbs.map((m, i) => (
                 <span key={m.label} className="hrl-migas__paso">
                   {i > 0 && <Icon name="sh-chevron" size={11} className="hrl-migas__separador" />}
-                  {m.href ? <a href={m.href}>{m.label}</a> : <span>{m.label}</span>}
+                  {m.href ? <Enlace as={linkComponent} href={m.href}>{m.label}</Enlace> : <span>{m.label}</span>}
                 </span>
               ))}
             </nav>

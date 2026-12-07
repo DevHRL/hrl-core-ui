@@ -143,6 +143,22 @@ hoy. Renombrar uno es un cambio de API: el nombre anterior pasa a
   resolverse contra él; el diálogo aparece fuera de la vista.
 - El cierre se anima antes de desmontar: `useExitAnimation`, no desmontar de golpe.
 - Al cerrar un menú, el foco vuelve al elemento que lo abrió.
+- **Una capa modal se queda con el foco** (2.2.0). `Dialog`, `DetailDialog` y
+  `Drawer` siguen el patrón de diálogo modal de WAI-ARIA, desde `src/capas.js`:
+  1. Al abrir, el foco entra: `initialFocus` → `[data-autofocus]` → un campo con
+     `autoFocus` → el primer control del cuerpo → la primera acción del pie → la
+     capa. Por eso en una confirmación «Cancelar» va antes que «Eliminar»: un
+     Enter distraído no borra nada.
+  2. Tab y Shift+Tab dan la vuelta dentro de la capa; lo que hay detrás queda
+     `inert` (los avisos `role=status` no: se siguen anunciando).
+  3. **Esc cierra solo la capa de arriba.** Con una confirmación abierta sobre un
+     diálogo, el primer Esc cierra la confirmación y el segundo, el diálogo. Antes
+     cada diálogo escuchaba Esc por su cuenta y uno solo los cerraba todos.
+  4. Al cerrar, el foco vuelve a quien abrió la capa (`devolverFoco`).
+  Esta era la regla en disputa con los sistemas hechos sobre Radix (OADI): el kit
+  dejaba el foco donde estaba y un usuario de teclado seguía tabulando por la
+  página de detrás. Ningún componente nuevo hace su propio modal: usa
+  `useModalLayer`.
 - **Tres burbujas, cada una con su trabajo** (2.0.0). `Tooltip`: explicación
   breve de algo que no es un control, anclada encima del elemento (debajo si no
   cabe); al pasar el puntero espera `--delay-tip` antes de salir. **Sobre un

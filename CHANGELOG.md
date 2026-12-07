@@ -10,8 +10,111 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 - **`index.d.ts`** declara la API pública (props, valores de `tone`, `kind`, `status`…, hooks y
   utilidades). El paquete la anuncia en `types` y en `exports`, así el editor autocompleta las props
   también en los proyectos en JavaScript, y uno en TypeScript la comprueba.
-- La prueba de humo falla si el paquete exporta un nombre que `index.d.ts` no declara, o al revés.
+- **`landing.d.ts`**, los del módulo `@hrl/core-ui/landing` (anunciados en su entrada de `exports`).
+- La prueba de humo falla si un punto de entrada exporta un nombre que su `.d.ts` no declara, o al revés.
 - Sin cambios en el código: el kit sigue en JavaScript.
+
+### Módulo `landing`: la página pública de un sistema
+
+Algunos sistemas (el primero, la Oficina de Apoyo a la Docencia e Investigación) tienen, además del
+sistema interno, una portada abierta: qué hace la oficina, cómo es el trámite, quiénes atienden y
+qué documentos hay. Hasta ahora cada uno la armaba con CSS propio. Va en un módulo aparte para que
+los sistemas sin portada no carguen nada:
+
+```jsx
+import '@hrl/core-ui/landing.css'; // después de tokens.css
+import { PublicShell, Hero, Section } from '@hrl/core-ui/landing';
+```
+
+- **Componentes**: `PublicShell`, `Hero`, `Section`, `ProcessSteps`, `PersonCard`,
+  `PeopleCarousel` y `DocumentList` (catálogo, § 5.1).
+- **Tokens públicos** en `tokens.json` (`public.groups`), generados en `landing.css` bajo
+  `.hrl-publico`: titulares que crecen con la ventana (`--text-display`, `--text-4xl`), separación
+  entre secciones, ancho del contenido, alto de la cabecera y esquina del hero. Los demás (color,
+  fuentes, sombras, movimiento) son los del kit.
+- **Sin cambios en lo que ya existe**: ningún componente ni token del kit se reemplaza ni se renombra.
+- `doctor` acepta `@hrl/core-ui/landing` y `landing.css` como puntos públicos y reconoce sus clases;
+  `check-literales` y `check-eol` revisan también `landing.css`.
+- **Catálogo**: historias `Público / Página pública`.
+
+### Marco de la aplicación (`feat/shell`)
+
+Lo que OADI necesita del marco y de las pantallas de acceso. Todo es opcional: sin las props
+nuevas, nada cambia.
+
+- **`linkComponent`** en `AppShell`, `PageHeader`, `PageBanner`, `PageTabs` y `Card`: el `Link` del
+  enrutador de la aplicación para el menú, las vistas, las migas y las tarjetas con `href`. Sin él,
+  siguen siendo `<a href>`. En una SPA evita recargar la página al navegar.
+- **`AuthScreen`**: el fondo y la tarjeta del ingreso para otras pantallas de acceso (recuperar o
+  restablecer la contraseña, confirmar un correo).
+- **`PasswordRules`** y `ChangePasswordScreen rules`: la política de contraseña comprobada en vivo,
+  con icono y texto; con reglas, el cambio no se envía hasta cumplirlas.
+- **`Steps`**: `disabled` por paso, estado `review` («por revisar», con el ojo) y `summary`.
+  Sin `disabled`, todos los pasos siguen navegables (la razón de `Steps.jsx` sigue valiendo).
+- **`Avatar src`**: foto de la persona; mientras carga o si falla, las iniciales.
+- **`Card href` / `onOpen`**: el título pasa a ser el enlace y aparece una flecha al extremo. La
+  tarjeta entera no es el enlace (§ 3.4). Cierra el hueco de MIGRACION.md.
+- **Iconos nuevos**: `sh-arrow-left`, `sh-download`, `sh-filter`, `sh-building`, `sh-user-plus`,
+  `sh-list-check`, `sh-award`, `sh-handshake`, `sh-columns`.
+- **Clases nuevas**: `hrl-login__reglas*`, `hrl-pasos-marco`, `hrl-pasos__resumen`,
+  `hrl-avatar__foto*`, `hrl-section__abrir`, `hrl-section__flecha`.
+
+### Formularios (`feat/forms`)
+
+Lo que OADI hacía con shadcn/Radix y el kit no tenía. Todo es nuevo o aditivo: ningún componente
+existente cambia de comportamiento.
+
+- **`Combobox`** y **`MultiCombobox`**: selección con buscador (sin tildes ni mayúsculas), grupos,
+  búsqueda en servidor (`onSearch` + `loading`) y alta en línea (`onCreate`). La lista se monta en
+  `document.body` y se coloca como un menú (§ 3.1); Esc la cierra sin cerrar el diálogo que la
+  contiene. La múltiple muestra los elegidos como fichas que se quitan con su ×.
+- **`Input kind="textarea"`** con `rows`, `maxLength` (contador asociado con `aria-describedby`) y
+  `autoGrow`. `doctor` ya mandaba cambiar `<textarea>` por `Input`; ahora se puede.
+- **`RadioCards`**: una opción entre pocas, cada una con su descripción e icono.
+- **`FileInput`**: botón y zona para soltar, con validación de tipo y tamaño y miniatura de imagen.
+  Cierra el hueco de `<input type="file">` anotado en MIGRACION.md.
+- **`DateField`**: fecha dd/mm/aaaa con calendario en español, independiente del idioma del
+  navegador. `Input kind="date"` no cambia.
+- **`ToastHost` + `toast`**: cola de avisos con tono (icono y color), hasta tres a la vista y
+  reemplazo por `id`. `Toast` sigue igual.
+- **Tokens nuevos**: `--toast-icono-error`, `--toast-icono-aviso`, `--toast-icono-info`.
+- **Clases nuevas**: `hrl-combo*`, `hrl-radiocard*`, `hrl-archivo*`, `hrl-fecha*`, `hrl-avisos*`,
+  `hrl-field__wrap--area`, `hrl-field__area`, `hrl-field__contador`.
+- **Catálogo**: historias de cada uno (`Primitivos / Combobox`, `RadioCards`, `FileInput`,
+  `DateField`, `Input / Varias lineas`, `Capas flotantes / Toast / Cola`).
+
+### Paleta de comandos (`feat/command-palette`)
+
+Depende de las capas modales (abajo): la paleta es una capa más.
+
+- **`CommandPalette`**: buscar y saltar a cualquier sitio con el teclado, con los resultados por
+  grupos, como la de OADI. El kit no sabe qué se busca: la aplicación pasa `items` con su
+  `onSelect`. Filtra sin tildes ni mayúsculas, o deja que la aplicación busque en el servidor
+  (`filter={false}` + `onQueryChange` + `loading`). Combobox con `aria-activedescendant`: ↑/↓
+  recorren sin dejar de escribir, Intro abre, Esc cierra y el foco vuelve a quien la abrió.
+- **`useCommandShortcut(abrir)`** y **`COMMAND_SHORTCUT`** («Ctrl K» o «⌘ K»).
+- **Clases nuevas**: `hrl-paleta*`.
+- **Catálogo**: historias `Capas flotantes / CommandPalette`.
+
+### Capas modales con foco (`feat/capas-foco`)
+
+Lo pidió la adaptación de OADI, que con Radix ya tenía este comportamiento: con el `Dialog` del
+kit, quien usa teclado abría una confirmación y el Tab seguía recorriendo la página de detrás, y
+un Esc cerraba a la vez la confirmación y el formulario que la había abierto.
+
+- **`Dialog` y `DetailDialog`** siguen el patrón de diálogo modal (design.md § 3.1): el foco entra
+  al abrir, Tab da la vuelta dentro, el fondo queda `inert`, Esc cierra solo la capa de arriba y,
+  al cerrar, el foco vuelve a quien abrió. Se nombran con su título visible (`aria-labelledby`)
+  en lugar de repetirlo en `aria-label`.
+- **`Dialog initialFocus`** (nueva, opcional): ref del control que recibe el foco. Sin ella, el
+  marcado con `data-autofocus`, un `autoFocus`, el primer control del cuerpo o la primera acción
+  del pie.
+- **`Drawer`** (nuevo): el cajón lateral de `AppShell` para el contenido del proyecto, con
+  `title`, `subtitle`, `actions`, `footer`, `width`, `padded` e `initialFocus`. Misma gestión de foco.
+- **Clases nuevas**: `hrl-drawer__subtitle`, `hrl-drawer__body--relleno`, `hrl-drawer__foot--acciones`.
+- **Catálogo**: historias `Capas flotantes / Dialog / Anidados` y `Capas flotantes / Drawer`.
+
+Sin cambios ni retiros de props: lo existente se comporta igual salvo por el foco.
 
 ## 2.1.2 — 01/12/2026
 

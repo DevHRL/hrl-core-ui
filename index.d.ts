@@ -1,4 +1,5 @@
-/* Tipos de @hrl/core-ui (2.2.0).
+/* Tipos de @hrl/core-ui (2.2.0). Los del módulo de la página pública están
+   en landing.d.ts.
 
    El kit está escrito en JavaScript; estas declaraciones describen su API
    pública para el autocompletado y para los sistemas en TypeScript. Se
@@ -9,7 +10,10 @@
    español como el resto del kit. Donde el componente acepta un nodo cualquiera
    se declara ReactNode; donde el valor es una cadena de una lista, la lista. */
 
-import type { ButtonHTMLAttributes, CSSProperties, ElementType, ReactElement, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ComponentType, CSSProperties, ElementType, ReactElement, ReactNode, RefObject } from 'react';
+
+/** El enlace del enrutador (React Router, etc.): recibe `href`, `className`, `children`… */
+export type LinkComponent = ComponentType<any>;
 
 type JSXResult = ReactElement | null;
 
@@ -19,7 +23,7 @@ type JSXResult = ReactElement | null;
 export type Tone = 'ok' | 'info' | 'warn' | 'crit' | 'none' | 'violet';
 export type MascotState = 'idle' | 'thinking' | 'done' | 'problem' | 'sleeping';
 export type LoginBackdrop = 'dawn' | 'morning' | 'afternoon' | 'dusk' | 'lit-night' | 'night';
-export type StepStatus = 'empty' | 'partial' | 'ok' | 'error';
+export type StepStatus = 'empty' | 'partial' | 'ok' | 'error' | 'review';
 export type Gap = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Breadcrumb {
@@ -61,7 +65,7 @@ export interface SelectOption {
 
 export interface InputProps {
   label: string;
-  kind?: 'text' | 'number' | 'date' | 'time' | 'month' | 'password' | 'select' | (string & {});
+  kind?: 'text' | 'number' | 'date' | 'time' | 'month' | 'password' | 'select' | 'textarea' | (string & {});
   placeholder?: string;
   required?: boolean;
   searchIcon?: boolean;
@@ -76,6 +80,10 @@ export interface InputProps {
   autoFocus?: boolean;
   disabled?: boolean;
   labelHidden?: boolean;
+  /** kind="textarea": alto inicial, contador y crecimiento con el texto. */
+  rows?: number;
+  maxLength?: number;
+  autoGrow?: boolean;
 }
 export function Input(props: InputProps): JSXResult;
 
@@ -104,6 +112,10 @@ export interface CardProps {
   flush?: boolean;
   wide?: boolean;
   headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** La tarjeta lleva a otra pantalla: el título es el enlace (o el botón). */
+  href?: string;
+  onOpen?: () => void;
+  linkComponent?: LinkComponent;
   children?: ReactNode;
 }
 export function Card(props: CardProps): JSXResult;
@@ -179,6 +191,7 @@ export function ChangePasswordScreen(props: {
   minLength?: number;
   labels?: LoginLabels;
   footer?: ReactNode;
+  rules?: PasswordRule[];
 }): JSXResult;
 
 export interface TrendPoint {
@@ -211,6 +224,7 @@ export function Dialog(props: {
   onClose: () => void;
   maxWidth?: number;
   size?: 'md' | 'full';
+  initialFocus?: RefObject<HTMLElement | null>;
   closeButton?: boolean;
   footer?: ReactNode;
   children?: ReactNode;
@@ -320,8 +334,9 @@ export interface Step {
   title: ReactNode;
   note?: ReactNode;
   status?: StepStatus;
+  disabled?: boolean;
 }
-export function Steps(props: { steps?: Step[]; active?: string; onChange?: (key: string) => void; label?: string }): JSXResult;
+export function Steps(props: { steps?: Step[]; active?: string; onChange?: (key: string) => void; label?: string; summary?: boolean | ReactNode }): JSXResult;
 export function ProgressSteps(props: { steps?: Step[]; active?: string; label?: string }): JSXResult;
 
 export function SelectionStrip(props: {
@@ -463,7 +478,7 @@ export function Calendar(props: {
   legend?: boolean;
 }): JSXResult;
 
-export function Avatar(props: { name?: string; size?: 'sm' | 'md' | 'lg'; tone?: Tone; label?: string }): JSXResult;
+export function Avatar(props: { name?: string; size?: 'sm' | 'md' | 'lg'; tone?: Tone; label?: string; src?: string }): JSXResult;
 
 export function CapacityMeter(props: {
   total: number | null;
@@ -580,6 +595,7 @@ export interface AppShellProps {
   notifications?: { id: string; unread?: boolean; [key: string]: unknown }[];
   onSignOut?: () => void;
   panelLeaving?: boolean;
+  linkComponent?: LinkComponent;
   children?: ReactNode;
 }
 export function AppShell(props: AppShellProps): JSXResult;
@@ -594,6 +610,7 @@ export function PageHeader(props: {
   status?: HeaderStatus;
   actions?: ReactNode;
   className?: string;
+  linkComponent?: LinkComponent;
 }): JSXResult;
 
 export function PageBanner(props: {
@@ -605,6 +622,7 @@ export function PageBanner(props: {
   mascot?: MascotState;
   actions?: ReactNode;
   className?: string;
+  linkComponent?: LinkComponent;
 }): JSXResult;
 
 export function PageActions(props: { children?: ReactNode }): JSXResult;
@@ -616,6 +634,7 @@ export function PageTabs(props: {
   onChange?: (key: string) => void;
   label?: string;
   alerts?: Record<string, boolean | number>;
+  linkComponent?: LinkComponent;
 }): JSXResult;
 export const PAGE_TABS_ID: string;
 
@@ -707,3 +726,153 @@ export function usePreferences(key: string): [prefs: Preferences, change: (prefs
 
 export function memoize<T>(key: string, fetcher: () => Promise<T>): Promise<T>;
 export function invalidate(prefix: string): void;
+
+/* ------------------------------------------------- 2.2.0: capas con foco */
+
+export function Drawer(props: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  onClose: () => void;
+  actions?: ReactNode;
+  footer?: ReactNode;
+  width?: number;
+  padded?: boolean;
+  initialFocus?: RefObject<HTMLElement | null>;
+  children?: ReactNode;
+}): JSXResult;
+
+/* ------------------------------------------------- 2.2.0: formularios */
+
+export type ComboOption<V = string | number> = { value: V; label: string; description?: ReactNode; disabled?: boolean } | string;
+interface ComboBase<V> {
+  label?: string;
+  options?: ComboOption<V>[];
+  groups?: { label: string; options: ComboOption<V>[] }[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  emptyText?: ReactNode;
+  onSearch?: (text: string) => void;
+  loading?: boolean;
+  onCreate?: (text: string) => void;
+  createLabel?: (text: string) => ReactNode;
+  required?: boolean;
+  disabled?: boolean;
+  error?: ReactNode;
+  hint?: ReactNode;
+  info?: ReactNode;
+  labelHidden?: boolean;
+}
+export function Combobox<V = string | number>(
+  props: ComboBase<V> & { value?: V | null; onChange?: (value: V | null) => void; clearable?: boolean; valueLabel?: string },
+): JSXResult;
+export function MultiCombobox<V = string | number>(
+  props: ComboBase<V> & {
+    value?: V[];
+    onChange?: (value: V[]) => void;
+    max?: number;
+    doneLabel?: string;
+    valueLabel?: (value: V) => string;
+  },
+): JSXResult;
+
+export function RadioCards<V = string | number>(props: {
+  label?: string;
+  options?: { value: V; label: ReactNode; description?: ReactNode; icon?: string; disabled?: boolean }[];
+  value?: V;
+  onChange?: (value: V) => void;
+  columns?: number;
+  required?: boolean;
+  disabled?: boolean;
+  error?: ReactNode;
+  hint?: ReactNode;
+}): JSXResult;
+
+export function FileInput(props: {
+  label?: string;
+  accept?: string;
+  maxSize?: number;
+  value?: File | null;
+  onChange?: (file: File | null) => void;
+  onReject?: (reason: string) => void;
+  preview?: 'image';
+  buttonLabel?: string;
+  dropLabel?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: ReactNode;
+  hint?: ReactNode;
+}): JSXResult;
+
+export function DateField(props: {
+  label?: string;
+  /** Fecha ISO (aaaa-mm-dd) o ''. */
+  value?: string;
+  onChange?: (iso: string) => void;
+  min?: string;
+  max?: string;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  error?: ReactNode;
+  hint?: ReactNode;
+}): JSXResult;
+
+export interface ToastOptions {
+  description?: ReactNode;
+  id?: string;
+  duration?: number;
+}
+type ShowToast = (title: ReactNode, options?: ToastOptions) => string;
+export const toast: {
+  success: ShowToast;
+  error: ShowToast;
+  info: ShowToast;
+  warning: ShowToast;
+  dismiss: (id?: string) => void;
+};
+export function ToastHost(): JSXResult;
+
+/* ---------------------------------------------- 2.2.0: paleta de comandos */
+
+export interface CommandItem {
+  id: string;
+  group?: string;
+  label: string;
+  hint?: string;
+  icon?: string;
+  keywords?: string[];
+  mono?: boolean;
+  onSelect: () => void;
+}
+export function CommandPalette(props: {
+  open: boolean;
+  onClose: () => void;
+  items?: CommandItem[];
+  filter?: boolean;
+  onQueryChange?: (text: string) => void;
+  loading?: boolean;
+  maxPerGroup?: number;
+  placeholder?: string;
+  label?: string;
+  emptyText?: (text: string) => ReactNode;
+  help?: ReactNode;
+  shortcut?: string;
+}): JSXResult;
+export function useCommandShortcut(onOpen: () => void, options?: { key?: string; enabled?: boolean }): void;
+export const COMMAND_SHORTCUT: string;
+
+/* ------------------------------------------------------ 2.2.0: acceso */
+
+export interface PasswordRule {
+  label: ReactNode;
+  test: (value: string) => boolean;
+}
+export function AuthScreen(props: {
+  backdrop?: 'auto' | 'none' | LoginBackdrop;
+  systemName?: ReactNode;
+  title?: ReactNode;
+  intro?: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+}): JSXResult;
+export function PasswordRules(props: { rules?: PasswordRule[]; value?: string; title?: ReactNode }): JSXResult;

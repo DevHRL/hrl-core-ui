@@ -93,8 +93,8 @@ export function revisiones(dir) {
 
   // 3. Toda clase hrl-… que el código usa tiene una definición (en el kit o en los estilos propios).
   const definidas = new Set();
-  const kitCss = join(dir, 'node_modules', '@hrl', 'core-ui', 'tokens.css');
-  const fuentesCss = [...(existsSync(kitCss) ? [kitCss] : []), ...estilos];
+  const kitCss = ['tokens.css', 'landing.css'].map((f) => join(dir, 'node_modules', '@hrl', 'core-ui', f)).filter((f) => existsSync(f));
+  const fuentesCss = [...kitCss, ...estilos];
   for (const a of fuentesCss) for (const m of leerTexto(a).matchAll(/\.(hrl-[a-z0-9_-]+)/gi)) definidas.add(m[1]);
   if (definidas.size) {
     const sinDefinir = new Map();

@@ -44,6 +44,9 @@ export const preset = {
     'toast-bg': '#101828',
     'action-blue': '#086c60',
     'toast-icono': '#6fe0c8',
+    'toast-icono-error': '#ffac9b',
+    'toast-icono-aviso': '#f3c969',
+    'toast-icono-info': '#8ccdf0',
     /* Acento categórico, sin significado de estado: identifica módulos y series
      que no son ni acción ni alerta. */
     violet: '#8e33ff',

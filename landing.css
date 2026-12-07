@@ -1,0 +1,538 @@
+/* @hrl/core-ui/landing.css: la página pública de un sistema (2.2.0).
+
+   Se importa después de tokens.css y solo en los sistemas que tienen portada:
+
+     import '@hrl/core-ui/tokens.css';
+     import '@hrl/core-ui/landing.css';
+
+   No reemplaza nada de tokens.css. Añade unos pocos tokens propios de la
+   portada (titulares grandes, separación entre secciones, ancho del
+   contenido), todos bajo .hrl-publico, y las clases de PublicShell, Hero,
+   Section, ProcessSteps, PersonCard, PeopleCarousel y DocumentList. Colores,
+   fuentes, sombras, radios y movimiento salen del kit: la portada cambia con
+   el modo oscuro, el alto contraste y el tamaño del texto igual que el
+   sistema. */
+
+/* Generado desde tokens.json (public.groups) por scripts/generate-tokens.mjs:
+   no se edita a mano. */
+.hrl-publico {
+  /* PÁGINA PÚBLICA (módulo landing, 2.2.0): se escriben en landing.css bajo
+     .hrl-publico, no en tokens.css, para que los sistemas sin portada no los
+     carguen. No reemplazan ninguno del kit: colores, fuentes, sombras y
+     movimiento son los mismos, así la portada se ve como el sistema. */
+
+  /* Titulares de la portada: el del hero y el de cada sección. Crecen con la
+     ventana entre un mínimo y un máximo, y siguen la preferencia de tamaño del
+     texto. */
+  --text-display: calc(clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem) * var(--hrl-escala-texto, 1));
+  --text-4xl: calc(clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem) * var(--hrl-escala-texto, 1));
+  --leading-display: 1.1;
+
+  /* Medidas de la página: separación entre secciones, ancho del contenido, alto
+     de la cabecera fija y esquina del hero. */
+  --space-section: clamp(56px, 8vw, 96px);
+  --space-section-sm: clamp(40px, 6vw, 64px);
+  --container-public: 1200px;
+  --public-header-height: 68px;
+  --radius-hero: 28px;
+
+  /* Fondos: la página y la franja alterna de una sección. Son referencias, así
+     que cambian solas con el modo oscuro y el alto contraste. */
+  --public-surface: var(--bg-app);
+  --public-band: var(--bg-surface);
+
+  /* fin de los tokens públicos */
+}
+
+/* ------------------------------------------------------------- PublicShell */
+
+.hrl-nuevo.hrl-publico {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--public-surface);
+  color: var(--foreground);
+}
+
+.hrl-publico__contenedor {
+  width: 100%;
+  max-width: var(--container-public);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
+}
+
+/* Los enlaces de la portada llevan `.hrl-publico` delante: así no los pisa la
+   regla de color de enlaces de la aplicación (a, .contenido a…). */
+
+/* La cabecera fija: blanca y sólida, separada del contenido por una línea de
+   1 px, como la barra superior de AppShell. */
+.hrl-publico__cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.hrl-publico__barra {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: var(--container-public);
+  min-height: var(--public-header-height);
+  margin-inline: auto;
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
+}
+
+.hrl-publico .hrl-publico__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 0 auto;
+  color: var(--foreground);
+  text-decoration: none;
+}
+.hrl-publico .hrl-publico__marca:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; border-radius: var(--radius-sm); }
+.hrl-publico__sistema {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+  font-size: var(--text-md, 14px);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+
+.hrl-publico__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline: auto;
+}
+
+.hrl-publico .hrl-publico__ancla {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--text-base, 13.5px);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background var(--duration-fast, 0.15s) var(--ease), color var(--duration-fast, 0.15s) var(--ease);
+}
+.hrl-publico .hrl-publico__ancla:hover { background: var(--surface-sunken); color: var(--foreground); }
+.hrl-publico .hrl-publico__ancla[aria-current] { background: var(--success-soft); color: var(--primary-text); }
+.hrl-publico .hrl-publico__ancla:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.hrl-publico__acciones { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.hrl-publico__nav + .hrl-publico__acciones { margin-left: 0; }
+.hrl-publico .hrl-publico__cta { color: var(--primary-foreground); text-decoration: none; }
+.hrl-publico__menu { display: none; }
+
+.hrl-publico__desplegable {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) clamp(var(--space-4), 4vw, var(--space-6)) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.hrl-publico__desplegable[hidden] { display: none; }
+.hrl-publico .hrl-publico__desplegable-ancla {
+  padding: 12px var(--space-3);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.hrl-publico .hrl-publico__desplegable-ancla[aria-current] { background: var(--success-soft); color: var(--primary-text); }
+.hrl-publico .hrl-publico__desplegable-ancla:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* En escritorio el desplegable no existe aunque se haya quedado abierto. */
+@media (min-width: 900px) {
+  .hrl-publico__desplegable { display: none; }
+}
+
+@media (max-width: 899px) {
+  .hrl-publico__nav { display: none; }
+  .hrl-publico__menu { display: inline-flex; }
+  .hrl-publico__acciones { margin-left: auto; }
+  .hrl-publico__nav + .hrl-publico__acciones { margin-left: auto; }
+}
+
+@media (max-width: 520px) {
+  .hrl-publico__sistema { display: none; }
+  /* `width` y no --hrl-logo-ancho: el componente fija esa variable en línea. */
+  .hrl-publico .hrl-publico__marca .hrl-logo { width: 132px; }
+}
+
+.hrl-publico__contenido { flex: 1 0 auto; }
+.hrl-publico__contenido:focus { outline: none; }
+
+/* El pie: sobre la superficie, con el logo, columnas de enlaces y la línea
+   legal. */
+.hrl-publico__pie {
+  margin-top: var(--space-section-sm);
+  padding-block: var(--space-6) var(--space-5);
+  background: var(--surface);
+  box-shadow: 0 -1px 0 var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-base, 13.5px);
+}
+
+.hrl-publico__pie-columnas {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-6) var(--space-5);
+  padding-bottom: var(--space-5);
+}
+.hrl-publico__pie-marca p { margin: var(--space-3) 0 0; color: var(--foreground); font-weight: var(--weight-semibold); }
+.hrl-publico__pie-columna h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--foreground);
+  font-size: var(--text-sm, 12.5px);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hrl-publico__pie-columna ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.hrl-publico .hrl-publico__pie-columna a { color: var(--text-secondary); text-decoration: none; }
+.hrl-publico .hrl-publico__pie-columna a:hover { color: var(--primary-text); text-decoration: underline; }
+.hrl-publico .hrl-publico__pie-columna a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+.hrl-publico__pie-columna p { margin: 0 0 var(--space-2); line-height: 1.5; }
+.hrl-publico__legal { margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--border); font-size: var(--text-sm, 12.5px); }
+
+/* ----------------------------------------------------------------- Section */
+
+/* La cabecera fija no tapa el título al llegar por un ancla. */
+.hrl-publico__seccion {
+  scroll-margin-top: var(--public-header-height);
+  padding-block: var(--space-section);
+}
+.hrl-publico__seccion--franja { background: var(--public-band); box-shadow: 0 1px 0 var(--border), 0 -1px 0 var(--border); }
+.hrl-publico__seccion + .hrl-publico__seccion:not(.hrl-publico__seccion--franja) { padding-top: var(--space-section-sm); }
+
+.hrl-publico__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.hrl-publico__encabezado--centro { flex-direction: column; align-items: center; text-align: center; }
+.hrl-publico__encabezado--centro .hrl-publico__descripcion { margin-inline: auto; }
+.hrl-publico__encabezado-textos { flex: 1 1 420px; min-width: 0; }
+.hrl-publico__encabezado-acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.hrl-publico__antetitulo,
+.hrl-hero__antetitulo {
+  margin: 0 0 var(--space-2);
+  color: var(--primary-text);
+  font-size: var(--text-sm, 12.5px);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hrl-publico__titulo {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.03em;
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+.hrl-publico__descripcion {
+  max-width: 62ch;
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md, 14px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* -------------------------------------------------------------------- Hero */
+
+.hrl-hero-seccion { padding-block: var(--space-5) var(--space-section-sm); }
+
+.hrl-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  min-height: clamp(380px, 52vh, 540px);
+  padding: clamp(var(--space-6), 6vw, 72px) clamp(var(--space-5), 5vw, 64px) calc(clamp(var(--space-6), 6vw, 72px) + 30px);
+  border-radius: var(--radius-hero);
+}
+.hrl-hero:not(:has(.hrl-hero__lado)) { grid-template-columns: minmax(0, 1fr); }
+
+.hrl-hero__texto { display: grid; justify-items: start; max-width: 640px; }
+.hrl-hero__titulo {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.035em;
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+.hrl-hero__descripcion {
+  max-width: 54ch;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lg, 16px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.hrl-hero__acciones { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.hrl-hero__acciones .hrl-btn { min-height: 44px; padding-inline: 20px; }
+.hrl-hero__lado { display: grid; place-items: center; min-width: 0; }
+.hrl-hero__lado img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-card); }
+
+/* Banda: el degradado verde y las ondas de PageBanner, con su texto y sus
+   botones (el principal en blanco, el secundario con borde claro). */
+.hrl-hero--banda {
+  background: linear-gradient(110deg, var(--banda-desde) 0%, var(--banda-hasta) 100%);
+  color: var(--banda-texto);
+}
+.hrl-hero--banda .hrl-banda__ondas { height: 96px; }
+
+/* Fachada: la foto del hospital con un velo verde oscuro a la izquierda, para
+   que el texto blanco se lea sobre cualquier hora del día. */
+.hrl-hero--fachada {
+  background: var(--banda-desde) center / cover no-repeat;
+  color: var(--banda-texto);
+}
+.hrl-hero--fachada::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--banda-desde) 92%, transparent) 0%, color-mix(in srgb, var(--banda-desde) 78%, transparent) 45%, color-mix(in srgb, var(--banda-desde) 25%, transparent) 100%);
+}
+.hrl-hero--dawn { background-image: url('./assets/fachada-amanecer.webp'); }
+.hrl-hero--morning { background-image: url('./assets/fachada-manana.webp'); }
+.hrl-hero--afternoon { background-image: url('./assets/fachada-tarde.webp'); }
+.hrl-hero--dusk { background-image: url('./assets/fachada-atardecer.webp'); }
+.hrl-hero--lit-night { background-image: url('./assets/fachada-noche-iluminada.webp'); }
+.hrl-hero--night { background-image: url('./assets/fachada-noche.webp'); }
+
+.hrl-hero--banda .hrl-hero__antetitulo,
+.hrl-hero--fachada .hrl-hero__antetitulo { color: inherit; opacity: 0.88; }
+.hrl-hero--banda .hrl-hero__descripcion,
+.hrl-hero--fachada .hrl-hero__descripcion { opacity: 0.92; }
+
+.hrl-hero--banda .hrl-btn--cta,
+.hrl-hero--fachada .hrl-btn--cta { background: var(--banda-texto); border-color: var(--banda-texto); color: var(--banda-desde); }
+.hrl-hero--banda .hrl-btn--cta:hover,
+.hrl-hero--fachada .hrl-btn--cta:hover { background: color-mix(in srgb, var(--banda-texto) 88%, var(--banda-hasta)); }
+.hrl-hero--banda .hrl-btn--ghost,
+.hrl-hero--fachada .hrl-btn--ghost {
+  background: transparent;
+  color: var(--banda-texto);
+  border: 1px solid color-mix(in srgb, var(--banda-texto) 55%, transparent);
+}
+.hrl-hero--banda .hrl-btn--ghost:hover,
+.hrl-hero--fachada .hrl-btn--ghost:hover { background: color-mix(in srgb, var(--banda-texto) 12%, transparent); }
+.hrl-hero--banda .hrl-btn:focus-visible,
+.hrl-hero--fachada .hrl-btn:focus-visible { outline-color: var(--banda-texto); }
+
+/* Plano: una tarjeta blanca como las del sistema. */
+.hrl-hero--plano {
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--foreground);
+  padding-bottom: clamp(var(--space-6), 6vw, 72px);
+}
+.hrl-hero--plano .hrl-hero__descripcion { color: var(--text-secondary); }
+
+@media (max-width: 820px) {
+  .hrl-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hrl-hero__lado { justify-items: start; }
+  .hrl-hero__lado .hrl-mascota { width: 112px; height: auto; }
+}
+
+/* ------------------------------------------------------------ ProcessSteps */
+
+.hrl-proceso {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+.hrl-proceso--horizontal { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.hrl-proceso__paso {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* La marca del paso: el número (o un icono) en la baldosa verde agua. */
+.hrl-proceso__marca {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--success-soft);
+  color: var(--primary-text);
+  font-size: var(--text-lg, 16px);
+  font-weight: var(--weight-extrabold);
+  font-variant-numeric: tabular-nums;
+}
+.hrl-proceso__titulo { margin: 0; color: var(--foreground); font-size: var(--text-md, 14px); font-weight: var(--weight-bold); line-height: 1.35; }
+.hrl-proceso__descripcion { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-base, 13.5px); line-height: 1.55; }
+
+/* Vertical: una línea une las marcas, como un recorrido. */
+.hrl-proceso--vertical { gap: 0; }
+.hrl-proceso--vertical .hrl-proceso__paso {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0 0 var(--space-5);
+  background: none;
+  box-shadow: none;
+}
+.hrl-proceso--vertical .hrl-proceso__paso:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 48px;
+  bottom: 4px;
+  left: 21px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.hrl-proceso--vertical .hrl-proceso__texto { padding-top: 10px; }
+
+/* -------------------------------------------------------------- PersonCard */
+
+.hrl-persona {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.hrl-persona__foto {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  max-height: 320px;
+  width: 100%;
+  overflow: hidden;
+  background: var(--success-soft);
+}
+.hrl-persona__foto img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hrl-persona__iniciales {
+  color: var(--primary-text);
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.02em;
+}
+
+.hrl-persona__texto { display: grid; align-content: start; gap: 2px; padding: var(--space-4) var(--space-5) var(--space-5); }
+.hrl-persona__nombre { margin: 0; color: var(--foreground); font-size: var(--text-md, 14px); font-weight: var(--weight-bold); line-height: 1.35; }
+.hrl-persona__cargo { margin: 0; color: var(--primary-text); font-size: var(--text-sm, 12.5px); font-weight: var(--weight-semibold); }
+.hrl-persona__descripcion { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-base, 13.5px); line-height: 1.5; }
+.hrl-persona__meta { margin-top: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm, 12.5px); }
+.hrl-publico .hrl-persona__meta a { color: var(--primary-text); }
+
+/* ---------------------------------------------------------- PeopleCarousel */
+
+.hrl-carrusel { --hrl-carrusel-hueco: var(--space-4); display: grid; gap: var(--space-4); }
+
+.hrl-carrusel__pista {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--hrl-carrusel-por-vista, 4) - 1) * var(--hrl-carrusel-hueco)) / var(--hrl-carrusel-por-vista, 4));
+  gap: var(--hrl-carrusel-hueco);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* La sombra de las tarjetas no se recorta contra el borde de la pista. */
+  padding: 4px 4px 16px;
+  margin: -4px -4px -16px;
+}
+.hrl-carrusel__pista::-webkit-scrollbar { display: none; }
+.hrl-carrusel__pista:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-card); }
+.hrl-carrusel__elemento { min-width: 0; scroll-snap-align: start; }
+
+.hrl-carrusel__controles { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.hrl-carrusel__boton { width: 40px; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--surface); }
+.hrl-carrusel__boton:disabled { opacity: 0.4; cursor: default; }
+.hrl-carrusel__atras { transform: rotate(180deg); }
+
+@media (max-width: 1024px) {
+  .hrl-carrusel__pista { grid-auto-columns: calc((100% - var(--hrl-carrusel-hueco)) / 2); }
+}
+@media (max-width: 600px) {
+  /* Una tarjeta y el borde de la siguiente: así se ve que la fila sigue. */
+  .hrl-carrusel__pista { grid-auto-columns: 82%; }
+}
+
+/* ----------------------------------------------------------- DocumentList */
+
+.hrl-documentos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.hrl-documentos li + li { border-top: 1px solid var(--border); }
+
+.hrl-publico .hrl-documentos__fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background var(--duration-fast, 0.15s) var(--ease);
+}
+.hrl-publico .hrl-documentos__fila:hover { background: var(--surface-sunken); }
+.hrl-publico .hrl-documentos__fila:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+.hrl-documentos__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--success-soft);
+  color: var(--primary-text);
+}
+.hrl-documentos__texto { display: grid; gap: 2px; min-width: 0; }
+.hrl-documentos__titulo { font-size: var(--text-md, 14px); font-weight: var(--weight-semibold); }
+.hrl-publico .hrl-documentos__fila:hover .hrl-documentos__titulo { color: var(--primary-text); text-decoration: underline; }
+.hrl-documentos__descripcion { color: var(--text-secondary); font-size: var(--text-base, 13.5px); line-height: 1.45; }
+.hrl-documentos__datos { color: var(--text-secondary); font-size: var(--text-sm, 12.5px); font-variant-numeric: tabular-nums; }
+.hrl-documentos__accion { color: var(--text-secondary); }
+.hrl-publico .hrl-documentos__fila:hover .hrl-documentos__accion { color: var(--primary-text); }
+.hrl-documentos__vacio { margin: 0; color: var(--text-secondary); }
+
+/* --------------------------------------------------------------- movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+  .hrl-publico__ancla,
+  .hrl-publico .hrl-documentos__fila { transition: none; }
+}
+
+:root:has(.hrl-publico) { scroll-padding-top: var(--public-header-height); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.hrl-publico) { scroll-behavior: smooth; }
+}

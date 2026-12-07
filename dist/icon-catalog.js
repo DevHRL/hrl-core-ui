@@ -64,7 +64,17 @@ const ICONS = Object.freeze([
   "sh-stethoscope",
   "sh-door",
   "sh-print",
-  "sh-fullscreen"
+  "sh-fullscreen",
+  /* Instituciones, trámites y navegación (2.2.0, OADI). */
+  "sh-arrow-left",
+  "sh-download",
+  "sh-filter",
+  "sh-building",
+  "sh-user-plus",
+  "sh-list-check",
+  "sh-award",
+  "sh-handshake",
+  "sh-columns"
 ]);
 const ICON_ALIASES = Object.freeze({
   "sh-chevron-abajo": "sh-chevron-down",

@@ -11,18 +11,25 @@ import { Icon } from './icons.jsx';
    lo que le faltaba. Bloquear el paso 3 hasta terminar el 2 obligaría a
    inventar datos para poder avanzar.
 
-     steps: { key, title, note, status }[]
-     status: 'empty' | 'partial' | 'ok' | 'error' */
+     steps: { key, title, note, status, disabled? }[]
+     status: 'empty' | 'partial' | 'ok' | 'error' | 'review'
+     summary: true dibuja encima «Paso 3 de 6 · 2 completos»; un nodo, lo que
+              se pase en su lugar
+
+   2.2.0, aditivo: `disabled` por paso, para el trámite que sí tiene orden (no
+   se puede enviar a revisión un protocolo sin datos), y el estado `review`
+   («por revisar», con el ojo). Sin `disabled`, todos siguen navegables. */
 
 const ESTADOS = {
   empty: { icono: 'sh-none', color: 'var(--subtle-foreground)' },
   partial: { icono: 'sh-clock', color: 'var(--warning-fg)' },
   ok: { icono: 'sh-ok', color: 'var(--success-text)' },
   error: { icono: 'sh-crit', color: 'var(--destructive-text)' },
+  review: { icono: 'sh-eye', color: 'var(--info-text)' },
 };
 
-export function Steps({ steps = [], active, onChange, label = 'Pasos del formulario' }) {
-  return (
+export function Steps({ steps = [], active, onChange, label = 'Pasos del formulario', summary }) {
+  const lista = (
     <div className="hrl-pasos" role="tablist" aria-label={label}>
       {steps.map((paso, i) => {
         const marca = ESTADOS[paso.status] ?? ESTADOS.empty;
@@ -34,6 +41,8 @@ export function Steps({ steps = [], active, onChange, label = 'Pasos del formula
             type="button"
             role="tab"
             aria-selected={seleccionado}
+            aria-disabled={paso.disabled || undefined}
+            disabled={paso.disabled}
             className={`hrl-paso${seleccionado ? ' hrl-paso--on' : ''}`}
             onClick={() => onChange?.(paso.key)}
           >
@@ -50,6 +59,21 @@ export function Steps({ steps = [], active, onChange, label = 'Pasos del formula
           </button>
         );
       })}
+    </div>
+  );
+
+  if (!summary) return lista;
+
+  const indice = steps.findIndex((p) => p.key === active);
+  const completos = steps.filter((p) => p.status === 'ok').length;
+  const resumen =
+    summary === true
+      ? `Paso ${indice + 1} de ${steps.length} · ${completos} ${completos === 1 ? 'completo' : 'completos'}`
+      : summary;
+  return (
+    <div className="hrl-pasos-marco">
+      <p className="hrl-pasos__resumen" aria-live="polite">{resumen}</p>
+      {lista}
     </div>
   );
 }

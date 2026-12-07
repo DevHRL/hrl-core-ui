@@ -4,6 +4,7 @@ import { Icon } from "./icons.js";
 import { Mascot } from "./Mascot.js";
 import { PAGE_ACTIONS_ID } from "./PageActions.js";
 import { cx } from "./variants.js";
+import { Enlace } from "./Enlace.js";
 const HORA = new Intl.DateTimeFormat("es-PE", { hour: "numeric", minute: "2-digit", hour12: true });
 function Reloj() {
   const [ahora, setAhora] = useState(() => /* @__PURE__ */ new Date());
@@ -13,14 +14,14 @@ function Reloj() {
   }, []);
   return /* @__PURE__ */ jsx("time", { className: "hrl-banda__hora", dateTime: ahora.toISOString(), children: HORA.format(ahora) });
 }
-function PageBanner({ title, description, breadcrumbs = [], clock = false, status, mascot, actions, className }) {
+function PageBanner({ title, description, breadcrumbs = [], clock = false, status, mascot, actions, className, linkComponent }) {
   return /* @__PURE__ */ jsxs("header", { className: cx("hrl-banda", status?.tone === "warning" && "hrl-banda--aviso", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "hrl-banda__titulo", children: [
       breadcrumbs.length > 0 && /* @__PURE__ */ jsx("nav", { className: "hrl-banda__migas", "aria-label": "Ruta de navegaci\xF3n", children: breadcrumbs.map((m, i) => {
         const ultimo = i === breadcrumbs.length - 1;
         return /* @__PURE__ */ jsxs("span", { className: "hrl-banda__paso", children: [
           i > 0 && /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 11 }),
-          ultimo || !m.href ? /* @__PURE__ */ jsx("span", { "aria-current": ultimo ? "page" : void 0, children: m.label }) : /* @__PURE__ */ jsx("a", { href: m.href, children: m.label })
+          ultimo || !m.href ? /* @__PURE__ */ jsx("span", { "aria-current": ultimo ? "page" : void 0, children: m.label }) : /* @__PURE__ */ jsx(Enlace, { as: linkComponent, href: m.href, children: m.label })
         ] }, m.label);
       }) }),
       /* @__PURE__ */ jsx("h1", { children: title }),
