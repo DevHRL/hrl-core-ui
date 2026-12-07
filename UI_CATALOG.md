@@ -183,6 +183,34 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 | `PageActions` | `children`. Lleva controles de la vista abierta (periodo, Exportar) a la ranura de `PageHeader`, junto al título, sin subir su estado al shell. |
 | `FilterBar` | `children` (los campos) · `actions` · `footer` · `columns` |
 
+## 5.1 Página pública (módulo `landing`, 2.2.0)
+
+Para los sistemas que, además del sistema interno, tienen una portada abierta (qué hace la oficina, el
+trámite, el equipo, los documentos). Es un módulo aparte: un sistema sin portada no carga nada de
+esto. No reemplaza ningún componente ni token del kit; usa los mismos colores, fuentes, logo, iconos
+y mascota, y sigue el modo oscuro, el alto contraste y el tamaño del texto.
+
+```jsx
+import '@hrl/core-ui/tokens.css';
+import '@hrl/core-ui/landing.css'; // después de tokens.css
+import { PublicShell, Hero, Section } from '@hrl/core-ui/landing';
+```
+
+Los componentes van dentro de `PublicShell` (o de un contenedor `.hrl-nuevo.hrl-publico`): ahí
+viven los tokens de la portada (`--text-display`, `--text-4xl`, `--space-section`,
+`--container-public`, `--public-header-height`, `--radius-hero`…), que se generan desde
+`tokens.json` (`public.groups`) en `landing.css`.
+
+| Componente | Props |
+|---|---|
+| `PublicShell` | `brand` · `links` `{href,label}[]` (anclas `#seccion` o rutas; la de la sección visible se marca con `aria-current`) · `cta` `{label,href?,onClick?}` · `footer` `{columns?: {title,links?,children?}[], legal?}` · `themeKey` (respeta el modo oscuro elegido dentro del sistema; no escribe nada) · `linkComponent` (el enlace del enrutador, para las rutas) · `logo` (`null` lo quita) · `children`. Cabecera fija con el logo, «Saltar al contenido» y `<main id={ID_CONTENIDO_PUBLICO}>`. Por debajo de 900 px las anclas pasan a un menú desplegable (Esc lo cierra). |
+| `Hero` | `id` (`inicio`) · `eyebrow` · `title` (h1) · `description` · `actions` (`Button tone="cta"` sale en blanco y `ghost` con borde claro, como en `PageBanner`) · `aside` · `mascot` (estado de `Mascot` si no hay `aside`) · `backdrop` band (degradado y ondas de `PageBanner`, por defecto)·none (tarjeta blanca)·auto (fachada según la hora)·dawn…night |
+| `Section` | `id` (el ancla; la cabecera fija no tapa el título) · `eyebrow` · `title` (h2, nombra la sección) · `description` · `actions` · `tone` default·band (franja blanca de borde a borde, para alternar) · `align` start·center · `children` |
+| `ProcessSteps` | `steps` `{title,description?,icon?}[]` · `orientation` horizontal·vertical · `label`. Un trámite explicado en pasos numerados: cuenta el recorrido, no se pulsa (para el avance de alguien, `ProgressSteps`). |
+| `PersonCard` | `name` · `role` · `photo` (sin foto, o si no carga, las iniciales) · `description` · `meta` · `headingLevel` (3). |
+| `PeopleCarousel` | `label` · `perView` (4 en escritorio; 2 en tableta; 1 y un poco en el teléfono) · `children`. Fila con scroll-snap y botones anterior/siguiente; no avanza sola. Si todo cabe, es una fila fija sin botones. |
+| `DocumentList` | `items` `{title,href,description?,format?,size?,updated?,download?}[]` · `label` · `empty`. Cada fila es un enlace entero, con el tipo y el peso a la vista. |
+
 ## 6. Hooks y utilidades
 
 | Nombre | Para qué |

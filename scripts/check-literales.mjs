@@ -14,9 +14,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const problemas = [];
 
-readFileSync('tokens.css', 'utf8').split(/\r?\n/).forEach((linea, i) => {
-  if (/font-size:\s*[0-9.]+(px|rem|em)\b/.test(linea)) problemas.push(`tokens.css:${i + 1}  ${linea.trim()}`);
-});
+for (const hoja of ['tokens.css', 'landing.css']) {
+  readFileSync(hoja, 'utf8').split(/\r?\n/).forEach((linea, i) => {
+    if (/font-size:\s*[0-9.]+(px|rem|em)\b/.test(linea)) problemas.push(`${hoja}:${i + 1}  ${linea.trim()}`);
+  });
+}
 
 for (const archivo of readdirSync('src').filter((f) => f.endsWith('.jsx'))) {
   readFileSync(`src/${archivo}`, 'utf8').split(/\r?\n/).forEach((linea, i) => {

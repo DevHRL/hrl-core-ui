@@ -20,8 +20,9 @@ fijado a un tag en \`package.json\`. Este proyecto es un consumidor.
 - Si falta un componente, un token o un icono, **se pide en el repositorio del kit**,
   se publica una versión y aquí se sube el tag. No se copia ni se edita aquí:
   \`node_modules\` se pierde en cada instalación.
-- Importa solo de \`@hrl/core-ui\` y de \`@hrl/core-ui/tokens.css\`; nunca por una ruta
-  interna. \`tokens.css\` se carga **antes** que los estilos de la aplicación.
+- Importa solo de \`@hrl/core-ui\` y de \`@hrl/core-ui/tokens.css\` (y, si el sistema tiene
+  portada pública, de \`@hrl/core-ui/landing\` y \`@hrl/core-ui/landing.css\`); nunca por una
+  ruta interna. \`tokens.css\` se carga **antes** que los estilos de la aplicación.
 - Sin HTML nativo con contraparte en el kit: \`<button>\` → \`Button\`/\`IconButton\`;
   \`<input>\`/\`<select>\`/\`<textarea>\` → \`Input\`; \`<table>\` → \`DataTable\`/\`PaginatedTable\`;
   modales → \`Dialog\`/\`DetailDialog\`; \`title="…"\` como tooltip → \`Tooltip\`; menús →

@@ -151,7 +151,9 @@ export async function doctor({ dir, pkg }, { fix = false } = {}) {
   for (const [archivo, texto] of textos) {
     for (const i of importsDe(texto, /^@hrl\/core-ui\//)) {
       const resto = i.modulo.slice(KIT.length + 1);
-      if (resto !== 'tokens.css' && resto !== 'package.json') internos.push(`${rel(archivo)}:${lineaDe(texto, i.indice)}  ${i.modulo}`);
+      /* Puntos públicos: el paquete, sus tokens y el módulo opcional de la
+         página pública (landing, 2.2.0). */
+      if (!['tokens.css', 'package.json', 'landing', 'landing.css'].includes(resto)) internos.push(`${rel(archivo)}:${lineaDe(texto, i.indice)}  ${i.modulo}`);
     }
   }
   if (internos.length) anota('error', `${internos.length} import(s) por ruta interna del kit`, internos.slice(0, 6).join('\n'), "Importa de '@hrl/core-ui': todo lo público sale de ahí.");

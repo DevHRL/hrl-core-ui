@@ -18,13 +18,16 @@
   ],
   "exports": {
     ".": "./dist/index.js",
+    "./landing": "./dist/landing.js",
     "./tokens.css": "./tokens.css",
+    "./landing.css": "./landing.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "src",
     "tokens.css",
+    "landing.css",
     "tokens.json",
     "fonts",
     "assets",

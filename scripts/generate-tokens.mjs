@@ -109,6 +109,20 @@ cssNuevo = reemplazarEntre(
 
 writeFileSync('tokens.css', cssNuevo.split(LF).join(finDeLinea));
 
+/* Tokens de la página pública (módulo landing, 2.2.0): van en landing.css,
+   bajo .hrl-publico, para que un sistema sin portada no los cargue. */
+if (data.public) {
+  const landingOriginal = readFileSync('landing.css', 'utf8');
+  const finLanding = landingOriginal.includes(CRLF) ? CRLF : LF;
+  const landingNuevo = reemplazarEntre(
+    landingOriginal.split(CRLF).join(LF),
+    '.hrl-publico {' + LF,
+    LF + LF + '  /* fin de los tokens públicos */',
+    bloqueGrupos(data.public.groups),
+  );
+  writeFileSync('landing.css', landingNuevo.split(LF).join(finLanding));
+}
+
 // --------------------------------------------------------------------------
 // src/preset.js: mismo `preset` con la misma forma de siempre (color,
 // colorOscuro, radius, shadow, text, weight, leading, font, duration,

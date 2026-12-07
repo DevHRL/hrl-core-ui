@@ -5,6 +5,29 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## Sin publicar
 
+### Módulo `landing`: la página pública de un sistema
+
+Algunos sistemas (el primero, la Oficina de Apoyo a la Docencia e Investigación) tienen, además del
+sistema interno, una portada abierta: qué hace la oficina, cómo es el trámite, quiénes atienden y
+qué documentos hay. Hasta ahora cada uno la armaba con CSS propio. Va en un módulo aparte para que
+los sistemas sin portada no carguen nada:
+
+```jsx
+import '@hrl/core-ui/landing.css'; // después de tokens.css
+import { PublicShell, Hero, Section } from '@hrl/core-ui/landing';
+```
+
+- **Componentes**: `PublicShell`, `Hero`, `Section`, `ProcessSteps`, `PersonCard`,
+  `PeopleCarousel` y `DocumentList` (catálogo, § 5.1).
+- **Tokens públicos** en `tokens.json` (`public.groups`), generados en `landing.css` bajo
+  `.hrl-publico`: titulares que crecen con la ventana (`--text-display`, `--text-4xl`), separación
+  entre secciones, ancho del contenido, alto de la cabecera y esquina del hero. Los demás (color,
+  fuentes, sombras, movimiento) son los del kit.
+- **Sin cambios en lo que ya existe**: ningún componente ni token del kit se reemplaza ni se renombra.
+- `doctor` acepta `@hrl/core-ui/landing` y `landing.css` como puntos públicos y reconoce sus clases;
+  `check-literales` y `check-eol` revisan también `landing.css`.
+- **Catálogo**: historias `Público / Página pública`.
+
 ### Marco de la aplicación (`feat/shell`)
 
 Lo que OADI necesita del marco y de las pantallas de acceso. Todo es opcional: sin las props
