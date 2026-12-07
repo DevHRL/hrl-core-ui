@@ -120,6 +120,5 @@ Se anota aquí para que se pida al kit en vez de resolverse distinto en cada pro
 - **Botón con aspecto de enlace** (`Button tone="link"`) y **tarjeta que se puede pulsar**
   (una `Card` clicable): en `ficha_14` quedan 4 `<button>` nativos por esto. Se justifican
   con un comentario `hrl-nativo: motivo` hasta que existan.
-- **`<input type="file">`**: no hay componente; se deja oculto tras un `Button` y `doctor` no
-  lo marca.
+- ~~**`<input type="file">`**~~: desde 2.2.0, `FileInput`.
 - **El proxy de desarrollo**: ninguna herramienta lo comprueba (ver «Probar de punta a punta»).
