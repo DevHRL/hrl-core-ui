@@ -902,6 +902,38 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 }
 
 .hrl-section__subtitle { margin: 4px 0 0; font-size: var(--text-sm, 12.5px); line-height: 1.45; color: var(--text-secondary); }
+
+/* Card `href` / `onOpen` (2.2.0): el título es el enlace y la flecha, al
+   extremo, lo repite para el puntero. */
+.hrl-section__abrir {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* Doble clase: un <a> dentro de .hrl-nuevo toma el color de enlace, y el
+   título tiene que verse igual sea enlace o botón. */
+.hrl-section__title .hrl-section__abrir { color: inherit; }
+.hrl-section__title .hrl-section__abrir:hover { color: var(--action-blue); text-decoration: underline; text-underline-offset: 0.18em; }
+.hrl-section__flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+.hrl-section__flecha:hover { background: var(--muted); color: var(--foreground); }
+.hrl-section:has(.hrl-section__abrir:hover) .hrl-section__flecha { color: var(--action-blue); transform: translateX(2px); }
 .hrl-section__total { font-size: var(--text-sm, 12.5px); font-weight: var(--weight-medium); letter-spacing: 0; color: var(--text-secondary); }
 
 .hrl-section__meta {
@@ -3758,7 +3790,12 @@ body { margin: 0; background: #f1f2f4; }
   transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
-.hrl-paso:hover { background: var(--row-hover); }
+.hrl-paso:hover:not(:disabled) { background: var(--row-hover); }
+.hrl-paso:disabled { cursor: not-allowed; opacity: 0.55; }
+
+/* Steps `summary` (2.2.0). */
+.hrl-pasos-marco { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.hrl-pasos__resumen { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--muted-foreground); }
 
 .hrl-paso--on {
   border-color: var(--primary);
@@ -4442,6 +4479,14 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-login__recordar { display: flex; flex-direction: column; gap: var(--space-1); }
 .hrl-login__recordar-ayuda { margin: 0; font-size: var(--text-xs, 11px); line-height: var(--leading-normal, 1.5); color: var(--muted-foreground); }
 
+/* PasswordRules (2.2.0): la política de contraseña, comprobada en vivo. La
+   regla cumplida cambia de icono y de color; el texto oculto lo dice. */
+.hrl-login__reglas { display: flex; flex-direction: column; gap: var(--space-1); }
+.hrl-login__reglas-titulo { margin: 0; font-size: var(--text-xs, 11px); font-weight: var(--weight-semibold); color: var(--muted-foreground); }
+.hrl-login__reglas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.hrl-login__reglas li { display: flex; align-items: center; gap: 6px; font-size: var(--text-xs, 11px); color: var(--muted-foreground); }
+.hrl-login__reglas li.hrl-login__regla--ok { color: var(--success-text); }
+
 .hrl-login__enviar {
   width: 100%;
   margin-top: var(--space-2);
@@ -4532,6 +4577,11 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-avatar--sm { width: 28px; height: 28px; font-size: var(--text-xs, 11px); }
 .hrl-avatar--md { width: 40px; height: 40px; font-size: var(--text-md, 14px); }
 .hrl-avatar--lg { width: 56px; height: 56px; font-size: var(--text-lg, 17px); }
+
+/* Avatar `src` (2.2.0): la foto cubre las iniciales solo cuando ya cargó. */
+.hrl-avatar { position: relative; overflow: hidden; }
+.hrl-avatar__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--transition-fast); }
+.hrl-avatar__foto--lista { opacity: 1; }
 
 /* -------------------------------------------------------- Medidor de capacidad */
 .hrl-capacidad { display: flex; flex-direction: column; gap: 5px; min-width: 0; }

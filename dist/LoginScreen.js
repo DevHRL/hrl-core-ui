@@ -4,7 +4,7 @@ import { Alert } from "./Alert.js";
 import { Button } from "./Button.js";
 import { Checkbox } from "./Checkbox.js";
 import { HrlLogo } from "./HrlLogo.js";
-import { Sprite } from "./icons.js";
+import { Icon, Sprite } from "./icons.js";
 import { Input } from "./Input.js";
 import { cx } from "./variants.js";
 const TRAMOS = [
@@ -32,8 +32,34 @@ const TEXTOS = {
   save: "Guardar y continuar",
   saving: "Guardando\u2026",
   changeErrorTitle: "No se pudo cambiar la contrase\xF1a",
-  mismatch: "Las contrase\xF1as nuevas no coinciden."
+  mismatch: "Las contrase\xF1as nuevas no coinciden.",
+  rulesTitle: "La contrase\xF1a nueva debe tener",
+  rulesError: "La contrase\xF1a nueva no cumple todos los requisitos."
 };
+function AuthScreen({ backdrop = "auto", systemName, title, intro, children, footer }) {
+  return /* @__PURE__ */ jsxs(Pantalla, { backdrop, children: [
+    /* @__PURE__ */ jsx(HrlLogo, { width: 260, className: "hrl-login__logo" }),
+    systemName && /* @__PURE__ */ jsx("p", { className: "hrl-login__subtitulo", children: systemName }),
+    title && /* @__PURE__ */ jsx("h1", { className: "hrl-login__titulo", children: title }),
+    intro && /* @__PURE__ */ jsx("p", { className: "hrl-login__intro", children: intro }),
+    children,
+    footer && /* @__PURE__ */ jsx("div", { className: "hrl-login__pie", children: footer })
+  ] });
+}
+function PasswordRules({ rules = [], value = "", title = TEXTOS.rulesTitle }) {
+  if (!rules.length) return null;
+  return /* @__PURE__ */ jsxs("div", { className: "hrl-login__reglas", children: [
+    /* @__PURE__ */ jsx("p", { className: "hrl-login__reglas-titulo", children: title }),
+    /* @__PURE__ */ jsx("ul", { children: rules.map((r) => {
+      const ok = Boolean(value) && r.test(value);
+      return /* @__PURE__ */ jsxs("li", { className: ok ? "hrl-login__regla--ok" : void 0, children: [
+        /* @__PURE__ */ jsx(Icon, { name: ok ? "sh-check" : "sh-none", size: 14 }),
+        r.label,
+        /* @__PURE__ */ jsx("span", { className: "hrl-oculto-visual", children: ok ? " (cumple)" : " (falta)" })
+      ] }, r.label);
+    }) })
+  ] });
+}
 function Pantalla({ backdrop, children }) {
   const fondo = backdrop === "auto" ? backdropForHour((/* @__PURE__ */ new Date()).getHours()) : backdrop;
   return /* @__PURE__ */ jsxs("div", { className: cx("hrl-nuevo", "hrl-login", fondo && fondo !== "none" && `hrl-login--${fondo}`), children: [
@@ -89,7 +115,7 @@ function LoginScreen({ systemName, onSubmit, backdrop = "auto", labels, footer, 
     footer && /* @__PURE__ */ jsx("div", { className: "hrl-login__pie", children: footer })
   ] });
 }
-function ChangePasswordScreen({ systemName, onSubmit, backdrop = "auto", minLength = 8, labels, footer }) {
+function ChangePasswordScreen({ systemName, onSubmit, backdrop = "auto", minLength = 8, labels, footer, rules }) {
   const t = { ...TEXTOS, ...labels };
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -110,12 +136,17 @@ function ChangePasswordScreen({ systemName, onSubmit, backdrop = "auto", minLeng
             setError(t.mismatch);
             return;
           }
+          if (rules?.some((r) => !r.test(next))) {
+            setError(t.rulesError);
+            return;
+          }
           enviar(() => onSubmit({ current, next }));
         },
         children: [
           error && /* @__PURE__ */ jsx(Alert, { tone: "error", title: t.changeErrorTitle, children: error }),
           /* @__PURE__ */ jsx(Input, { label: t.current, kind: "password", required: true, autoFocus: true, autoComplete: "current-password", value: current, onChange: (e) => setCurrent(e.target.value) }),
           /* @__PURE__ */ jsx(Input, { label: `${t.next} (m\xEDnimo ${minLength} caracteres)`, kind: "password", required: true, autoComplete: "new-password", value: next, onChange: (e) => setNext(e.target.value) }),
+          /* @__PURE__ */ jsx(PasswordRules, { rules, value: next, title: t.rulesTitle }),
           /* @__PURE__ */ jsx(Input, { label: t.repeat, kind: "password", required: true, autoComplete: "new-password", value: repeat, onChange: (e) => setRepeat(e.target.value) }),
           /* @__PURE__ */ jsx(Button, { type: "submit", tone: "cta", loading: enviando, loadingText: t.saving, className: "hrl-login__enviar", children: t.save })
         ]
@@ -125,9 +156,11 @@ function ChangePasswordScreen({ systemName, onSubmit, backdrop = "auto", minLeng
   ] });
 }
 export {
+  AuthScreen,
   ChangePasswordScreen,
   LOGIN_BACKDROPS,
   LoginScreen,
+  PasswordRules,
   backdropForHour
 };
 //# sourceMappingURL=LoginScreen.js.map

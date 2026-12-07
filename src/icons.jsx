@@ -250,6 +250,39 @@ export const IconSprite = memo(function IconSprite() {
       <symbol id="sh-fullscreen" viewBox="0 0 24 24">
         <P d="M3 3h6.5v2.4H5.4v4.1H3zm11.5 0H21v6.5h-2.4V5.4h-4.1zM21 21h-6.5v-2.4h4.1v-4.1H21zM3 21v-6.5h2.4v4.1h4.1V21z" />
       </symbol>
+
+      {/* Instituciones, trámites y navegación (2.2.0, OADI). */}
+      <symbol id="sh-arrow-left" viewBox="0 0 24 24">
+        <P d="M10.8 5.3L4 12l6.8 6.7 1.7-1.7-3.8-3.8H20v-2.4H8.7l3.8-3.8z" />
+      </symbol>
+      <symbol id="sh-download" viewBox="0 0 24 24">
+        <P d="M9.9 2.6h4.2v6.6h4.3L12 15.8 5.6 9.2h4.3z" />
+        <P d="M3.5 16.6h2.6v2.2h11.8v-2.2h2.6v4.8h-17z" />
+      </symbol>
+      <symbol id="sh-filter" viewBox="0 0 24 24">
+        <P d="M3 3.5h18v2.6l-7 7.6v7.8l-4-2.1v-5.7L3 6.1z" />
+      </symbol>
+      <symbol id="sh-building" viewBox="0 0 24 24">
+        <P d="M5 2.5h10a1 1 0 0 1 1 1V8h3a1 1 0 0 1 1 1v12.5H4V3.5a1 1 0 0 1 1-1zm2 3v2.4h2.4V5.5zm4 0v2.4h2.4V5.5zm-4 4v2.4h2.4V9.5zm4 0v2.4h2.4V9.5zm-4 4v2.4h2.4v-2.4zm4 0v2.4h2.4v-2.4zm5.6-2v2.2h1.8v-2.2zm0 4v2.2h1.8v-2.2zM8.6 18v3.5h3.6V18z" />
+      </symbol>
+      <symbol id="sh-user-plus" viewBox="0 0 24 24">
+        <P d="M9.5 11.5a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zm0 2C5.2 13.5 2 15.6 2 18.3v2.2h15v-2.2c0-2.7-3.2-4.8-7.5-4.8z" />
+        <P d="M18.8 7h2v2.6h2.6v2h-2.6v2.6h-2v-2.6h-2.6v-2h2.6z" />
+      </symbol>
+      <symbol id="sh-list-check" viewBox="0 0 24 24">
+        <P d="M2.8 6.4l1.5-1.5 1.7 1.7 3.4-3.4 1.5 1.5-4.9 4.9zM12 5.2h9v2.4h-9zM2.8 13.4l1.5-1.5 1.7 1.7 3.4-3.4 1.5 1.5-4.9 4.9zM12 12.2h9v2.4h-9zM3.4 17h5.6v5.6H3.4zm2 2v1.6H7V19zM12 18.6h9V21h-9z" />
+      </symbol>
+      <symbol id="sh-award" viewBox="0 0 24 24">
+        <P d="M12 2a6.8 6.8 0 1 1 0 13.6A6.8 6.8 0 0 1 12 2zm0 3.4l1.1 2.3 2.5.3-1.8 1.7.4 2.5-2.2-1.2-2.2 1.2.4-2.5L8.4 8l2.5-.3z" />
+        <P d="M7.3 15.4l-1.6 6.3 3.2-1.3 2.1 2.2.8-4.7a8.5 8.5 0 0 1-4.5-2.5zm9.4 0l1.6 6.3-3.2-1.3-2.1 2.2-.8-4.7a8.5 8.5 0 0 0 4.5-2.5z" />
+      </symbol>
+      <symbol id="sh-handshake" viewBox="0 0 24 24">
+        <P d="M1.5 7h3.7l1.9 1.2h3.6L7.4 11.4a1.4 1.4 0 0 0 2 2l2.6-2.4 5.9 5.5a1.3 1.3 0 0 1-1.8 1.8l-.4-.4a1.3 1.3 0 0 1-1.8 1.8l-.5-.5a1.3 1.3 0 0 1-1.8 1.7l-.6-.5a1.3 1.3 0 0 1-1.8 1.7L4.3 15.4H1.5z" />
+        <P d="M22.5 7h-3.8l-3-1.2a2.6 2.6 0 0 0-2.7.4L8.4 10.6a.7.7 0 0 0 1 1l3.6-3.1 7.2 6.7h2.3z" />
+      </symbol>
+      <symbol id="sh-columns" viewBox="0 0 24 24">
+        <P d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1.4 2.4v13.2h5.4V5.4zm7.8 0v13.2h5.4V5.4z" />
+      </symbol>
     </svg>
   );
 });

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons.js";
 import { PAGE_ACTIONS_ID } from "./PageActions.js";
 import { cx } from "./variants.js";
+import { Enlace } from "./Enlace.js";
 const HORA = new Intl.DateTimeFormat("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
 function Reloj() {
   const [ahora, setAhora] = useState(() => /* @__PURE__ */ new Date());
@@ -12,13 +13,13 @@ function Reloj() {
   }, []);
   return /* @__PURE__ */ jsx("time", { className: "hrl-pagehead__hora", dateTime: ahora.toISOString(), children: HORA.format(ahora) });
 }
-function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
+function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className, linkComponent }) {
   return /* @__PURE__ */ jsxs("header", { className: cx("hrl-pagehead", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "hrl-pagehead__fila", children: [
       /* @__PURE__ */ jsxs("div", { className: "hrl-pagehead__textos", children: [
         breadcrumbs.length > 0 && /* @__PURE__ */ jsx("nav", { className: "hrl-migas", "aria-label": "Ruta de navegaci\xF3n", children: breadcrumbs.map((m, i) => /* @__PURE__ */ jsxs("span", { className: "hrl-migas__paso", children: [
           i > 0 && /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 11, className: "hrl-migas__separador" }),
-          m.href ? /* @__PURE__ */ jsx("a", { href: m.href, children: m.label }) : /* @__PURE__ */ jsx("span", { children: m.label })
+          m.href ? /* @__PURE__ */ jsx(Enlace, { as: linkComponent, href: m.href, children: m.label }) : /* @__PURE__ */ jsx("span", { children: m.label })
         ] }, m.label)) }),
         /* @__PURE__ */ jsx("h1", { children: title }),
         description && /* @__PURE__ */ jsx("p", { className: "hrl-pagehead__bajada", children: description })

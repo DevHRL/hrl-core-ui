@@ -119,6 +119,7 @@ Se anota aquí para que se pida al kit en vez de resolverse distinto en cada pro
 
 - **Botón con aspecto de enlace** (`Button tone="link"`) y **tarjeta que se puede pulsar**
   (una `Card` clicable): en `ficha_14` quedan 4 `<button>` nativos por esto. Se justifican
-  con un comentario `hrl-nativo: motivo` hasta que existan.
+  con un comentario `hrl-nativo: motivo` hasta que existan. Desde 2.2.0, `Card href` u
+  `onOpen` cubren la tarjeta.
 - ~~**`<input type="file">`**~~: desde 2.2.0, `FileInput`.
 - **El proxy de desarrollo**: ninguna herramienta lo comprueba (ver «Probar de punta a punta»).

@@ -5,6 +5,28 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## Sin publicar
 
+### Marco de la aplicación (`feat/shell`)
+
+Lo que OADI necesita del marco y de las pantallas de acceso. Todo es opcional: sin las props
+nuevas, nada cambia.
+
+- **`linkComponent`** en `AppShell`, `PageHeader`, `PageBanner`, `PageTabs` y `Card`: el `Link` del
+  enrutador de la aplicación para el menú, las vistas, las migas y las tarjetas con `href`. Sin él,
+  siguen siendo `<a href>`. En una SPA evita recargar la página al navegar.
+- **`AuthScreen`**: el fondo y la tarjeta del ingreso para otras pantallas de acceso (recuperar o
+  restablecer la contraseña, confirmar un correo).
+- **`PasswordRules`** y `ChangePasswordScreen rules`: la política de contraseña comprobada en vivo,
+  con icono y texto; con reglas, el cambio no se envía hasta cumplirlas.
+- **`Steps`**: `disabled` por paso, estado `review` («por revisar», con el ojo) y `summary`.
+  Sin `disabled`, todos los pasos siguen navegables (la razón de `Steps.jsx` sigue valiendo).
+- **`Avatar src`**: foto de la persona; mientras carga o si falla, las iniciales.
+- **`Card href` / `onOpen`**: el título pasa a ser el enlace y aparece una flecha al extremo. La
+  tarjeta entera no es el enlace (§ 3.4). Cierra el hueco de MIGRACION.md.
+- **Iconos nuevos**: `sh-arrow-left`, `sh-download`, `sh-filter`, `sh-building`, `sh-user-plus`,
+  `sh-list-check`, `sh-award`, `sh-handshake`, `sh-columns`.
+- **Clases nuevas**: `hrl-login__reglas*`, `hrl-pasos-marco`, `hrl-pasos__resumen`,
+  `hrl-avatar__foto*`, `hrl-section__abrir`, `hrl-section__flecha`.
+
 ### Formularios (`feat/forms`)
 
 Lo que OADI hacía con shadcn/Radix y el kit no tenía. Todo es nuevo o aditivo: ningún componente

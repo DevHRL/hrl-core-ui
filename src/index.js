@@ -24,7 +24,7 @@ export { Stack, Grid, Mosaic } from './Layout.jsx';
 export { HrlLogo } from './HrlLogo.jsx';
 export { Mascot, MASCOT_STATES } from './Mascot.jsx';
 export { MascotAlert } from './MascotAlert.jsx';
-export { LoginScreen, ChangePasswordScreen, backdropForHour, LOGIN_BACKDROPS } from './LoginScreen.jsx';
+export { LoginScreen, ChangePasswordScreen, AuthScreen, PasswordRules, backdropForHour, LOGIN_BACKDROPS } from './LoginScreen.jsx';
 export { StatCard } from './StatCard.jsx';
 export { Alert } from './Alert.jsx';
 export { Dialog } from './Dialog.jsx';

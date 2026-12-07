@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { toneVars } from './tones.js';
 
 /* Iniciales de una persona en un círculo.
@@ -10,7 +11,9 @@ import { toneVars } from './tones.js';
      size   sm (28) · md (40) · lg (56)
      tone   ok · info · warn · crit · none · violet — el estado de la persona
             (p. ej. con o sin disponibilidad); el texto de al lado lo dice también
-     label  texto para el lector de pantalla cuando el avatar va sin nombre */
+     label  texto para el lector de pantalla cuando el avatar va sin nombre
+     src    (2.2.0) foto de la persona. Mientras carga, y si no carga, se ven
+            las iniciales: un enlace roto nunca deja un hueco */
 const TAMANOS = ['sm', 'md', 'lg'];
 
 function iniciales(nombre) {
@@ -21,7 +24,10 @@ function iniciales(nombre) {
   return palabras.slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
 }
 
-export function Avatar({ name, size = 'md', tone = 'none', label }) {
+export function Avatar({ name, size = 'md', tone = 'none', label, src }) {
+  const [fallo, setFallo] = useState(null);
+  const [cargada, setCargada] = useState(null);
+  const conFoto = Boolean(src) && fallo !== src;
   return (
     <span
       className={`hrl-avatar hrl-avatar--${TAMANOS.includes(size) ? size : 'md'}`}
@@ -31,6 +37,15 @@ export function Avatar({ name, size = 'md', tone = 'none', label }) {
       aria-hidden={label ? undefined : true}
     >
       {iniciales(name)}
+      {conFoto && (
+        <img
+          className={`hrl-avatar__foto${cargada === src ? ' hrl-avatar__foto--lista' : ''}`}
+          src={src}
+          alt=""
+          onLoad={() => setCargada(src)}
+          onError={() => setFallo(src)}
+        />
+      )}
     </span>
   );
 }

@@ -3,6 +3,7 @@ import { Icon } from './icons.jsx';
 import { Mascot } from './Mascot.jsx';
 import { PAGE_ACTIONS_ID } from './PageActions.jsx';
 import { cx } from './variants.js';
+import { Enlace } from './Enlace.jsx';
 
 /* Cabecera en banda: la vista se presenta en una tarjeta con un degradado del
    verde profundo al de la marca y ondas verde agua en la base.
@@ -47,7 +48,7 @@ function Reloj() {
   );
 }
 
-export function PageBanner({ title, description, breadcrumbs = [], clock = false, status, mascot, actions, className }) {
+export function PageBanner({ title, description, breadcrumbs = [], clock = false, status, mascot, actions, className, linkComponent }) {
   return (
     <header className={cx('hrl-banda', status?.tone === 'warning' && 'hrl-banda--aviso', className)}>
       <div className="hrl-banda__titulo">
@@ -58,7 +59,7 @@ export function PageBanner({ title, description, breadcrumbs = [], clock = false
               return (
                 <span key={m.label} className="hrl-banda__paso">
                   {i > 0 && <Icon name="sh-chevron" size={11} />}
-                  {ultimo || !m.href ? <span aria-current={ultimo ? 'page' : undefined}>{m.label}</span> : <a href={m.href}>{m.label}</a>}
+                  {ultimo || !m.href ? <span aria-current={ultimo ? 'page' : undefined}>{m.label}</span> : <Enlace as={linkComponent} href={m.href}>{m.label}</Enlace>}
                 </span>
               );
             })}
