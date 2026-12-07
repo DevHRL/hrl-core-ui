@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../src/landing.js"],
+  "sourcesContent": ["/* @hrl/core-ui/landing: la p\u00E1gina p\u00FAblica de un sistema (2.2.0).\n\n   Es un m\u00F3dulo aparte para que un sistema sin portada no cargue nada de esto:\n   se importa de '@hrl/core-ui/landing' y su CSS de '@hrl/core-ui/landing.css',\n   despu\u00E9s de tokens.css. Usa los mismos tokens, iconos, logo y mascota que el\n   resto del kit; no reemplaza ning\u00FAn componente ni token. */\nexport { PublicShell, ID_CONTENIDO_PUBLICO } from './PublicShell.jsx';\nexport { Hero } from './Hero.jsx';\nexport { Section } from './Section.jsx';\nexport { ProcessSteps } from './ProcessSteps.jsx';\nexport { PersonCard, initialsOf } from './PersonCard.jsx';\nexport { PeopleCarousel } from './PeopleCarousel.jsx';\nexport { DocumentList } from './DocumentList.jsx';\n"],
+  "mappings": "AAMA,SAAS,aAAa,4BAA4B;AAClD,SAAS,YAAY;AACrB,SAAS,eAAe;AACxB,SAAS,oBAAoB;AAC7B,SAAS,YAAY,kBAAkB;AACvC,SAAS,sBAAsB;AAC/B,SAAS,oBAAoB;",
+  "names": []
+}

@@ -53,7 +53,7 @@ function montarProyecto() {
   const nm = join(app, 'node_modules');
   const destino = join(nm, '@hrl', 'core-ui');
   mkdirSync(destino, { recursive: true });
-  for (const f of ['dist', 'fonts', 'assets', 'tokens.css', 'package.json', 'CHANGELOG.md', 'design.md', 'UI_CATALOG.md']) cpSync(join(KIT, f), join(destino, f), { recursive: true });
+  for (const f of ['dist', 'fonts', 'assets', 'tokens.css', 'landing.css', 'package.json', 'CHANGELOG.md', 'design.md', 'UI_CATALOG.md']) cpSync(join(KIT, f), join(destino, f), { recursive: true });
   for (const p of ['react', 'react-dom']) symlinkSync(join(KIT, 'node_modules', p), join(nm, p), 'junction');
 }
 
@@ -115,6 +115,9 @@ try {
   const interno = correr('doctor');
   ok(interno.status === 1 && /por ruta interna/.test(interno.stdout) && /Malo\.jsx:1/.test(interno.stdout), 'un import por ruta interna es un error, con archivo y línea');
   rmSync(join(app, 'src', 'Malo.jsx'));
+  writeFileSync(join(app, 'src', 'Portada.jsx'), "import '@hrl/core-ui/landing.css';\nimport { Hero } from '@hrl/core-ui/landing';\nexport default Hero;\n");
+  ok(!/por ruta interna/.test(correr('doctor').stdout), 'el módulo landing y landing.css son puntos públicos, no rutas internas');
+  rmSync(join(app, 'src', 'Portada.jsx'));
   writeFileSync(join(app, 'src', 'main.jsx'), "import './estilos.css';\nimport '@hrl/core-ui/tokens.css';\n");
   ok(correr('doctor').status === 1 && /antes que @hrl\/core-ui\/tokens\.css/.test(correr('doctor').stdout), 'estilos propios antes que los tokens es un error');
   writeFileSync(join(app, 'src', 'main.jsx'), "if (a) {\n  await import('./viejo.css');\n} else {\n  await import('@hrl/core-ui/tokens.css');\n  await import('./nuevo.css');\n}\n");

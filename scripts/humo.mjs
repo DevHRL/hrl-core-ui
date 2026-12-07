@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as kit from '../dist/index.js';
+import * as landing from '../dist/landing.js';
 
 const CASOS = [
   ['Button', { children: 'Aceptar' }],
@@ -241,6 +242,40 @@ const faltan = esperados.filter((n) => !(n in kit));
 if (faltan.length) {
   fallos += 1;
   console.log(`  FALLA barril: no exporta ${faltan.join(', ')}`);
+}
+
+/* Módulo landing (2.2.0): se importa de '@hrl/core-ui/landing', no del barril
+   principal. Se renderiza igual que el resto y se comprueba lo que promete. */
+const pag = (nombre, props) => renderToString(createElement(landing[nombre], props));
+const LANDING = [
+  ['el barril principal no trae la portada (va en su propio módulo)', () => !('PublicShell' in kit) && !('Hero' in kit)],
+  ['PublicShell: raíz hrl-nuevo hrl-publico, saltar al contenido, logo y main con su id', () => {
+    const h = pag('PublicShell', { brand: 'OADI', links: [{ href: '#equipo', label: 'Equipo' }], cta: { label: 'Ingresar', href: '/login' }, footer: { legal: '© HRL' }, children: 'x' });
+    return h.includes('hrl-nuevo hrl-publico') && h.includes('hrl-saltar') && h.includes(`href="#${landing.ID_CONTENIDO_PUBLICO}"`) && h.includes(`<main id="${landing.ID_CONTENIDO_PUBLICO}"`) && h.includes('hrl-logo') && h.includes('Ingresar') && h.includes('© HRL');
+  }],
+  ['PublicShell: el menú del teléfono es un botón con aria-expanded que controla su lista', () => {
+    const h = pag('PublicShell', { links: [{ href: '#a', label: 'A' }], children: 'x' });
+    const id = h.match(/aria-controls="([^"]+)"/)?.[1];
+    return /aria-expanded="false"/.test(h) && Boolean(id) && h.includes(`id="${id}"`);
+  }],
+  ['PublicShell sin anclas no dibuja menú', () => !pag('PublicShell', { children: 'x' }).includes('aria-expanded')],
+  ['Hero: h1 nombrado, banda con ondas por defecto', () => { const h = pag('Hero', { title: 'Investigación', actions: 'x' }); return h.includes('<h1 id="inicio-titulo"') && h.includes('aria-labelledby="inicio-titulo"') && h.includes('hrl-hero--banda') && h.includes('hrl-banda__ondas'); }],
+  ['Hero con una fachada fija la pinta, sin ondas', () => { const h = pag('Hero', { title: 'x', backdrop: 'dusk' }); return h.includes('hrl-hero--fachada') && h.includes('hrl-hero--dusk') && !h.includes('hrl-banda__ondas'); }],
+  ['Hero con mascot dibuja a Dr. Mochi al lado', () => pag('Hero', { title: 'x', mascot: 'done' }).includes('hrl-mascota')],
+  ['Section: ancla, h2 y aria-labelledby; tone="band" en franja', () => { const h = pag('Section', { id: 'equipo', title: 'Equipo', tone: 'band', children: 'x' }); return h.includes('id="equipo"') && h.includes('<h2 id="equipo-titulo"') && h.includes('aria-labelledby="equipo-titulo"') && h.includes('hrl-publico__seccion--franja'); }],
+  ['ProcessSteps es una lista ordenada y dice «Paso n» al lector', () => { const h = pag('ProcessSteps', { steps: [{ title: 'Registrar' }, { title: 'Revisar' }] }); return h.startsWith('<ol') && (h.match(/<li/g) ?? []).length === 2 && h.includes('Paso 2: '); }],
+  ['PersonCard sin foto muestra las iniciales sin el título', () => pag('PersonCard', { name: 'Dra. Ana María Torres', role: 'Jefa' }).includes('>AT<')],
+  ['PersonCard con foto: imagen decorativa (el nombre ya está escrito)', () => pag('PersonCard', { name: 'Ana', photo: '/a.jpg' }).includes('alt=""')],
+  ['PeopleCarousel nombra el carrusel y numera sus elementos', () => { const h = pag('PeopleCarousel', { label: 'Equipo', children: [createElement('span', { key: 'a' }, 'a'), createElement('span', { key: 'b' }, 'b')] }); return h.includes('aria-roledescription="carrusel"') && h.includes('aria-label="Equipo"') && h.includes('aria-label="2 de 2"'); }],
+  ['DocumentList: cada documento es un enlace con su tipo y peso', () => { const h = pag('DocumentList', { items: [{ title: 'Reglamento', href: '/r.pdf', format: 'PDF', size: '1,2 MB', download: true }] }); return h.includes('href="/r.pdf"') && h.includes('PDF · 1,2 MB') && h.includes('download=""'); }],
+  ['DocumentList vacío lo dice', () => pag('DocumentList', { items: [] }).includes('Todavía no hay documentos')],
+  ['landing.css trae los tokens públicos generados', () => { const css = readFileSync(new URL('../landing.css', import.meta.url), 'utf8'); return css.includes('--text-display:') && css.includes('--container-public:') && css.includes('/* fin de los tokens públicos */'); }],
+];
+for (const [nombre, prueba] of LANDING) {
+  let ok = false;
+  try { ok = prueba(); } catch (e) { console.log(`  FALLA ${nombre}\n        ${e.message.split('\n')[0]}`); }
+  if (ok) console.log(`  ok   landing · ${nombre}`);
+  else { fallos += 1; console.log(`  FALLA landing · ${nombre}`); }
 }
 
 console.log(`\n${fallos === 0 ? 'Sin fallos.' : `${fallos} fallo(s).`}`);
