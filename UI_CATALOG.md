@@ -37,7 +37,7 @@ pantalla de ingreso y el logo del hospital **sí** son del kit (ver §5).
 
 | Grupo | Tokens |
 |---|---|
-| Superficie | `--background` `--foreground` `--surface` `--surface-sunken` (baldosas dentro de una tarjeta) `--muted` `--muted-foreground` `--subtle-foreground` · menú: `--nav-text` `--nav-icon` |
+| Superficie | `--background` `--foreground` `--surface` `--surface-sunken` (baldosas dentro de una tarjeta) `--muted` `--muted-foreground` `--track-bg` (pista de un control segmentado) `--subtle-foreground` · menú: `--nav-text` `--nav-icon` |
 | Acción | `--primary` `--primary-foreground` `--primary-strong` `--primary-hover` `--accent` `--accent-foreground` |
 | Estado | `--destructive` `--destructive-foreground` `--destructive-text` `--success` `--success-text` `--warning` `--warning-fg` `--info` `--info-fg` |
 | Fondos tenidos | `--info-soft` `--success-soft` `--warning-soft` `--destructive-soft` `--neutral-soft` |
