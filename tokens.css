@@ -1177,10 +1177,9 @@ body { margin: 0; background: #f1f2f4; }
    de lado; AppShell lleva la vista activa a la parte visible. Nunca empuja la
    campana a otra fila. */
 .hrl-vistas {
-  /* Pestañas del mismo ancho: el de la más larga, con un mínimo que las hace cómodas. */
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(112px, 1fr);
+  /* Cada pestaña mide lo que su nombre. Con anchos iguales (2.1.3) las columnas se
+     encogían al faltar sitio y los nombres largos se montaban sobre el vecino. */
+  display: flex;
   align-items: center;
   gap: 2px;
   flex: 0 1 auto;

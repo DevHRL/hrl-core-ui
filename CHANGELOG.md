@@ -3,6 +3,15 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.5 — 09/12/2026
+
+Corrige 2.1.3: **`TabsPill` vuelve a medir cada pestaña según su nombre.** Con todas del mismo
+ancho, cuando no cabían (los nueve consolidados del Sistema de Reporte Estadístico) las columnas
+se encogían a 112 px y los nombres largos se montaban sobre la pestaña vecina. Se conservan el resto
+de 2.1.3: la activa no se encoge al pasarle el puntero y no hay fundido al cambiar de pestaña.
+
+Sin cambios de props.
+
 ## 2.1.4 — 09/12/2026
 
 Corrige 2.1.3: el token `--track-bg` no quedó definido. Se había escrito a mano en `tokens.css`, y
