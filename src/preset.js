@@ -29,6 +29,7 @@ export const preset = {
     'row-hover': '#f8f9fa',
     'head-bg': '#f4f6f6',
     'surface-sunken': '#f6f7f8',
+    'track-bg': '#e2e6ea',
     'nav-icon': '#667085',
     'nav-text': '#344054',
     /* Versiones opacas, para las celdas fijas de la matriz: al ser sticky se
@@ -189,6 +190,7 @@ export const preset = {
     'violet-text': '#c4a8ff',
     'action-blue': '#5fd3bf',
     'surface-sunken': '#1c2328',
+    'track-bg': '#273038',
     'nav-icon': '#8b96a4',
     'nav-text': '#d5dbe2',
     danger: '#c4432c',
