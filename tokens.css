@@ -1176,7 +1176,10 @@ body { margin: 0; background: #f1f2f4; }
    de lado; AppShell lleva la vista activa a la parte visible. Nunca empuja la
    campana a otra fila. */
 .hrl-vistas {
-  display: flex;
+  /* Pestañas del mismo ancho: el de la más larga, con un mínimo que las hace cómodas. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(112px, 1fr);
   align-items: center;
   gap: 2px;
   flex: 0 1 auto;
@@ -1193,6 +1196,7 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-vistas__item {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   min-height: 38px;
   padding: 0 18px;
@@ -1206,7 +1210,6 @@ body { margin: 0; background: #f1f2f4; }
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .hrl-vistas__item:hover { color: var(--foreground); }
@@ -2789,7 +2792,8 @@ body { margin: 0; background: #f1f2f4; }
   gap: 2px;
   padding: 4px;
   border-radius: var(--radius-full);
-  background: var(--muted);
+  /* Un gris propio: con --muted, casi el fondo de la página, la pista se perdía. */
+  background: var(--track-bg, var(--muted));
 }
 .hrl-segmentos__opcion {
   min-height: var(--touch-target, 40px);
@@ -4772,7 +4776,8 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
 
 /* --- Barra superior --- */
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas-marco { gap: 5px; }
-:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item--on { padding-inline: 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item--on,
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-vistas__item--on:hover { padding-inline: 16px; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-topbar__acciones { gap: 8px; margin-right: 8px; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-btn--mini { padding: 0 12px; }
 

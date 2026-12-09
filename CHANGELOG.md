@@ -3,6 +3,23 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.3 — 09/12/2026
+
+Pestañas de la barra y selector segmentado, pedidos por Estadística al revisar Monitoreo Indicadores
+en el Sistema de Reporte Estadístico.
+
+- **`TabsPill` (las vistas de la barra)**:
+  - La pestaña activa ya no se encoge al pasarle el puntero. En la densidad compacta, la regla de
+    `:hover` le devolvía el relleno de las demás (12 px en vez de 16 px).
+  - Sin fundido del fondo al cambiar de pestaña: durante unos 150 ms la anterior y la nueva se
+    veían medio activas a la vez, con el texto blanco sobre un verde a medias.
+  - Todas las pestañas miden lo mismo (el ancho de la más larga, mínimo 112 px) y llevan el texto
+    centrado: antes cada una medía según su nombre.
+- **`SegmentedControl`**: la pista usa el token nuevo `--track-bg` (claro `#e2e6ea`, oscuro
+  `#273038`). Con `--muted`, casi el fondo de la página, el control se perdía en él.
+
+Sin cambios de props.
+
 ## 2.1.2 — 01/12/2026
 
 Dos componentes que se apretaban en una tarjeta angosta. Los encontró un recorrido por el Sistema de
