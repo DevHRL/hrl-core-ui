@@ -3,6 +3,13 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.4 — 09/12/2026
+
+Corrige 2.1.3: el token `--track-bg` no quedó definido. Se había escrito a mano en `tokens.css`, y
+`npm run tokens` regenera ese bloque desde `tokens.json`, así que lo borró antes de publicar: el
+`SegmentedControl` seguía con `--muted`. Ahora vive en `tokens.json` (claro `#e2e6ea`, oscuro
+`#273038`) y llega también a `preset`.
+
 ## 2.1.3 — 09/12/2026
 
 Pestañas de la barra y selector segmentado, pedidos por Estadística al revisar Monitoreo Indicadores
