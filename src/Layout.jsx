@@ -15,8 +15,14 @@ import { cx } from './variants.js';
      as         etiqueta que se dibuja (div por defecto)
 
    Grid    una rejilla que reparte el ancho sin escribir columnas
-     min        ancho mínimo de cada celda en px (240 por defecto): cuantas quepan
-     columns    número fijo de columnas; si se da, `min` no se usa
+     min        ancho mínimo de cada celda en px: cuantas quepan (240 por
+                defecto; con `columns`, 160)
+     columns    columnas como máximo (2.1.6). Mientras cada una mida al menos
+                `min`, son esas; si no caben, un número par se reparte a la
+                mitad (4 → 2 → 1, como las cifras de un tablero en un celular)
+                y uno impar pasa directo a una columna. Antes eran fijas: cuatro
+                tarjetas en un celular medían 83 px y su texto se partía letra
+                por letra.
      gap        1…6, por defecto 4
 
    Mosaic  las secciones de una página, acomodadas solas por su forma
@@ -62,8 +68,26 @@ export function Stack({
   );
 }
 
+/* La pista de una rejilla con `columns`: el ancho de una columna según cuánto
+   mide la rejilla, sin consulta de medios (sigue a su contenedor, no a la
+   ventana). `(umbral - 100%) * 999` vale un número enorme por debajo del umbral
+   y uno negativo por encima: dentro de clamp() funciona como un interruptor.
+   Al ancho exacto de n columnas se le restan 0.5 px para que el redondeo no
+   deje n - 1; el `1fr` de la pista devuelve ese medio píxel. */
+function pistaConTope(n, min) {
+  const g = 'var(--hrl-gap)';
+  const ancho = (k) => `calc((100% - ${k - 1} * ${g}) / ${k} - 0.5px)`;
+  const umbral = (k) => `calc((${k * min}px + ${k - 1} * ${g} - 100%) * 999)`;
+  if (n <= 1) return '100%';
+  if (n >= 4 && n % 2 === 0) {
+    const mitad = n / 2;
+    return `clamp(${ancho(n)}, max(min(${ancho(mitad)}, max(0px, ${umbral(n)})), ${umbral(mitad)}), 100%)`;
+  }
+  return `clamp(${ancho(n)}, ${umbral(n)}, 100%)`;
+}
+
 export function Grid({
-  min = 240,
+  min,
   columns,
   gap = 4,
   as: Etiqueta = 'div',
@@ -73,8 +97,8 @@ export function Grid({
   ...rest
 }) {
   const columnas = columns
-    ? `repeat(${columns}, minmax(0, 1fr))`
-    : `repeat(auto-fill, minmax(min(100%, ${min}px), 1fr))`;
+    ? `repeat(auto-fill, minmax(${pistaConTope(columns, min ?? 160)}, 1fr))`
+    : `repeat(auto-fill, minmax(min(100%, ${min ?? 240}px), 1fr))`;
   return (
     <Etiqueta
       className={cx('hrl-grid', className)}

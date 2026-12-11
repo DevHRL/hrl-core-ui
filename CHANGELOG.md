@@ -3,6 +3,27 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.6 — 11/12/2026
+
+Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro
+`StatCard` medían 83 px cada una y sus textos se partían letra por letra («Lis/ta/s», «En trá/mite»).
+
+- **`Grid` con `columns`**: el número pasa a ser un **máximo**. Mientras cada columna mida al menos
+  `min` (160 px por defecto con `columns`) son esas; si no caben, un número par se reparte a la mitad y
+  uno impar pasa a una columna: cuatro cifras quedan 4 en la PC, 2 × 2 en un celular y 1 en uno muy
+  angosto. Sigue al ancho de la rejilla, no al de la ventana. Antes eran columnas fijas a cualquier
+  ancho.
+- **`StatCard`**: la etiqueta y la nota parten una palabra solo si sola no cabe, y con guion
+  (`overflow-wrap: break-word` y `hyphens: auto`, en vez de `anywhere`). En la densidad compacta, con
+  menos de 150 px de contenido, la etiqueta va arriba y la cifra debajo, a la izquierda.
+- **Catálogo**: historia `Primitivos / StatCard / En contenedores angostos` (la misma fila a 960, 380 y
+  280 px).
+
+Quien sobrescriba `.hrl-stat__label` o `.hrl-stat__note` con `overflow-wrap: anywhere` en su propia hoja
+(el Sistema de Reporte Estadístico lo hace desde 1.11.0) debe quitarlo para recibir el arreglo.
+
+Sin cambios de props.
+
 ## 2.1.5 — 09/12/2026
 
 Corrige 2.1.3: **`TabsPill` vuelve a medir cada pestaña según su nombre.** Con todas del mismo
