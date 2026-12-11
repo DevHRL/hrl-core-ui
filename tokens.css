@@ -456,7 +456,10 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 .hrl-stat__cuerpo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); row-gap: var(--space-2); min-width: 0; }
 .hrl-stat__cuerpo > .hrl-stat__value { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .hrl-stat__cuerpo > :not(.hrl-stat__value) { margin-left: auto; }
-.hrl-stat__note, .hrl-stat__label { min-width: 0; overflow-wrap: anywhere; }
+/* La etiqueta y la nota parten una palabra solo si sola no cabe, y con guion
+   (2.1.6). Con `anywhere` se partían en cualquier letra («Lis/ta/s»), y además
+   su ancho mínimo era una letra: nada impedía que la tarjeta las apretara así. */
+.hrl-stat__note, .hrl-stat__label { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 @container (max-width: 330px) {
   .hrl-stat__value { font-size: var(--text-xl); }
 }
@@ -4651,6 +4654,13 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track,
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__note { grid-column: 1 / -1; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track { height: 8px; }
+/* Tarjeta angosta (2.1.6): por debajo de 150 px de contenido la etiqueta no
+   cabe junto a la cifra sin partirse; va arriba, a todo el ancho, y la cifra
+   debajo, a la izquierda, como en la cómoda. */
+@container (max-width: 150px) {
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__top { grid-column: 1 / -1; }
+  :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat > .hrl-stat__value { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}
 
 /* --- Campos, filtros y botones --- */
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-field { gap: 6px; }

@@ -1,4 +1,4 @@
-import { StatCard } from '../src/index.js';
+import { Grid, StatCard } from '../src/index.js';
 
 export default { title: 'Primitivos / StatCard' };
 
@@ -33,4 +33,29 @@ export const ConTendencia = () => (
 
 export const ConBarraYClic = () => (
   <StatCard label="Cobertura" value="64%" percent={64} severity="normal" info="Qué mide" onClick={() => {}} />
+);
+
+/* La misma fila de cifras a tres anchos de contenedor, para ver que se reacomoda
+   en vez de apretarse (2.1.6): cuatro columnas, dos (un celular) y una. Dentro de
+   cada tarjeta, por debajo de 150 px la etiqueta va arriba y la cifra debajo. */
+const CUATRO = [
+  { label: 'Listas', value: '96', percent: 75, severity: 'normal', note: 'Admisión, cobertura y autorización' },
+  { label: 'En trámite', value: '14', percent: 11, severity: 'neutral', note: 'Se resuelven sin intervención' },
+  { label: 'Por revisar', value: '7', percent: 5, severity: 'suspect', note: 'La próxima vence a las 8:45' },
+  { label: 'En riesgo', value: '11', percent: 9, severity: 'abnormal', note: '4 cobertura · 4 admisión · 3 autorización' },
+];
+
+export const EnContenedoresAngostos = () => (
+  <div style={{ display: 'grid', gap: 24 }}>
+    {[960, 380, 280].map((ancho) => (
+      <div key={ancho} style={{ width: ancho, maxWidth: '100%' }}>
+        <p style={{ margin: '0 0 8px', fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>{ancho} px</p>
+        <Grid columns={4}>
+          {CUATRO.map((c) => (
+            <StatCard key={c.label} {...c} />
+          ))}
+        </Grid>
+      </div>
+    ))}
+  </div>
 );
