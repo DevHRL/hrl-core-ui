@@ -630,12 +630,12 @@ export function AppShell({
   const marca = logo === undefined ? <MarcaPorDefecto brand={brand} /> : logo;
   const nombreCuenta = user?.name ?? 'Sin sesión';
   const detalleCuenta = user?.role ?? user?.email;
-  /* El nombre y el cargo se recortan en el menú: el tooltip los da completos, con el
-     correo, abierto o plegado. */
+  /* El nombre y el cargo se leen enteros en el menú (parten en varias líneas). El
+     tooltip añade el correo y, plegado, dice de quién es el avatar. */
   const detalleCompleto = [user?.role, user?.email].filter(Boolean).join('. ') || nombreCuenta;
 
-  const perfil = (
-    <Tooltip as="span" focusable={false} title={nombreCuenta} body={detalleCompleto} style={{ minWidth: 0, gap: 'inherit' }}>
+  const datosPerfil = (
+    <>
       <span className="hrl-cuenta__avatar" aria-hidden="true">
         {user?.avatar ? <img className="hrl-avatar__foto" src={user.avatar} alt="" /> : iniciales(user?.name)}
       </span>
@@ -643,6 +643,15 @@ export function AppShell({
         <span className="hrl-cuenta__nombre">{nombreCuenta}</span>
         {detalleCuenta && <span className="hrl-cuenta__detalle">{detalleCuenta}</span>}
       </span>
+    </>
+  );
+  /* Desplegado y con menú propio (`accountItems`) no hay tooltip: es un botón, y la
+     burbuja salía encima del menú que acababa de abrir. */
+  const perfil = accountItems.length && !plegado ? (
+    <span className="hrl-cuenta__perfil">{datosPerfil}</span>
+  ) : (
+    <Tooltip as="span" focusable={false} placement={plegado ? 'right' : 'top'} title={nombreCuenta} body={detalleCompleto} style={{ minWidth: 0, flex: plegado ? undefined : 1, gap: 'inherit' }}>
+      {datosPerfil}
     </Tooltip>
   );
 
@@ -665,6 +674,7 @@ export function AppShell({
                   sistema da algo propio para la cuenta (`accountItems`: cambiar
                   de ámbito) el perfil abre un menú con eso. */}
               {accountItems.length ? (
+                <div className="hrl-cuenta-caja">
                 <DropdownMenu
                   label={`Cuenta de ${nombreCuenta}`}
                   align="left"
@@ -676,6 +686,7 @@ export function AppShell({
                     </button>
                   }
                 />
+                </div>
               ) : (
                 <div className="hrl-cuenta">{perfil}</div>
               )}
