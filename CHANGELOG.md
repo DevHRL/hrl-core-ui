@@ -3,6 +3,21 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.1.6 — 12/12/2026
+
+Corrige el perfil al pie del menú (`AppShell`), visto en el Sistema de Reporte Estadístico: en
+algunas cuentas no se podía cerrar la sesión.
+
+- Con `accountItems`, un cargo largo empujaba el botón de cerrar sesión fuera del menú. La regla que
+  dejaba encoger el perfil buscaba `aria-haspopup` en el `span` de `DropdownMenu`, y desde
+  1.11.0-redesign.9 ese atributo va en el botón. Ahora el perfil va en una caja propia
+  (`hrl-cuenta-caja`).
+- En un teléfono, el menú mide `100dvh`: con `100vh` su pie quedaba detrás de la barra del navegador.
+- El nombre y el cargo parten en varias líneas (hasta seis) en lugar de cortarse con «…».
+- Con `accountItems` y el menú desplegado, el perfil ya no abre un tooltip: tapaba el menú.
+
+Sin cambios de props.
+
 ## 2.1.5 — 09/12/2026
 
 Corrige 2.1.3: **`TabsPill` vuelve a medir cada pestaña según su nombre.** Con todas del mismo

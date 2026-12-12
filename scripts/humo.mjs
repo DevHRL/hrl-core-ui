@@ -201,6 +201,10 @@ const ASERCIONES = [
     const h = html('AppShell', { navItems: [], title: 'x', user: { name: 'Ana' }, onSignOut: () => {} });
     return h.includes('aria-label="Cerrar sesión"') && !h.includes('hrl-cuenta--menu');
   }],
+  ['con accountItems el perfil va en su caja, que cede ancho a cerrar sesión', () => {
+    const h = html('AppShell', { navItems: [], title: 'x', user: { name: 'Ana', role: 'Jefatura' }, accountItems: [{ id: 'a', label: 'Otro ámbito' }], onSignOut: () => {} });
+    return /<div class="hrl-cuenta-caja"><span[^>]*><button[^>]*hrl-cuenta--menu/.test(h) && h.includes('aria-label="Cerrar sesión"');
+  }],
   ['StatCard con tendencia dibuja una barra por periodo y marca el hueco', () => {
     const h = html('StatCard', { label: 'X', value: '3', trend: { label: 'Seis meses', points: [{ label: 'Ene', value: 2 }, { label: 'Feb', value: null }, { label: 'Mar', value: 3 }] } });
     return (h.match(/<rect/g) ?? []).length === 2 && h.includes('hrl-stat__tendencia-hueco') && h.includes('Feb sin dato');
