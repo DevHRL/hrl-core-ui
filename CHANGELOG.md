@@ -3,7 +3,7 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
-## 2.1.6 — 11/12/2026
+## 2.1.7 — 12/12/2026
 
 Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro
 `StatCard` medían 83 px cada una y sus textos se partían letra por letra («Lis/ta/s», «En trá/mite»).
@@ -21,6 +21,21 @@ Cifras de un tablero que se deformaban en un celular. En «Aplicación completa�
 
 Quien sobrescriba `.hrl-stat__label` o `.hrl-stat__note` con `overflow-wrap: anywhere` en su propia hoja
 (el Sistema de Reporte Estadístico lo hace desde 1.11.0) debe quitarlo para recibir el arreglo.
+
+Sin cambios de props.
+
+## 2.1.6 — 12/12/2026
+
+Corrige el perfil al pie del menú (`AppShell`), visto en el Sistema de Reporte Estadístico: en
+algunas cuentas no se podía cerrar la sesión.
+
+- Con `accountItems`, un cargo largo empujaba el botón de cerrar sesión fuera del menú. La regla que
+  dejaba encoger el perfil buscaba `aria-haspopup` en el `span` de `DropdownMenu`, y desde
+  1.11.0-redesign.9 ese atributo va en el botón. Ahora el perfil va en una caja propia
+  (`hrl-cuenta-caja`).
+- En un teléfono, el menú mide `100dvh`: con `100vh` su pie quedaba detrás de la barra del navegador.
+- El nombre y el cargo parten en varias líneas (hasta seis) en lugar de cortarse con «…».
+- Con `accountItems` y el menú desplegado, el perfil ya no abre un tooltip: tapaba el menú.
 
 Sin cambios de props.
 

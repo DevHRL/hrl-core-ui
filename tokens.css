@@ -457,7 +457,7 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 .hrl-stat__cuerpo > .hrl-stat__value { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .hrl-stat__cuerpo > :not(.hrl-stat__value) { margin-left: auto; }
 /* La etiqueta y la nota parten una palabra solo si sola no cabe, y con guion
-   (2.1.6). Con `anywhere` se partían en cualquier letra («Lis/ta/s»), y además
+   (2.1.7). Con `anywhere` se partían en cualquier letra («Lis/ta/s»), y además
    su ancho mínimo era una letra: nada impedía que la tarjeta las apretara así. */
 .hrl-stat__note, .hrl-stat__label { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 @container (max-width: 330px) {
@@ -769,7 +769,10 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   top: 0;
   left: 0;
   z-index: 30;
+  /* `dvh`: en un teléfono, 100vh mide la ventana sin la barra del navegador y el
+     pie del menú (cerrar sesión) quedaba detrás de ella. */
   height: 100vh;
+  height: 100dvh;
   width: var(--hrl-menu-ancho);
   transition: width var(--hrl-menu-duracion) var(--ease);
   /* El ancho se anima, y sin esto cada cuadro recolocaba el documento entero.
@@ -947,12 +950,18 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   display: flex;
   align-items: center;
   gap: 4px;
+  /* No cede alto: si falta, se desplazan los módulos. Cerrar sesión siempre se ve. */
+  flex: 0 0 auto;
   margin-top: auto;
   padding: 6px 6px 6px 0;
   border-radius: var(--radius-lg);
   background: var(--surface-sunken);
 }
-.hrl-sidebar__pie > span[aria-haspopup] { flex: 1; min-width: 0; }
+/* La caja del perfil con menú. DropdownMenu envuelve su botón en un `span` que no
+   se encoge solo: sin esto, un cargo largo empujaba «Cerrar sesión» fuera del menú. */
+.hrl-cuenta-caja { display: flex; flex: 1; min-width: 0; }
+.hrl-cuenta-caja > span { flex: 1; min-width: 0; }
+.hrl-cuenta__perfil { display: flex; align-items: center; flex: 1; min-width: 0; gap: inherit; }
 .hrl-salir { flex: 0 0 auto; color: var(--nav-icon); }
 .hrl-salir:hover { color: var(--danger-text); background: var(--destructive-soft); }
 .hrl-cuenta__mas { flex: 0 0 auto; margin-left: auto; color: var(--nav-icon); }
@@ -992,22 +1001,30 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 }
 
 .hrl-cuenta__avatar img { width: 100%; height: 100%; object-fit: cover; }
-.hrl-cuenta__textos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.hrl-cuenta__textos { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 
 .hrl-cuenta__nombre {
   font-size: var(--text-sm, 12.5px);
   font-weight: var(--weight-bold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
 }
 
 .hrl-cuenta__detalle {
   font-size: var(--text-xs, 11px);
+  line-height: 1.25;
   color: var(--muted-foreground);
-  white-space: nowrap;
+}
+
+/* El nombre y el cargo se leen enteros: parten en varias líneas en lugar de
+   cortarse con «…», que en un teléfono no tiene tooltip que lo complete. El tope
+   solo frena un texto desmedido, para que el pie no se coma el menú. */
+.hrl-cuenta__nombre,
+.hrl-cuenta__detalle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* Sidebar replegado: quedan el escudo, los iconos y el avatar, y la etiqueta
@@ -4654,7 +4671,7 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track,
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__note { grid-column: 1 / -1; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-stat__track { height: 8px; }
-/* Tarjeta angosta (2.1.6): por debajo de 150 px de contenido la etiqueta no
+/* Tarjeta angosta (2.1.7): por debajo de 150 px de contenido la etiqueta no
    cabe junto a la cifra sin partirse; va arriba, a todo el ancho, y la cifra
    debajo, a la izquierda, como en la cómoda. */
 @container (max-width: 150px) {

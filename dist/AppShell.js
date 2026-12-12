@@ -474,13 +474,14 @@ function AppShell({
   const nombreCuenta = user?.name ?? "Sin sesi\xF3n";
   const detalleCuenta = user?.role ?? user?.email;
   const detalleCompleto = [user?.role, user?.email].filter(Boolean).join(". ") || nombreCuenta;
-  const perfil = /* @__PURE__ */ jsxs(Tooltip, { as: "span", focusable: false, title: nombreCuenta, body: detalleCompleto, style: { minWidth: 0, gap: "inherit" }, children: [
+  const datosPerfil = /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__avatar", "aria-hidden": "true", children: user?.avatar ? /* @__PURE__ */ jsx("img", { className: "hrl-avatar__foto", src: user.avatar, alt: "" }) : iniciales(user?.name) }),
     /* @__PURE__ */ jsxs("span", { className: "hrl-cuenta__textos", children: [
       /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__nombre", children: nombreCuenta }),
       detalleCuenta && /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__detalle", children: detalleCuenta })
     ] })
   ] });
+  const perfil = accountItems.length && !plegado ? /* @__PURE__ */ jsx("span", { className: "hrl-cuenta__perfil", children: datosPerfil }) : /* @__PURE__ */ jsx(Tooltip, { as: "span", focusable: false, placement: plegado ? "right" : "top", title: nombreCuenta, body: detalleCompleto, style: { minWidth: 0, flex: plegado ? void 0 : 1, gap: "inherit" }, children: datosPerfil });
   const vistas = tabs?.items?.length > 1;
   return /* @__PURE__ */ jsxs("div", { className: "hrl-nuevo", children: [
     /* @__PURE__ */ jsx(Sprite, {}),
@@ -490,7 +491,7 @@ function AppShell({
         marca && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: marca }),
         /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups }),
         user && /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__pie", children: [
-          accountItems.length ? /* @__PURE__ */ jsx(
+          accountItems.length ? /* @__PURE__ */ jsx("div", { className: "hrl-cuenta-caja", children: /* @__PURE__ */ jsx(
             DropdownMenu,
             {
               label: `Cuenta de ${nombreCuenta}`,
@@ -501,7 +502,7 @@ function AppShell({
                 /* @__PURE__ */ jsx(Icon, { name: "sh-chevron-down", size: 16, className: "hrl-cuenta__mas" })
               ] })
             }
-          ) : /* @__PURE__ */ jsx("div", { className: "hrl-cuenta", children: perfil }),
+          ) }) : /* @__PURE__ */ jsx("div", { className: "hrl-cuenta", children: perfil }),
           onSignOut && /* @__PURE__ */ jsx(Tooltip, { title: "Cerrar sesi\xF3n", body: "Sale del sistema en este equipo. Lo que no se envi\xF3 queda guardado como borrador.", focusable: false, children: /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn hrl-salir", onClick: onSignOut, "aria-label": "Cerrar sesi\xF3n", children: /* @__PURE__ */ jsx(Icon, { name: "sh-logout", size: 19 }) }) })
         ] })
       ] }),
