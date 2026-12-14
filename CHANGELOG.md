@@ -3,6 +3,19 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.2.0 — 14/12/2026
+
+**El regreso va junto al título.** Pedido por Estadística en el Sistema de Reporte Estadístico: una
+vista de detalle (un reporte abierto desde la bandeja) llevaba su «Volver a la bandeja» dentro de
+una tarjeta, que quedaba casi vacía.
+
+- `PageHeader` y `AppShell` aceptan `back` `{ label, onClick }`: un botón de icono con flecha a la
+  izquierda del título, centrado con él. `label` es su nombre accesible. La ruta (`breadcrumbs`)
+  sigue diciendo de dónde se viene.
+- Icono nuevo: `sh-arrow-left`, de relleno, espejo de `sh-arrow-right`.
+
+Prop nueva, sin cambios en las que había: versión menor.
+
 ## 2.1.6 — 12/12/2026
 
 Corrige el perfil al pie del menú (`AppShell`), visto en el Sistema de Reporte Estadístico: en

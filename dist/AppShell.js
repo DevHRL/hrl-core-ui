@@ -354,6 +354,7 @@ function AppShell({
   active,
   onSelect,
   title,
+  back,
   subtitle,
   breadcrumbs,
   date,
@@ -577,6 +578,7 @@ function AppShell({
             CabeceraMemo,
             {
               title,
+              back,
               description: subtitle,
               breadcrumbs,
               date,

@@ -3244,6 +3244,20 @@ body { margin: 0; background: #f1f2f4; }
   color: var(--foreground);
 }
 
+/* El regreso, a la izquierda del título y centrado con su primera línea
+   (2.2.0). Botón de icono de 40 px con fondo tenue: se ve como control sin
+   competir con el título. */
+.hrl-pagehead__titulo { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.hrl-pagehead__titulo h1 { min-width: 0; }
+.hrl-pagehead__regreso.hrl-iconbtn {
+  flex: 0 0 auto;
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}
+.hrl-pagehead__regreso.hrl-iconbtn:hover { background: var(--muted); }
+
 .hrl-pagehead__bajada {
   margin: 8px 0 0;
   max-width: 72ch;

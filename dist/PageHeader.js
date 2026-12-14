@@ -1,5 +1,6 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
+import { IconButton } from "./Button.js";
 import { Icon } from "./icons.js";
 import { PAGE_ACTIONS_ID } from "./PageActions.js";
 import { cx } from "./variants.js";
@@ -12,7 +13,7 @@ function Reloj() {
   }, []);
   return /* @__PURE__ */ jsx("time", { className: "hrl-pagehead__hora", dateTime: ahora.toISOString(), children: HORA.format(ahora) });
 }
-function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
+function PageHeader({ title, back, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
   return /* @__PURE__ */ jsxs("header", { className: cx("hrl-pagehead", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "hrl-pagehead__fila", children: [
       /* @__PURE__ */ jsxs("div", { className: "hrl-pagehead__textos", children: [
@@ -20,7 +21,10 @@ function PageHeader({ title, description, breadcrumbs = [], date, clock = false,
           i > 0 && /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 11, className: "hrl-migas__separador" }),
           m.href ? /* @__PURE__ */ jsx("a", { href: m.href, children: m.label }) : /* @__PURE__ */ jsx("span", { children: m.label })
         ] }, m.label)) }),
-        /* @__PURE__ */ jsx("h1", { children: title }),
+        back ? /* @__PURE__ */ jsxs("div", { className: "hrl-pagehead__titulo", children: [
+          /* @__PURE__ */ jsx(IconButton, { icon: "sh-arrow-left", "aria-label": back.label, onClick: back.onClick, className: "hrl-pagehead__regreso" }),
+          /* @__PURE__ */ jsx("h1", { children: title })
+        ] }) : /* @__PURE__ */ jsx("h1", { children: title }),
         description && /* @__PURE__ */ jsx("p", { className: "hrl-pagehead__bajada", children: description })
       ] }),
       (date || clock) && /* @__PURE__ */ jsxs("p", { className: "hrl-pagehead__fecha", children: [

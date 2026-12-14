@@ -9,6 +9,7 @@ const ICONS = Object.freeze([
   "sh-close",
   "sh-chevron",
   "sh-arrow-right",
+  "sh-arrow-left",
   "sh-crit",
   "sh-eye",
   "sh-eye-off",

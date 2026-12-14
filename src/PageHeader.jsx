@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IconButton } from './Button.jsx';
 import { Icon } from './icons.jsx';
 import { PAGE_ACTIONS_ID } from './PageActions.jsx';
 import { cx } from './variants.js';
@@ -13,6 +14,12 @@ import { cx } from './variants.js';
    de color.
 
      title        el título de la vista (en un inicio, el saludo)
+     back         { label, onClick }: el botón de regreso, con su flecha, a la
+                  izquierda del título (2.2.0). Una vista de detalle (un
+                  registro abierto desde una lista) ya no lleva su propio
+                  botón «Volver» en una tarjeta: el regreso va junto al título
+                  y la ruta dice de dónde se viene. `label` es su nombre
+                  accesible («Volver a la bandeja»)
      description  el mensaje que va debajo
      breadcrumbs  { label, href? }[]: la ruta hasta la sección. No repite el
                   título: el último paso es de donde cuelga la vista
@@ -40,7 +47,7 @@ function Reloj() {
   );
 }
 
-export function PageHeader({ title, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
+export function PageHeader({ title, back, description, breadcrumbs = [], date, clock = false, status, actions, className }) {
   return (
     <header className={cx('hrl-pagehead', className)}>
       <div className="hrl-pagehead__fila">
@@ -55,7 +62,14 @@ export function PageHeader({ title, description, breadcrumbs = [], date, clock =
               ))}
             </nav>
           )}
-          <h1>{title}</h1>
+          {back ? (
+            <div className="hrl-pagehead__titulo">
+              <IconButton icon="sh-arrow-left" aria-label={back.label} onClick={back.onClick} className="hrl-pagehead__regreso" />
+              <h1>{title}</h1>
+            </div>
+          ) : (
+            <h1>{title}</h1>
+          )}
           {description && <p className="hrl-pagehead__bajada">{description}</p>}
         </div>
 
