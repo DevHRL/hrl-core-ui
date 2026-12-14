@@ -3,7 +3,7 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
-## 2.1.7 — 12/12/2026
+## 2.2.1 — 14/12/2026
 
 Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro
 `StatCard` medían 83 px cada una y sus textos se partían letra por letra («Lis/ta/s», «En trá/mite»).
@@ -23,6 +23,19 @@ Quien sobrescriba `.hrl-stat__label` o `.hrl-stat__note` con `overflow-wrap: any
 (el Sistema de Reporte Estadístico lo hace desde 1.11.0) debe quitarlo para recibir el arreglo.
 
 Sin cambios de props.
+
+## 2.2.0 — 14/12/2026
+
+**El regreso va junto al título.** Pedido por Estadística en el Sistema de Reporte Estadístico: una
+vista de detalle (un reporte abierto desde la bandeja) llevaba su «Volver a la bandeja» dentro de
+una tarjeta, que quedaba casi vacía.
+
+- `PageHeader` y `AppShell` aceptan `back` `{ label, onClick }`: un botón de icono con flecha a la
+  izquierda del título, centrado con él. `label` es su nombre accesible. La ruta (`breadcrumbs`)
+  sigue diciendo de dónde se viene.
+- Icono nuevo: `sh-arrow-left`, de relleno, espejo de `sh-arrow-right`.
+
+Prop nueva, sin cambios en las que había: versión menor.
 
 ## 2.1.6 — 12/12/2026
 
