@@ -453,6 +453,7 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
      title, subtitle, breadcrumbs
                la cabecera de la página (PageHeader): la ruta encima, el título
                grande y el mensaje debajo
+     back      { label, onClick }: el regreso junto al título (PageHeader, 2.2.0)
      date      la fecha, a la derecha de la cabecera; la decide la aplicación
      actions   controles de la cabecera (y destino de PageActions)
      notice    nodo bajo la cabecera: el aviso del momento (MascotAlert)
@@ -479,6 +480,7 @@ export function AppShell({
   active,
   onSelect,
   title,
+  back,
   subtitle,
   breadcrumbs,
   date,
@@ -784,6 +786,7 @@ export function AppShell({
             {title && (
               <CabeceraMemo
                 title={title}
+                back={back}
                 description={subtitle}
                 breadcrumbs={breadcrumbs}
                 date={date}
