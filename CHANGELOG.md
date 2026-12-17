@@ -3,7 +3,7 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
-## 2.2.1 — 14/12/2026
+## 2.3.1 — 17/12/2026
 
 Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro
 `StatCard` medían 83 px cada una y sus textos se partían letra por letra («Lis/ta/s», «En trá/mite»).
@@ -23,6 +23,21 @@ Quien sobrescriba `.hrl-stat__label` o `.hrl-stat__note` con `overflow-wrap: any
 (el Sistema de Reporte Estadístico lo hace desde 1.11.0) debe quitarlo para recibir el arreglo.
 
 Sin cambios de props.
+
+## 2.3.0 — 17/12/2026
+
+**La fachada del ingreso se difumina desde abajo.** Pedido por Estadística, igual que el ingreso de
+Citas: la mitad baja de la foto se oscurece en verde (`--brand-deep`) y se desenfoca (`blur(5px)`)
+poco a poco, con una máscara de degradado que no deja borde recto; la de arriba queda nítida. La
+tarjeta va encima, sin desenfocar.
+
+- `LoginScreen` y `ChangePasswordScreen`, con cualquier fachada (`backdrop` auto o una hora). Con
+  `backdrop="none"` no hay difuminado: el fondo lo pone quien usa la pantalla.
+- Una página que pone la fachada por su cuenta con las clases `hrl-login--*` (como el portal
+  público de Certificaciones) también lo recibe.
+- `.hrl-login__tarjeta` pasa a `position: relative` con `z-index: 1`.
+
+Cambia el aspecto sin cambiar props: versión menor.
 
 ## 2.2.0 — 14/12/2026
 
