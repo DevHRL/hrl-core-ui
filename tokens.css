@@ -4055,7 +4055,41 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-nuevo.hrl-login--lit-night { background-image: url('./assets/fachada-noche-iluminada.webp'); }
 .hrl-nuevo.hrl-login--night { background-image: url('./assets/fachada-noche.webp'); }
 
+/* La fachada se difumina desde abajo (2.3.0, como el ingreso de Citas): la mitad
+   baja de la foto se oscurece en verde y se desenfoca poco a poco, y la de arriba
+   queda nítida. La máscara apaga también el desenfoque, no solo el color, así que
+   la capa no tiene borde recto; solo mira la opacidad, el color con que se escribe
+   no se ve. El verde es --brand-deep, que no cambia con el tema: la foto es la
+   misma en claro y en oscuro. Solo con fachada: con `backdrop="none"` el fondo lo
+   pone quien usa la pantalla. */
+.hrl-nuevo.hrl-login:is(.hrl-login--dawn, .hrl-login--morning, .hrl-login--afternoon, .hrl-login--dusk, .hrl-login--lit-night, .hrl-login--night) {
+  position: relative;
+  isolation: isolate;
+}
+
+.hrl-nuevo.hrl-login:is(.hrl-login--dawn, .hrl-login--morning, .hrl-login--afternoon, .hrl-login--dusk, .hrl-login--lit-night, .hrl-login--night)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--brand-deep) 60%, transparent) 45%,
+    color-mix(in srgb, var(--brand-deep) 86%, transparent)
+  );
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--brand-deep) 55%);
+  mask-image: linear-gradient(to bottom, transparent, var(--brand-deep) 55%);
+}
+
 .hrl-login__tarjeta {
+  /* Encima del difuminado de la fachada: entra en la mitad baja. */
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 400px;
   max-height: 100%;
