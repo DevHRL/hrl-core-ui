@@ -73,6 +73,10 @@
   --brand: #107f6f;
   --brand-hover: #0c6b5e;
 
+  /* Negro para oscurecer una fotografía (la fachada del ingreso). No cambia con
+     el tema: la foto es la misma en claro y en oscuro. */
+  --foto-sombra: #000000;
+
   /* El verde profundo se usa como fondo y como texto; en oscuro el texto
      necesita su propio tono, porque sobre fondo oscuro no se lee. */
   --brand-texto: #086c60;
@@ -4056,15 +4060,26 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-nuevo.hrl-login--night { background-image: url('./assets/fachada-noche.webp'); }
 
 /* La fachada se difumina desde abajo (2.3.0, como el ingreso de Citas): la mitad
-   baja de la foto se oscurece en verde y se desenfoca poco a poco, y la de arriba
-   queda nítida. La máscara apaga también el desenfoque, no solo el color, así que
-   la capa no tiene borde recto; solo mira la opacidad, el color con que se escribe
-   no se ve. El verde es --brand-deep, que no cambia con el tema: la foto es la
-   misma en claro y en oscuro. Solo con fachada: con `backdrop="none"` el fondo lo
-   pone quien usa la pantalla. */
+   baja de la foto se oscurece y se desenfoca poco a poco, y la de arriba queda
+   nítida. La máscara apaga también el desenfoque, no solo el color, así que la
+   capa no tiene borde recto; solo mira la opacidad, el color con que se escribe
+   no se ve. La sombra es negra (--foto-sombra, 2.3.1; en 2.3.0 era verde), y no
+   cambia con el tema: la foto es la misma en claro y en oscuro. Solo con fachada:
+   con `backdrop="none"` el fondo lo pone quien usa la pantalla. */
 .hrl-nuevo.hrl-login:is(.hrl-login--dawn, .hrl-login--morning, .hrl-login--afternoon, .hrl-login--dusk, .hrl-login--lit-night, .hrl-login--night) {
   position: relative;
   isolation: isolate;
+}
+
+/* Además, toda la foto se oscurece un poco: la tarjeta blanca resalta y la fachada
+   queda de fondo, sin competir con ella. Va debajo del difuminado. */
+.hrl-nuevo.hrl-login:is(.hrl-login--dawn, .hrl-login--morning, .hrl-login--afternoon, .hrl-login--dusk, .hrl-login--lit-night, .hrl-login--night)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--foto-sombra) 15%, transparent);
 }
 
 .hrl-nuevo.hrl-login:is(.hrl-login--dawn, .hrl-login--morning, .hrl-login--afternoon, .hrl-login--dusk, .hrl-login--lit-night, .hrl-login--night)::after {
@@ -4077,13 +4092,13 @@ body { margin: 0; background: #f1f2f4; }
   background: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--brand-deep) 60%, transparent) 45%,
-    color-mix(in srgb, var(--brand-deep) 86%, transparent)
+    color-mix(in srgb, color-mix(in srgb, var(--brand-deep) 55%, var(--foto-sombra)) 40%, transparent) 45%,
+    color-mix(in srgb, color-mix(in srgb, var(--brand-deep) 55%, var(--foto-sombra)) 62%, transparent)
   );
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--brand-deep) 55%);
-  mask-image: linear-gradient(to bottom, transparent, var(--brand-deep) 55%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--foto-sombra) 55%);
+  mask-image: linear-gradient(to bottom, transparent, var(--foto-sombra) 55%);
 }
 
 .hrl-login__tarjeta {
