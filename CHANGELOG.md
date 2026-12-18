@@ -3,6 +3,21 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.3.1 — 17/12/2026
+
+**El ingreso, más oscuro y con sombra verde suave.** Ajuste de 2.3.0, revisado con Estadística.
+
+- Toda la fachada se oscurece un poco (negro al 15 %): la tarjeta resalta y la foto queda de fondo.
+- La sombra del difuminado de abajo pasa de verde de marca a un verde casi negro (55 % de
+  `--brand-deep` con negro), de transparente a 40 % y 62 % en el borde. El desenfoque y la máscara
+  no cambian.
+- Token nuevo `--foto-sombra` (`#000000`), igual en claro y en oscuro: el negro con que se oscurece
+  una fotografía. `--scrim` no sirve para eso, porque es translúcido y cambia con el tema.
+- `dist/preset.js` recupera `track-bg` en claro y en oscuro: el token se agregó en 2.1.4 pero esa
+  versión no reconstruyó `dist`.
+
+Sin cambios de props.
+
 ## 2.3.0 — 17/12/2026
 
 **La fachada del ingreso se difumina desde abajo.** Pedido por Estadística, igual que el ingreso de

@@ -10,6 +10,7 @@ const preset = {
     "row-hover": "#f8f9fa",
     "head-bg": "#f4f6f6",
     "surface-sunken": "#f6f7f8",
+    "track-bg": "#e2e6ea",
     "nav-icon": "#667085",
     "nav-text": "#344054",
     /* Versiones opacas, para las celdas fijas de la matriz: al ser sticky se
@@ -19,6 +20,9 @@ const preset = {
     "brand-deep": "#0b403a",
     brand: "#107f6f",
     "brand-hover": "#0c6b5e",
+    /* Negro para oscurecer una fotografía (la fachada del ingreso). No cambia
+     con el tema: la foto es la misma en claro y en oscuro. */
+    "foto-sombra": "#000000",
     /* El verde profundo se usa como fondo y como texto; en oscuro el texto
      necesita su propio tono, porque sobre fondo oscuro no se lee. */
     "brand-texto": "#086c60",
@@ -169,6 +173,7 @@ const preset = {
     "violet-text": "#c4a8ff",
     "action-blue": "#5fd3bf",
     "surface-sunken": "#1c2328",
+    "track-bg": "#273038",
     "nav-icon": "#8b96a4",
     "nav-text": "#d5dbe2",
     danger: "#c4432c",
