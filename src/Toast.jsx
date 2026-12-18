@@ -18,7 +18,12 @@ import { Icon } from './icons.jsx';
    puntero está encima o el foco dentro (WCAG 2.2.1): quien lo está leyendo, o
    va a pulsar su acción, no lo pierde a mitad. Al salir, sigue con el tiempo
    que le quedaba, no vuelve a empezar. Esc lo cierra cuando tiene el foco. */
-export function Toast({ message, onClose, duration = 3600, action }) {
+export function Toast(props) {
+  if (!props.message) return null;
+  return createPortal(<Aviso {...props} />, document.body);
+}
+
+function Aviso({ message, onClose, duration = 3600, action, apilado = false }) {
   const { leaving, close } = useExitAnimation(onClose);
   const [encima, setEncima] = useState(false);
   const [foco, setFoco] = useState(false);
@@ -53,9 +58,9 @@ export function Toast({ message, onClose, duration = 3600, action }) {
 
   if (!message) return null;
 
-  return createPortal(
+  return (
     <div
-      className={`hrl-portal hrl-toast${leaving ? ' hrl-toast--saliendo' : ''}`}
+      className={`${apilado ? 'hrl-toast hrl-toast--apilado' : 'hrl-portal hrl-toast'}${leaving ? ' hrl-toast--saliendo' : ''}`}
       role="status"
       onMouseEnter={() => setEncima(true)}
       onMouseLeave={() => setEncima(false)}
@@ -84,6 +89,29 @@ export function Toast({ message, onClose, duration = 3600, action }) {
       <button type="button" className="hrl-toast__cerrar" onClick={close} aria-label="Cerrar el aviso">
         <Icon name="sh-close" size={16} />
       </button>
+    </div>
+  );
+}
+
+/* Varios avisos a la vez (2.5.0): uno encima de otro, el más nuevo abajo,
+   cada uno con su tiempo, su pausa y su cierre. Se ven a lo sumo `max`
+   (3): si llegan más, los más viejos se van antes de tiempo. Pensado para
+   lo que pasa en serie (guardar, exportar, enviar a tres oficinas); un aviso
+   suelto sigue siendo Toast.
+
+     const [avisos, setAvisos] = useState([]);
+     <ToastStack toasts={avisos} onDismiss={(id) => setAvisos((a) => a.filter((x) => x.id !== id))} />
+     // toasts: [{ id, message, action?, duration? }]
+
+   En el teléfono ocupan el ancho, sobre el borde inferior del sistema. */
+export function ToastStack({ toasts = [], onDismiss, max = 3 }) {
+  const visibles = toasts.slice(-max);
+  if (!visibles.length) return null;
+  return createPortal(
+    <div className="hrl-portal hrl-toasts" role="region" aria-label="Avisos">
+      {visibles.map((t) => (
+        <Aviso key={t.id} message={t.message} action={t.action} duration={t.duration} onClose={() => onDismiss?.(t.id)} apilado />
+      ))}
     </div>,
     document.body,
   );

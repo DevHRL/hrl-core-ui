@@ -17,7 +17,9 @@ function PaginatedTable({
   presorted = false,
   loading = false,
   /* Si es true, el paginador ofrece cambiar las filas por página. */
-  resizable = false
+  resizable = false,
+  /* Lo demás (selección, cabecera fija) pasa tal cual a DataTable. */
+  ...resto
 }) {
   const [tamano, setTamano] = useState(perPage);
   const ordenadas = sort && !presorted ? sortRows(rows, sort, columns) : rows;
@@ -37,7 +39,8 @@ function PaginatedTable({
         legend,
         empty,
         cambiando: pag.changing,
-        loading
+        loading,
+        ...resto
       }
     ),
     pag.hasPages && /* @__PURE__ */ jsx(

@@ -121,7 +121,29 @@ function Mosaic({ min = 420, gap = 4, stacked = false, as: Etiqueta = "div", cla
     }
   );
 }
+function Columns({ gap = 4, as: Etiqueta = "div", className, style, children, ...rest }) {
+  return /* @__PURE__ */ jsx("div", { className: "hrl-columnas-marco", children: /* @__PURE__ */ jsx(Etiqueta, { className: cx("hrl-columnas", className), style: { "--hrl-gap": `var(--space-${gap})`, ...style }, ...rest, children }) });
+}
+function Column({ span = 12, md, lg, as: Etiqueta = "div", className, style, children, ...rest }) {
+  const acotar = (n) => Math.min(12, Math.max(1, Math.round(n)));
+  return /* @__PURE__ */ jsx(
+    Etiqueta,
+    {
+      className: cx("hrl-columna", className),
+      style: {
+        "--hrl-span": acotar(span),
+        "--hrl-span-md": acotar(md ?? span),
+        "--hrl-span-lg": acotar(lg ?? md ?? span),
+        ...style
+      },
+      ...rest,
+      children
+    }
+  );
+}
 export {
+  Column,
+  Columns,
   Grid,
   Mosaic,
   Stack

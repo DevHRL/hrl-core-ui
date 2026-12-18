@@ -3,6 +3,38 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.5.0 — 17/12/2026
+
+**Componentes que faltaban, pensados también para el teléfono.** Lo pendiente de la revisión de
+patrones (designmotionhq, impeccable, ui-ux-pro-max). Nada se quita ni se renombra; todo lo nuevo
+es opcional.
+
+- **`Button` `holdToConfirm`**: la acción ocurre solo si se mantiene pulsado (1,2 s, o los ms que se
+  pidan), con el ratón, el dedo o Espacio/Intro. Un relleno muestra cuánto falta; soltar antes no
+  hace nada y deja la pista «Mantenga pulsado para confirmar». En el teléfono no abre el menú del
+  toque largo. Con movimiento reducido, el relleno aparece sin barrido.
+- **Formularios**: `DatePicker` (fecha o rango, con atajos y teclado), `Combobox` (lista con
+  buscador), `PasswordStrength`, `FileDrop` (elegir o soltar; no sube nada) e `Input checking`
+  (comprobando contra el servidor). El calendario y la lista se abren colgando del campo y, en el
+  teléfono, como hoja desde abajo.
+- **Tablas**: `selectable` en `DataTable` (casillas por fila y para la vista) con `BulkBar` para lo
+  elegido; `sticky` en la primera columna; `EditableCell` para corregir en el sitio. `PaginatedTable`
+  pasa lo demás a `DataTable`.
+- **`FilterChips`**, **`Accordion`**, **`Columns`/`Column`** (doce columnas por ancho del
+  contenedor), **`ToastStack`** y `EmptyState action`.
+- **`DropdownMenu`**: rótulos de grupo (`{ heading }`), búsqueda por la inicial e Inicio/Fin. Ahora
+  enfoca bien con ítems deshabilitados en medio (antes contaba también los deshabilitados).
+- **Gráficos**: `StackedBars` y `SeriesBars` se recorren con el teclado; la columna con el foco
+  muestra su lectura, como con el ratón.
+- **`AppShell`**: `commands` activa la búsqueda global (`CommandPalette`, Ctrl+K, recientes) y
+  `mobileTabs` pone pestañas al pie por debajo de 900 px. La personalización trae buscador.
+- **El hover solo donde hay ratón**: las 51 reglas `:hover` sueltas de `tokens.css` van dentro de
+  `@media (hover: hover)`. En una pantalla táctil, un toque ya no deja un botón «encendido».
+
+Historias nuevas: `Primitivos/Formularios nuevos`, `Datos/Tablas nuevas` y `Composición/Novedades`
+(mantener pulsado, acordeón, doce columnas, avisos apilados, vacío con acción, menú con grupos,
+búsqueda global y el shell en el teléfono).
+
 ## 2.4.0 — 17/12/2026
 
 **Accesibilidad y respuesta a la persona.** Lo que señalaron a la vez las revisiones con las guías

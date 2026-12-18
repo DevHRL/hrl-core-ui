@@ -172,6 +172,13 @@ hoy. Renombrar uno es un cambio de API: el nombre anterior pasa a
 toda acción que borre o sea irreversible. El kit no decide cuándo; su trabajo es
 que el diálogo diga qué se borra y qué consecuencia tiene.
 
+**Mantener pulsado** (`holdToConfirm`, 2.5.0) es la segunda barrera: el botón
+del `Dialog` que borra o que remite a otra oficina se mantiene 1,2 s en vez de
+pulsarse. Evita el doble clic o el toque con el pulgar que confirma sin leer, y
+no reemplaza al diálogo: el diálogo dice qué pasa, mantener pulsado asegura que
+se quiso. Va en lo irreversible, no en guardar ni en enviar algo que se puede
+corregir.
+
 ### 3.3 Avisos
 
 `Toast` confirma que algo ocurrió (3600 ms por defecto; no lo cambies sin
@@ -207,6 +214,13 @@ un botón que desaparece del flujo. El motivo dice qué falta, no qué es el bot
   `focusFirstInvalid()` en un formulario corto.
 - Con el dedo, el texto de un campo no baja de 16 px (`--text-control-touch`):
   por debajo, Safari de iPhone acerca la página al enfocarlo.
+- Una fecha se elige con `DatePicker` (los atajos ahorran el calendario: «Mes
+  anterior»); una opción entre muchas, con `Combobox`; entre pocas, con `Input
+  kind="select"`. Lo que se comprueba contra el servidor se dice mientras ocurre
+  (`checking`), no después.
+- **En el teléfono, lo que se abre desde un campo sube como hoja desde abajo**
+  (DatePicker, Combobox) y la búsqueda global ocupa la pantalla: una capa colgada
+  de un campo, en 360 px, queda bajo el teclado o se sale por un costado.
 
 ### 3.4 Tablas
 
@@ -227,6 +241,11 @@ La convención que el kit muestra y las aplicaciones aplican:
   números, ascendente en texto), el inverso y el original de las filas
   (`{ key: null, dir: null }`).
 - Las cifras de una celda son de ancho fijo (`tabular-nums`): ya lo pone la tabla.
+- En una tabla ancha, la **primera columna fija** (`sticky`) deja a la vista de
+  qué fila es cada cifra al desplazar de lado (en el teléfono, siempre).
+- Lo que se hace con varias filas a la vez va en **`BulkBar`**, que aparece solo
+  con algo elegido; nunca un botón «Eliminar seleccionados» que espera arriba de
+  la tabla.
 
 ### 3.5 Objetivos táctiles
 
@@ -239,6 +258,15 @@ Con ratón, la densidad compacta (la de siempre desde 2.1.0) baja esos tokens a
 por debajo de 24 px (WCAG 2.5.8). Un control nuevo toma su alto de
 `--touch-target`, no de un número: así sigue a la densidad y vuelve a 40 px con el
 dedo sin escribir nada.
+
+**Sin ratón no hay hover** (2.5.0): todo `:hover` va dentro de
+`@media (hover: hover)`. En una pantalla táctil, el hover queda «pegado» tras un
+toque y el botón parece encendido. Lo que solo se ve al pasar el puntero (el
+lápiz de `EditableCell`) se muestra siempre con `hover: none`.
+
+**Navegar en el teléfono**: por debajo de 900 px, el menú lateral es un cajón y
+lo más usado va en pestañas al pie (`AppShell mobileTabs`, hasta cuatro), al
+alcance del pulgar, con «Buscar» y «Menú».
 
 ### 3.5.1 Densidad
 

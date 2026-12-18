@@ -19,6 +19,10 @@ export function Input({
      contraseñas coinciden». Un texto, no solo un color; `true` marca el borde
      sin texto. Si hay `error`, manda el error. */
   success,
+  /* Se está comprobando lo escrito contra el servidor (2.5.0): «¿el usuario
+     ya existe?». Gira un indicador dentro del campo y se anuncia; el texto,
+     si es una cadena, reemplaza a «Comprobando…». */
+  checking,
   options = [],
   /* Alternativa a `options` cuando el desplegable necesita encabezados:
      [{ label, options: [{ value, label }] }]. Sin esto, un panel que
@@ -51,10 +55,11 @@ export function Input({
   const idEtiqueta = `${base}-etiqueta`;
   const idControl = id ?? `${base}-control`;
   const idError = error ? `${base}-error` : undefined;
-  const conExito = Boolean(success) && !error;
+  const conExito = Boolean(success) && !error && !checking;
+  const idComprobando = checking ? `${base}-comprobando` : undefined;
   const idExito = conExito && typeof success === 'string' ? `${base}-exito` : undefined;
   const idPista = hint ? `${base}-pista` : undefined;
-  const describe = [idError, idExito, idPista].filter(Boolean).join(' ') || undefined;
+  const describe = [idError, idComprobando, idExito, idPista].filter(Boolean).join(' ') || undefined;
   const [verClave, setVerClave] = useState(false);
 
   /* La aclaración va en tooltip y no en `hint`: una línea extra bajo un campo
@@ -145,7 +150,9 @@ export function Input({
             aria-labelledby={kind === 'password' ? idEtiqueta : undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={describe}
+            aria-busy={checking ? true : undefined}
           />
+          {checking && <span className="hrl-field__girando" aria-hidden="true" />}
           {/* Ver lo que se escribió evita errores al teclear una clave larga.
               No envía el formulario ni cambia lo escrito. */}
           {kind === 'password' && (
@@ -167,6 +174,11 @@ export function Input({
         <span className="hrl-field__error" id={idError}>
           <Icon name="sh-crit" size={15} />
           {error}
+        </span>
+      )}
+      {checking && (
+        <span className="hrl-field__hint" id={idComprobando} role="status">
+          {typeof checking === 'string' ? checking : 'Comprobando…'}
         </span>
       )}
       {idExito && (
