@@ -74,9 +74,9 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 
 | Componente | Import | Props principales |
 |---|---|---|
-| `Button` | `@/core-ui` | `tone` cta·blue·ghost·danger·plain·link (`link`: acción que se lee como enlace, p. ej. abrir un registro desde su celda; 24 px de alto) · `size` md·sm · `icon` · `loading` · `disabled` · `onClick` |
+| `Button` | `@/core-ui` | `tone` cta·blue·ghost·danger·plain·link (`link`: acción que se lee como enlace, p. ej. abrir un registro desde su celda; 24 px de alto) · `size` md·sm · `icon` · `loading` · `disabled` · `blockedReason` (2.4.0: no se puede pulsar y dice por qué; sigue enfocable con `aria-disabled` y muestra el motivo en una burbuja) · `onClick` |
 | `IconButton` | `@/core-ui` | `icon` **(req.)** · `aria-label` **(req.)** · `tone` plain·action |
-| `Input` | `@/core-ui` | `label` **(req.)** · `kind` text·number·date·time·month·password·select · `value` · `onChange` · `options` `{value,label}[]` · `groups` · `error` · `info` · `required` · `searchIcon` · `disabled` · `labelHidden` · `autoFocus` · `kind="password"` trae botón para mostrar/ocultar (`aria-pressed`). `error` y `hint` se asocian al control con `aria-describedby`; con `error`, `aria-invalid` |
+| `Input` | `@/core-ui` | `label` **(req.)** · `kind` text·number·date·time·month·password·select · `value` · `onChange` · `options` `{value,label}[]` · `groups` · `error` · `info` · `required` · `searchIcon` · `disabled` · `labelHidden` · `autoFocus` · `kind="password"` trae botón para mostrar/ocultar (`aria-pressed`). `error` y `hint` se asocian al control con `aria-describedby`; con `error`, `aria-invalid` · `success` (2.4.0: texto o `true`; el error manda) · `readOnly` (borde punteado; distinto de `disabled`, que es gris) · `id` (el del control: lo usa `ErrorSummary`). Con el dedo, el texto no baja de 16 px |
 | `Badge` | `@/core-ui` | `label` · `tone` ok·warn·crit·info·none |
 | `Card` | `@/core-ui` | `title` · `subtitle` · `total` · `meta` (el estado: insignias o chips) · `actions` · `flush` · `wide` (siempre a lo ancho en un `Mosaic`) · `headingLevel` (2 por defecto) · `children`. Tarjeta blanca sin borde, esquina de 22 px; la cabecera es el título con su descripción, y a la misma altura el estado y la acción. `accent` e `icon` se aceptan pero ya no se dibujan (1.11.0); `accent` fija `--accent` dentro |
 | `Mascot` | `@/core-ui` | La mascota del hospital, Dr. Mochi. `state` idle·thinking·done·problem·sleeping · `size` sm 40·md 64·lg 104·xl 160 o px · `mouth` · `interactive` (clic y teclado: se aplasta; mantenido se aprieta; cinco clics lo marean) · `onReact` (`'tap'`·`'squeeze'`·`'dizzy'`) · `label`. Mira a su alrededor y parpadea solo, sin seguir el cursor. Sin `label` es decorativa: lo que expresa se dice también en texto. Colores en `--mascota-*` |
@@ -89,7 +89,8 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 | `InfoTip` | `@/core-ui` | `label` **(req.)** · `title` · `children`/`body` · `size` · El ⓘ que explica una cifra, una abreviatura o una columna. Es un botón: Tab, «Qué significa: …», y se abre al tocarlo |
 | `DataTip` | `@/core-ui` | `open` · `anchor` `{x,y}`/`{x,top,bottom}` · `label` · `value` · `detail` · `children` · `hint` · `expanded` · La lectura de un dato de un gráfico: tarjeta blanca encima del punto |
 | `Tabs` | `@/core-ui` | `tabs` `{key,label}[]` · `active` · `onChange` · `alerts` · `style`. Píldora gris con la pestaña activa rellena, como las vistas de la barra |
-| `Toast` | `@/core-ui` | `message` · `onClose` **(req.)** · `duration` (3600 ms) |
+| `Toast` | `@/core-ui` | `message` · `onClose` **(req.)** · `duration` (3600 ms) · `action` `{label,onClick}` (2.4.0: una acción, p. ej. «Deshacer»; al pulsarla el aviso se va). Lleva su X, se detiene con el puntero encima o el foco dentro y cierra con Esc |
+| `ErrorSummary` | `@/core-ui` | `errors` `{id,label?,message}[]` · `title` · `focusKey` (un contador de intentos: con cada uno vuelve a tomar el foco) · `autoFocus` (true). Resumen de errores arriba de un formulario (2.4.0): recibe el foco al aparecer, dice cuántos campos revisar y cada línea lleva al campo por su `id`. Si la lista se achica mientras se corrige, no mueve el foco. Sin errores no pinta nada |
 | `DropdownMenu` | `@/core-ui` | `trigger` **(req.)** · `items` `{id,label,icon,onSelect,tone,disabled,separator}[]` · `align` |
 | `Skeleton` / `SkeletonRows` | `@/core-ui` | `width` · `height` · `radius` / `rows` · `columns` |
 | `Spinner` | `@/core-ui` | `text` · `height` |
@@ -107,7 +108,7 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 
 | Componente | Import | Props principales |
 |---|---|---|
-| `DataTable` | `@/core-ui` | `columns` **(req.)** · `rows` **(req.)** · `sort` · `onSortChange` · `rowKey` · `rowClass` · `legend` · `empty` · `loading` · `loadingRows` |
+| `DataTable` | `@/core-ui` | `columns` **(req.)** · `rows` **(req.)** · `sort` · `onSortChange` · `rowKey` · `rowClass` · `legend` · `empty` · `loading` · `loadingRows` · `stickyHeader` 'auto'·true·false (2.4.0: 'auto' fija la cabecera con más de 10 filas y la tabla se desplaza en su caja) |
 | `PaginatedTable` | `@/core-ui` | lo de `DataTable` más `accent` · `perPage` (10) · `resizable` · `presorted` |
 | `Pagination` | `@/core-ui` | `page` · `totalPages` · `perPage` · `totalItems` · `onChange` · `onPerPageChange` |
 | `usePagination` | `@/core-ui` | `(rows, perPage)` → `{pageRows, page, pages, total, goTo, changing, hasPages}` |
@@ -185,6 +186,8 @@ sale punteado y rotulado; los periodos vacíos del final se agrupan en un bloque
 | `usePreferences(key)` / `applyPreferences(prefs, key)` | Preferencias de lectura: `contrast` (system·standard·high), `textScale` (1·1.15·1.3·1.5), `density` (compact·comfortable) y `underlineLinks`. `AppShell` ya las usa con `preferencesKey`. |
 | `memoize(key, fn)` / `invalidate(prefix)` | Caché de promesas por clave, viva durante la sesión. |
 | `sortRows(rows, sort, columns)` | Orden estable respetando `numeric`. |
+| `nextSort(sort, column)` | El orden tras un clic en la cabecera: primero, inverso y original (`{key: null, dir: null}`, 2.4.0). |
+| `focusFirstInvalid(root?)` / `focusField(id)` | Lleva el foco al primer campo con `aria-invalid` / a un campo por su id, centrado en la vista (2.4.0). |
 | `variants(base, map, defaults)` / `cx(...)` | Variantes de clase y unión condicional. |
 
 ---

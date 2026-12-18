@@ -34,3 +34,17 @@ export const Icono = () => (
     <IconButton icon="sh-gear" aria-label="Configuración" tone="accion" />
   </div>
 );
+
+/* 2.4.0: bloqueado con su motivo. Se llega con Tab (prueba a tabular desde el
+   primero), el lector de pantalla lee el motivo y al pasar el puntero o al
+   enfocarlo sale la burbuja. El deshabilitado de al lado no se alcanza ni dice
+   por qué. */
+export const BloqueadoConMotivo = () => (
+  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+    <Button tone="ghost">Guardar borrador</Button>
+    <Button blockedReason="Faltan 2 errores por resolver antes de enviar." onClick={() => console.error('Un botón bloqueado no debe ejecutar su acción')}>
+      Enviar reporte
+    </Button>
+    <Button disabled>Deshabilitado sin motivo</Button>
+  </div>
+);

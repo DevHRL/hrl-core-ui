@@ -40,6 +40,7 @@ export { DropdownMenu } from './DropdownMenu.jsx';
 export { Skeleton, SkeletonRows } from './Skeleton.jsx';
 export { Spinner } from './Spinner.jsx';
 export { EmptyState } from './EmptyState.jsx';
+export { ErrorSummary, focusField, focusFirstInvalid } from './ErrorSummary.jsx';
 
 /* -------------------------------------------------------------- datos */
 export { DataTable } from './DataTable.jsx';

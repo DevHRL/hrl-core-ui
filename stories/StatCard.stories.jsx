@@ -36,7 +36,7 @@ export const ConBarraYClic = () => (
 );
 
 /* La misma fila de cifras a tres anchos de contenedor, para ver que se reacomoda
-   en vez de apretarse (2.3.2): cuatro columnas, dos (un celular) y una. Dentro de
+   en vez de apretarse (2.4.1): cuatro columnas, dos (un celular) y una. Dentro de
    cada tarjeta, por debajo de 150 px la etiqueta va arriba y la cifra debajo. */
 const CUATRO = [
   { label: 'Listas', value: '96', percent: 75, severity: 'normal', note: 'Admisión, cobertura y autorización' },

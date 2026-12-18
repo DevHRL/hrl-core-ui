@@ -32,3 +32,14 @@ export const ConError = () => (
 );
 
 export const Busqueda = () => <Input label="Buscar" labelHidden searchIcon placeholder="Buscar registro…" />;
+
+/* 2.4.0: los cinco estados de un campo, uno al lado del otro. */
+export const Estados = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+    <Input label="Normal" value="Texto" onChange={() => {}} />
+    <Input label="Con error" value="abc" onChange={() => {}} error="Debe tener 10 caracteres" />
+    <Input label="Correcto" value="hrl-2026" onChange={() => {}} success="Código disponible" />
+    <Input label="Solo lectura" value="Registrado el 03/12/2026" readOnly />
+    <Input label="Deshabilitado" value="No editable ahora" disabled />
+  </div>
+);

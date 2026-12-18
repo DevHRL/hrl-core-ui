@@ -15,6 +15,10 @@ export function Input({
   hint,
   info,
   error,
+  /* Lo que se comprobó y está bien (2.4.0): «Código disponible», «Las
+     contraseñas coinciden». Un texto, no solo un color; `true` marca el borde
+     sin texto. Si hay `error`, manda el error. */
+  success,
   options = [],
   /* Alternativa a `options` cuando el desplegable necesita encabezados:
      [{ label, options: [{ value, label }] }]. Sin esto, un panel que
@@ -26,6 +30,12 @@ export function Input({
   /* Enfoca el campo al montarse: la primera casilla de un ingreso. */
   autoFocus = false,
   disabled = false,
+  /* Se lee y se puede copiar, pero no cambiar (2.4.0): un dato que ya quedó
+     registrado. Se ve distinto de `disabled`, que dice «ahora no se puede». */
+  readOnly = false,
+  /* El id del control (2.4.0): lo que necesita ErrorSummary para llevar el
+     foco al campo con el error. Sin él, uno propio. */
+  id,
   /* Dentro de una tabla el nombre del campo ya lo da la cabecera de la
      columna. La etiqueta sigue existiendo para los lectores de pantalla. */
   labelHidden = false,
@@ -39,9 +49,12 @@ export function Input({
      el botón «Mostrar la contraseña», y el campo se llamaba «Contraseña * Mostrar la
      contraseña» (1.11.0-redesign.9). */
   const idEtiqueta = `${base}-etiqueta`;
+  const idControl = id ?? `${base}-control`;
   const idError = error ? `${base}-error` : undefined;
+  const conExito = Boolean(success) && !error;
+  const idExito = conExito && typeof success === 'string' ? `${base}-exito` : undefined;
   const idPista = hint ? `${base}-pista` : undefined;
-  const describe = [idError, idPista].filter(Boolean).join(' ') || undefined;
+  const describe = [idError, idExito, idPista].filter(Boolean).join(' ') || undefined;
   const [verClave, setVerClave] = useState(false);
 
   /* La aclaración va en tooltip y no en `hint`: una línea extra bajo un campo
@@ -57,7 +70,15 @@ export function Input({
   );
 
   return (
-    <label className={`hrl-field${error ? ' hrl-field--error' : ''}`}>
+    <label
+      className={[
+        'hrl-field',
+        error && 'hrl-field--error',
+        conExito && 'hrl-field--exito',
+        disabled && 'hrl-field--deshabilitado',
+        readOnly && !disabled && 'hrl-field--lectura',
+      ].filter(Boolean).join(' ')}
+    >
       {info ? (
         <Tooltip title={label} body={info} as="span">
           <span id={idEtiqueta} className="hrl-field__label" style={{ cursor: 'help' }}>
@@ -70,6 +91,7 @@ export function Input({
 
       {esSelect ? (
         <select
+          id={idControl}
           className="hrl-field__control"
           value={value}
           onChange={onChange}
@@ -108,11 +130,13 @@ export function Input({
               ratón, y en un formulario largo eso altera una cifra al
               desplazarse sin que nadie lo note. */}
           <input
+            id={idControl}
             className="hrl-field__input"
             type={NATIVOS.includes(kind) ? kind : kind === 'password' && !verClave ? 'password' : 'text'}
             inputMode={kind === 'number' ? 'decimal' : undefined}
             style={kind === 'number' ? { textAlign: 'right' } : undefined}
             disabled={disabled}
+            readOnly={readOnly}
             placeholder={placeholder}
             value={value}
             onChange={onChange}
@@ -143,6 +167,12 @@ export function Input({
         <span className="hrl-field__error" id={idError}>
           <Icon name="sh-crit" size={15} />
           {error}
+        </span>
+      )}
+      {idExito && (
+        <span className="hrl-field__exito" id={idExito}>
+          <Icon name="sh-ok" size={15} />
+          {success}
         </span>
       )}
       {hint && (
