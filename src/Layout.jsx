@@ -17,7 +17,7 @@ import { cx } from './variants.js';
    Grid    una rejilla que reparte el ancho sin escribir columnas
      min        ancho mínimo de cada celda en px: cuantas quepan (240 por
                 defecto; con `columns`, 160)
-     columns    columnas como máximo (2.3.1). Mientras cada una mida al menos
+     columns    columnas como máximo (2.3.2). Mientras cada una mida al menos
                 `min`, son esas; si no caben, un número par se reparte a la
                 mitad (4 → 2 → 1, como las cifras de un tablero en un celular)
                 y uno impar pasa directo a una columna. Antes eran fijas: cuatro

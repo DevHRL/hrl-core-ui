@@ -39,6 +39,9 @@ export const preset = {
     'brand-deep': '#0b403a',
     brand: '#107f6f',
     'brand-hover': '#0c6b5e',
+    /* Negro para oscurecer una fotografía (la fachada del ingreso). No cambia
+     con el tema: la foto es la misma en claro y en oscuro. */
+    'foto-sombra': '#000000',
     /* El verde profundo se usa como fondo y como texto; en oscuro el texto
      necesita su propio tono, porque sobre fondo oscuro no se lee. */
     'brand-texto': '#086c60',
