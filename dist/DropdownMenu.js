@@ -19,7 +19,8 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
   const refDisparador = useRef(null);
   const refMenu = useRef(null);
   const id = useId();
-  const seleccionables = items.filter((i) => !i.separator && !i.disabled);
+  const seleccionables = items.filter((i) => !i.separator && !i.heading && !i.disabled);
+  const tecleado = useRef({ texto: "", reloj: null });
   const cerrar = useCallback((conFoco = true) => {
     setAbierto(false);
     setActivo(-1);
@@ -66,8 +67,28 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setActivo((v) => v <= 0 ? seleccionables.length - 1 : v - 1);
+      } else if (e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        setActivo(e.key === "Home" ? 0 : seleccionables.length - 1);
       } else if (e.key === "Tab") {
         cerrar(false);
+      } else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const t = tecleado.current;
+        clearTimeout(t.reloj);
+        t.texto = (t.texto + e.key).toLowerCase();
+        t.reloj = setTimeout(() => t.texto = "", 500);
+        const normal = (x) => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const buscado = normal(t.texto);
+        const repetida = buscado.length > 1 && [...buscado].every((c) => c === buscado[0]);
+        setActivo((v) => {
+          const n = seleccionables.length;
+          const desde = repetida || buscado.length === 1 ? v + 1 : Math.max(v, 0);
+          for (let k = 0; k < n; k += 1) {
+            const i = (desde + k) % n;
+            if (normal(seleccionables[i].label).startsWith(repetida ? buscado[0] : buscado)) return i;
+          }
+          return v;
+        });
       }
     };
     const alPulsarFuera = (e) => {
@@ -85,10 +106,10 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
       window.removeEventListener("scroll", alMover, true);
       window.removeEventListener("resize", alMover);
     };
-  }, [abierto, cerrar, seleccionables.length]);
+  }, [abierto, cerrar, seleccionables]);
   useEffect(() => {
     if (abierto && colocacion && activo >= 0) {
-      refMenu.current?.querySelectorAll('[role="menuitem"]')[activo]?.focus();
+      refMenu.current?.querySelectorAll('[role="menuitem"]:not(:disabled)')[activo]?.focus();
     }
   }, [abierto, colocacion, activo]);
   const aria = { "aria-haspopup": "menu", "aria-expanded": abierto, "aria-controls": abierto ? id : void 0 };
@@ -127,7 +148,7 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
             visibility: colocacion ? void 0 : "hidden"
           },
           children: items.map(
-            (item, i) => item.separator ? /* @__PURE__ */ jsx("span", { className: "hrl-menu__separador", role: "separator" }, `sep-${i}`) : /* @__PURE__ */ jsxs(
+            (item, i) => item.separator ? /* @__PURE__ */ jsx("span", { className: "hrl-menu__separador", role: "separator" }, `sep-${i}`) : item.heading ? /* @__PURE__ */ jsx("span", { className: "hrl-menu__grupo", role: "presentation", children: item.heading }, `grupo-${i}`) : /* @__PURE__ */ jsxs(
               "button",
               {
                 type: "button",

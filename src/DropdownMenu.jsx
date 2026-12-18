@@ -19,7 +19,12 @@ import { anchoVisible } from './viewport.js';
          { separator: true },
          { id: 'borrar', label: 'Eliminar', icon: 'sh-trash', tone: 'danger', onSelect: () => {} },
        ]}
-     /> */
+     />
+
+   2.5.0: `{ heading: 'Exportar' }` rotula un grupo de ítems (no se puede
+   elegir ni recibe foco), y el menú se recorre escribiendo: la primera letra
+   (o las primeras, seguidas) lleva al ítem que empieza así. Inicio y Fin van
+   al primero y al último. */
 /* `align`: right (por defecto) | left. `tone` de un ítem: danger. Los nombres en
    español anteriores se siguen aceptando (ver deprecated.js). */
 const ALIGN_ALIASES = PROP_ALIASES.DropdownMenu.align;
@@ -43,7 +48,8 @@ export function DropdownMenu({ trigger, items = [], align: alineacionPedida = 'r
   const refMenu = useRef(null);
   const id = useId();
 
-  const seleccionables = items.filter((i) => !i.separator && !i.disabled);
+  const seleccionables = items.filter((i) => !i.separator && !i.heading && !i.disabled);
+  const tecleado = useRef({ texto: '', reloj: null });
 
   const cerrar = useCallback((conFoco = true) => {
     setAbierto(false);
@@ -107,8 +113,31 @@ export function DropdownMenu({ trigger, items = [], align: alineacionPedida = 'r
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setActivo((v) => (v <= 0 ? seleccionables.length - 1 : v - 1));
+      } else if (e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        setActivo(e.key === 'Home' ? 0 : seleccionables.length - 1);
       } else if (e.key === 'Tab') {
         cerrar(false);
+      } else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        /* Escribir lleva al ítem: las letras seguidas (menos de medio segundo
+           entre una y otra) se suman; una sola letra repetida pasa al siguiente
+           que empieza igual. */
+        const t = tecleado.current;
+        clearTimeout(t.reloj);
+        t.texto = (t.texto + e.key).toLowerCase();
+        t.reloj = setTimeout(() => (t.texto = ''), 500);
+        const normal = (x) => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const buscado = normal(t.texto);
+        const repetida = buscado.length > 1 && [...buscado].every((c) => c === buscado[0]);
+        setActivo((v) => {
+          const n = seleccionables.length;
+          const desde = repetida || buscado.length === 1 ? v + 1 : Math.max(v, 0);
+          for (let k = 0; k < n; k += 1) {
+            const i = (desde + k) % n;
+            if (normal(seleccionables[i].label).startsWith(repetida ? buscado[0] : buscado)) return i;
+          }
+          return v;
+        });
       }
     };
 
@@ -131,13 +160,14 @@ export function DropdownMenu({ trigger, items = [], align: alineacionPedida = 'r
       window.removeEventListener('scroll', alMover, true);
       window.removeEventListener('resize', alMover);
     };
-  }, [abierto, cerrar, seleccionables.length]);
+  }, [abierto, cerrar, seleccionables]);
 
   /* Solo con el menú ya colocado: mientras se mide va oculto, y un elemento
      oculto no admite foco (abrir con ↓ perdería el foco en el primer ítem). */
   useEffect(() => {
     if (abierto && colocacion && activo >= 0) {
-      refMenu.current?.querySelectorAll('[role="menuitem"]')[activo]?.focus();
+      /* Sin los deshabilitados: `activo` cuenta solo los que se pueden elegir. */
+      refMenu.current?.querySelectorAll('[role="menuitem"]:not(:disabled)')[activo]?.focus();
     }
   }, [abierto, colocacion, activo]);
 
@@ -185,6 +215,10 @@ export function DropdownMenu({ trigger, items = [], align: alineacionPedida = 'r
             {items.map((item, i) =>
               item.separator ? (
                 <span key={`sep-${i}`} className="hrl-menu__separador" role="separator" />
+              ) : item.heading ? (
+                <span key={`grupo-${i}`} className="hrl-menu__grupo" role="presentation">
+                  {item.heading}
+                </span>
               ) : (
                 <button
                   key={item.id ?? item.label}

@@ -17,7 +17,7 @@ import { cx } from './variants.js';
    Grid    una rejilla que reparte el ancho sin escribir columnas
      min        ancho mínimo de cada celda en px: cuantas quepan (240 por
                 defecto; con `columns`, 160)
-     columns    columnas como máximo (2.4.1). Mientras cada una mida al menos
+     columns    columnas como máximo (2.5.1). Mientras cada una mida al menos
                 `min`, son esas; si no caben, un número par se reparte a la
                 mitad (4 → 2 → 1, como las cifras de un tablero en un celular)
                 y uno impar pasa directo a una columna. Antes eran fijas: cuatro
@@ -188,6 +188,51 @@ export function Mosaic({ min = 420, gap = 4, stacked = false, as: Etiqueta = 'di
       ref={ref}
       className={cx('hrl-mosaico', stacked && 'hrl-mosaico--apilado', className)}
       style={{ '--hrl-gap': `var(--space-${gap})`, '--hrl-mosaico-min': `${min}px`, ...style }}
+      {...rest}
+    >
+      {children}
+    </Etiqueta>
+  );
+}
+
+/* Rejilla de doce columnas (2.5.0), para lo que Grid y Mosaic no resuelven:
+   un formulario con un campo ancho y dos angostos, una fila con una cifra
+   grande y dos pequeñas. Cada Column dice cuántas de las doce ocupa.
+
+     <Columns>
+       <Column span={12} md={8}>…</Column>
+       <Column span={12} md={4}>…</Column>
+     </Columns>
+
+     span   columnas en el ancho más estrecho (12 por omisión: una debajo de
+            otra en el teléfono)
+     md     desde 600 px de ancho del contenedor
+     lg     desde 900 px
+
+   Los cortes se miden contra el ancho de Columns, no de la ventana (container
+   queries): dentro de una tarjeta angosta, las columnas se apilan aunque la
+   pantalla sea grande. */
+export function Columns({ gap = 4, as: Etiqueta = 'div', className, style, children, ...rest }) {
+  return (
+    <div className="hrl-columnas-marco">
+      <Etiqueta className={cx('hrl-columnas', className)} style={{ '--hrl-gap': `var(--space-${gap})`, ...style }} {...rest}>
+        {children}
+      </Etiqueta>
+    </div>
+  );
+}
+
+export function Column({ span = 12, md, lg, as: Etiqueta = 'div', className, style, children, ...rest }) {
+  const acotar = (n) => Math.min(12, Math.max(1, Math.round(n)));
+  return (
+    <Etiqueta
+      className={cx('hrl-columna', className)}
+      style={{
+        '--hrl-span': acotar(span),
+        '--hrl-span-md': acotar(md ?? span),
+        '--hrl-span-lg': acotar(lg ?? md ?? span),
+        ...style,
+      }}
       {...rest}
     >
       {children}

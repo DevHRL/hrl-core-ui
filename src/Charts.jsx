@@ -13,6 +13,36 @@ function anclaDeBarra(elemento) {
   return { x: r.left + r.width / 2, top: r.top, bottom: r.bottom };
 }
 
+/* Las columnas de un gráfico de barras se recorren con el teclado (2.5.0):
+   el gráfico es un solo punto de tabulación; las flechas pasan de un periodo
+   a otro, Inicio y Fin van a los extremos, y la columna con el foco muestra
+   su lectura encima, la misma que al pasar el ratón. Antes solo se leía con
+   el ratón: con el teclado o un lector de pantalla quedaba la etiqueta. */
+function useColumnasConTeclado(lienzo, total, mostrar, ocultar) {
+  const [foco, setFoco] = useState(total - 1);
+  const ir = (i) => {
+    const destino = Math.min(total - 1, Math.max(0, i));
+    setFoco(destino);
+    lienzo.current?.querySelectorAll('[data-columna]')[destino]?.focus();
+  };
+  return (i) => ({
+    'data-columna': i,
+    tabIndex: i === Math.min(foco, total - 1) ? 0 : -1,
+    onFocus: (e) => {
+      setFoco(i);
+      mostrar(i, e.currentTarget);
+    },
+    onBlur: ocultar,
+    onKeyDown: (e) => {
+      const destinos = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: total - 1 };
+      if (e.key in destinos) {
+        e.preventDefault();
+        ir(destinos[e.key]);
+      } else if (e.key === 'Escape') ocultar();
+    },
+  });
+}
+
 const R = 80;
 const LARGO = Math.PI * R; // longitud del semicírculo, ~251.3
 
@@ -80,8 +110,9 @@ export function Sparkline({ values, color, height = 30 }) {
    dato de un tramo fino es ilegible de otra forma. `unit` nombra lo que se
    cuenta (personas, atenciones, sesiones…), porque el mismo gráfico se usa
    para cosas distintas en cada módulo. */
-export function StackedBars({ labels, series, height = 260, emptyLabel, unit = 'registros' }) {
+export function StackedBars({ labels, series, height = 260, emptyLabel, unit = 'registros', label }) {
   const [lectura, setLectura] = useState(null);
+  const lienzo = useRef(null);
 
   const totales = labels.map((_, i) => series.reduce((s, serie) => s + (serie.values[i] ?? 0), 0));
   const max = Math.max(1, ...totales);
@@ -89,22 +120,38 @@ export function StackedBars({ labels, series, height = 260, emptyLabel, unit = '
 
   const compacto = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '')}k` : String(n));
   const cifra = (n) => n.toLocaleString('es-PE');
+  const columna = useColumnasConTeclado(
+    lienzo,
+    labels.length,
+    (i, el) => {
+      const pila = el.querySelector('.hrl-barras__pila') ?? el;
+      const partes = series.filter((s) => (s.values[i] ?? 0) > 0).map((s) => `${s.name}: ${cifra(s.values[i])}`);
+      setLectura({
+        anchor: anclaDeBarra(pila.querySelector('.hrl-barras__tramo:last-child') ?? pila),
+        label: labels[i],
+        value: `${cifra(totales[i])} ${unit}`,
+        detail: series.length > 1 && partes.length ? partes.join(', ') : undefined,
+      });
+    },
+    () => setLectura(null),
+  );
 
   return (
-    <div className="hrl-barras">
+    <div className="hrl-barras" role="group" aria-label={label}>
       <div className="hrl-barras__eje">
         {[...marcas].reverse().map((m) => (
           <span key={m}>{compacto(m)}</span>
         ))}
       </div>
 
-      <div className="hrl-barras__lienzo" style={{ height: height }}>
+      <div className="hrl-barras__lienzo" style={{ height: height }} ref={lienzo}>
         {labels.map((mes, i) => (
           <div
             className="hrl-barras__col"
             key={mes}
             role="img"
-            aria-label={`${mes}: ${cifra(totales[i])} ${unit}`}
+            aria-label={`${mes}: ${cifra(totales[i])} ${unit}${series.length > 1 ? ` (${series.filter((s) => (s.values[i] ?? 0) > 0).map((s) => `${s.name}: ${cifra(s.values[i])}`).join(', ')})` : ''}`}
+            {...columna(i)}
           >
             <div className="hrl-barras__pila">
               {series.map((serie, j) => {
@@ -211,6 +258,17 @@ export function SeriesBars({
   const visibles = points.slice(0, fin);
   const recortados = points.slice(fin);
   const paso = usePasoDeEtiquetas(lienzo, visibles.length);
+  const leer = (p, el) => {
+    const sinDato = p.value == null;
+    const barra = el.querySelector('.hrl-barras__tramo, .hrl-barras__hueco') ?? el;
+    setLectura({
+      anchor: anclaDeBarra(barra),
+      label: p.title ?? p.label,
+      value: sinDato ? noDataLabel : `${format(p.value)}${unit ? ` ${unit}` : ''}`,
+      detail: p.detail,
+    });
+  };
+  const columna = useColumnasConTeclado(lienzo, visibles.length, (i, el) => leer(visibles[i], el), () => setLectura(null));
 
   const max = Math.max(1, ...visibles.filter((p) => p.value != null).map((p) => p.value));
   const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
@@ -239,16 +297,9 @@ export function SeriesBars({
               className="hrl-barras__col hrl-barras__col--serie"
               role="img"
               aria-label={`${titulo}: ${cuerpo}`}
-              onMouseEnter={(e) => {
-                const barra = e.currentTarget.querySelector('.hrl-barras__tramo, .hrl-barras__hueco') ?? e.currentTarget;
-                setLectura({
-                  anchor: anclaDeBarra(barra),
-                  label: titulo,
-                  value: sinDato ? noDataLabel : `${format(p.value)}${unit ? ` ${unit}` : ''}`,
-                  detail: p.detail,
-                });
-              }}
+              onMouseEnter={(e) => leer(p, e.currentTarget)}
               onMouseLeave={() => setLectura(null)}
+              {...columna(i)}
             >
               <span className="hrl-barras__valor">{!sinDato && i === visibles.length - 1 ? format(p.value) : ''}</span>
               {sinDato ? (
