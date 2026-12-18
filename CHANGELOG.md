@@ -3,7 +3,7 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
-## 2.6.0 — sin publicar
+## 2.6.0 — 18/12/2026
 
 **Paletas de color elegibles.** La personalización trae «Paleta de colores», con nueve, todas
 verdes: Verde agua (la de siempre, y la de quien no elige), Esmeralda, Trébol, Bosque, Pino, Salvia,
