@@ -14,6 +14,8 @@ import { useExitAnimation } from "./useExitAnimation.js";
 import { DropdownMenu } from "./DropdownMenu.js";
 import { TabsPill, PAGE_TABS_ID } from "./PageTabs.js";
 import { devolverFoco } from "./focus.js";
+import { Input } from "./Input.js";
+import { CommandPalette } from "./CommandPalette.js";
 const TABS_NOTIF = ["Todas", "No le\xEDdas", "Archivadas"];
 function MarcaPorDefecto({ brand }) {
   return /* @__PURE__ */ jsxs("span", { className: "hrl-marca", children: [
@@ -240,13 +242,31 @@ const DENSIDADES = [
   { value: "comfortable", label: "C\xF3moda" }
 ];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
+const BUSCAR_OPCION = {
+  tema: "modo oscuro tema noche claro fondo negro",
+  contraste: "contraste texto bordes marcados vista reflejos",
+  texto: "tama\xF1o del texto letra grande agrandar fuente lupa",
+  densidad: "densidad compacta c\xF3moda espacio filas aire",
+  enlaces: "subrayar enlaces links v\xEDnculos"
+};
+const normalizarBusqueda = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const [anuncio, setAnuncio] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const cambiado = Object.keys(PREFERENCE_DEFAULTS).some((k) => prefs[k] !== PREFERENCE_DEFAULTS[k]);
+  const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
+  const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
+  const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
   return /* @__PURE__ */ jsxs("section", { className: "hrl-pref", "aria-labelledby": "hrl-pref-titulo", children: [
     /* @__PURE__ */ jsx("h2", { className: "hrl-pref__seccion", id: "hrl-pref-titulo", children: "Apariencia y accesibilidad" }),
-    /* @__PURE__ */ jsx(InterruptorTema, { tema, onCambiar: onTema }),
-    /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+    /* @__PURE__ */ jsx("div", { className: "hrl-pref__buscar", children: /* @__PURE__ */ jsx(Input, { label: "Buscar una opci\xF3n", labelHidden: true, placeholder: "Buscar: oscuro, letra, contraste\u2026", value: busqueda, onChange: setBusqueda }) }),
+    ninguna && /* @__PURE__ */ jsxs("p", { className: "hrl-pref__ayuda", children: [
+      "Ninguna opci\xF3n coincide con \xAB",
+      busqueda,
+      "\xBB."
+    ] }),
+    ver("tema") && /* @__PURE__ */ jsx(InterruptorTema, { tema, onCambiar: onTema }),
+    ver("contraste") && /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__nombre", children: "Contraste" }),
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__ayuda", children: "Texto y bordes m\xE1s marcados. \xDAtil con poca vista o con una pantalla con reflejos." }),
       /* @__PURE__ */ jsx(
@@ -262,7 +282,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+    ver("texto") && /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
       /* @__PURE__ */ jsxs("p", { className: "hrl-pref__nombre", children: [
         "Tama\xF1o del texto ",
         /* @__PURE__ */ jsx("span", { className: "hrl-pref__valor", children: porcentaje(prefs.textScale) })
@@ -286,7 +306,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+    ver("densidad") && /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__nombre", children: "Densidad" }),
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__ayuda", children: "Compacta muestra m\xE1s datos en una sola vista. C\xF3moda da m\xE1s aire a tarjetas, filas y controles. El texto no cambia." }),
       /* @__PURE__ */ jsx(
@@ -302,7 +322,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsx(
+    ver("enlaces") && /* @__PURE__ */ jsx(
       Switch,
       {
         label: "Subrayar enlaces",
@@ -372,8 +392,12 @@ function AppShell({
   notifications = [],
   onSignOut,
   panelLeaving,
+  commands,
+  commandsKey,
+  mobileTabs,
   children
 }) {
+  const [buscarOpen, setBuscarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState("Todas");
@@ -464,6 +488,46 @@ function AppShell({
     setPrefsOpen(true);
     setNotifOpen(false);
   };
+  const conBusqueda = Boolean(commands);
+  useEffect(() => {
+    if (!conBusqueda) return void 0;
+    const atajo = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMenuMovil(false);
+        setBuscarOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", atajo);
+    return () => window.removeEventListener("keydown", atajo);
+  }, [conBusqueda]);
+  const comandos = useMemo(() => {
+    if (!conBusqueda) return [];
+    const pantallas = navItems.map((n) => ({
+      id: `pantalla:${n.id}`,
+      label: n.label,
+      group: n.group ? `Ir a: ${n.group}` : "Ir a",
+      icon: n.icon,
+      onSelect: () => {
+        if (n.href && !onSelect) window.location.assign(n.href);
+        else alElegir(n.id);
+      }
+    }));
+    const propios = Array.isArray(commands) ? commands : [];
+    const personalizar = {
+      id: "kit:personalizar",
+      label: "Abrir la personalizaci\xF3n",
+      group: "Apariencia",
+      icon: "sh-gear",
+      keywords: "modo oscuro tema contraste tama\xF1o texto letra densidad enlaces",
+      onSelect: () => abrirPreferencias(null)
+    };
+    return [...pantallas, ...propios, personalizar];
+  }, [conBusqueda, navItems, commands, alElegir, onSelect]);
+  const pestanasMovil = useMemo(
+    () => (mobileTabs ?? []).map((id) => navItems.find((n) => n.id === id)).filter(Boolean).slice(0, conBusqueda ? 3 : 4),
+    [mobileTabs, navItems, conBusqueda]
+  );
   const accionesCabecera = useMemo(
     () => banner?.actions || actions ? /* @__PURE__ */ jsxs(Fragment, { children: [
       banner?.actions,
@@ -487,7 +551,7 @@ function AppShell({
   return /* @__PURE__ */ jsxs("div", { className: "hrl-nuevo", children: [
     /* @__PURE__ */ jsx(Sprite, {}),
     /* @__PURE__ */ jsx("a", { className: "hrl-saltar", href: `#${ID_CONTENIDO}`, onClick: saltarAlContenido, children: "Saltar al contenido" }),
-    /* @__PURE__ */ jsxs("div", { className: `hrl-shell${plegado ? " hrl-shell--plegado" : ""}${menuMovil ? " hrl-shell--menu-abierto" : ""}`, children: [
+    /* @__PURE__ */ jsxs("div", { className: `hrl-shell${plegado ? " hrl-shell--plegado" : ""}${menuMovil ? " hrl-shell--menu-abierto" : ""}${pestanasMovil.length ? " hrl-shell--con-pestanas" : ""}`, children: [
       /* @__PURE__ */ jsxs("aside", { className: "hrl-sidebar", "aria-label": "Men\xFA principal", children: [
         marca && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: marca }),
         /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups }),
@@ -536,6 +600,21 @@ function AppShell({
           ) : /* @__PURE__ */ jsx("div", { className: "hrl-topbar__centro", id: PAGE_TABS_ID }),
           /* @__PURE__ */ jsxs("div", { className: "hrl-topbar__fin", children: [
             /* @__PURE__ */ jsx("div", { className: "hrl-topbar__acciones", id: "hrl-acciones-modulo" }),
+            conBusqueda && /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                className: `hrl-barra-boton hrl-buscar${buscarOpen ? " hrl-bell--on" : ""}`,
+                onClick: () => setBuscarOpen(true),
+                "aria-label": "Buscar",
+                "aria-keyshortcuts": "Control+K Meta+K",
+                children: [
+                  /* @__PURE__ */ jsx(Icon, { name: "sh-search", size: 19 }),
+                  /* @__PURE__ */ jsx("span", { className: "hrl-buscar__texto", "aria-hidden": "true", children: "Buscar" }),
+                  /* @__PURE__ */ jsx("kbd", { className: "hrl-buscar__atajo", "aria-hidden": "true", children: "Ctrl K" })
+                ]
+              }
+            ),
             /* @__PURE__ */ jsx(
               Tooltip,
               {
@@ -591,6 +670,45 @@ function AppShell({
           children
         ] })
       ] }),
+      pestanasMovil.length > 0 && /* @__PURE__ */ jsxs("nav", { className: "hrl-pestanas-movil", "aria-label": "Accesos r\xE1pidos", children: [
+        pestanasMovil.map((n) => {
+          const Etiqueta = n.href ? "a" : "button";
+          return /* @__PURE__ */ jsxs(
+            Etiqueta,
+            {
+              type: n.href ? void 0 : "button",
+              href: n.href,
+              className: `hrl-pestanas-movil__item${n.id === active ? " hrl-pestanas-movil__item--on" : ""}`,
+              "aria-current": n.id === active ? "page" : void 0,
+              onClick: () => alElegir(n.id),
+              children: [
+                /* @__PURE__ */ jsx(Icon, { name: n.icon, size: 21 }),
+                /* @__PURE__ */ jsx("span", { children: n.shortLabel ?? n.label }),
+                n.badge != null && /* @__PURE__ */ jsx("span", { className: "hrl-pestanas-movil__badge", children: n.badge })
+              ]
+            },
+            n.id
+          );
+        }),
+        conBusqueda && /* @__PURE__ */ jsxs("button", { type: "button", className: "hrl-pestanas-movil__item", onClick: () => setBuscarOpen(true), children: [
+          /* @__PURE__ */ jsx(Icon, { name: "sh-search", size: 21 }),
+          /* @__PURE__ */ jsx("span", { children: "Buscar" })
+        ] }),
+        /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: `hrl-pestanas-movil__item${menuMovil ? " hrl-pestanas-movil__item--on" : ""}`,
+            onClick: () => setMenuMovil((v) => !v),
+            "aria-expanded": menuMovil,
+            children: [
+              /* @__PURE__ */ jsx(Icon, { name: "sh-more", size: 21 }),
+              /* @__PURE__ */ jsx("span", { children: "Men\xFA" })
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsx(CommandPalette, { open: buscarOpen, onClose: () => setBuscarOpen(false), items: comandos, recentKey: commandsKey ?? `${themeKey ?? "hrl_theme"}_recientes` }),
       abierto && /* @__PURE__ */ jsx(
         "button",
         {

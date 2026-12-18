@@ -16,6 +16,10 @@ function Input({
      contraseñas coinciden». Un texto, no solo un color; `true` marca el borde
      sin texto. Si hay `error`, manda el error. */
   success,
+  /* Se está comprobando lo escrito contra el servidor (2.5.0): «¿el usuario
+     ya existe?». Gira un indicador dentro del campo y se anuncia; el texto,
+     si es una cadena, reemplaza a «Comprobando…». */
+  checking,
   options = [],
   /* Alternativa a `options` cuando el desplegable necesita encabezados:
      [{ label, options: [{ value, label }] }]. Sin esto, un panel que
@@ -42,10 +46,11 @@ function Input({
   const idEtiqueta = `${base}-etiqueta`;
   const idControl = id ?? `${base}-control`;
   const idError = error ? `${base}-error` : void 0;
-  const conExito = Boolean(success) && !error;
+  const conExito = Boolean(success) && !error && !checking;
+  const idComprobando = checking ? `${base}-comprobando` : void 0;
   const idExito = conExito && typeof success === "string" ? `${base}-exito` : void 0;
   const idPista = hint ? `${base}-pista` : void 0;
-  const describe = [idError, idExito, idPista].filter(Boolean).join(" ") || void 0;
+  const describe = [idError, idComprobando, idExito, idPista].filter(Boolean).join(" ") || void 0;
   const [verClave, setVerClave] = useState(false);
   const etiquetaVisible = /* @__PURE__ */ jsxs(Fragment, { children: [
     label,
@@ -102,9 +107,11 @@ function Input({
               autoFocus,
               "aria-labelledby": kind === "password" ? idEtiqueta : void 0,
               "aria-invalid": error ? true : void 0,
-              "aria-describedby": describe
+              "aria-describedby": describe,
+              "aria-busy": checking ? true : void 0
             }
           ),
+          checking && /* @__PURE__ */ jsx("span", { className: "hrl-field__girando", "aria-hidden": "true" }),
           kind === "password" && /* @__PURE__ */ jsx(
             "button",
             {
@@ -122,6 +129,7 @@ function Input({
           /* @__PURE__ */ jsx(Icon, { name: "sh-crit", size: 15 }),
           error
         ] }),
+        checking && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint", id: idComprobando, role: "status", children: typeof checking === "string" ? checking : "Comprobando\u2026" }),
         idExito && /* @__PURE__ */ jsxs("span", { className: "hrl-field__exito", id: idExito, children: [
           /* @__PURE__ */ jsx(Icon, { name: "sh-ok", size: 15 }),
           success

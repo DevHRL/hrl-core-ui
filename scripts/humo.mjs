@@ -23,6 +23,23 @@ const CASOS = [
   ['Input', { label: 'Registrado', readOnly: true, value: '03/12/2026' }],
   ['ErrorSummary', { errors: [{ id: 'codigo', label: 'Código', message: 'es obligatorio' }] }],
   ['ErrorSummary', { errors: [] }],
+  ['Button', { holdToConfirm: true, tone: 'danger', children: 'Eliminar' }],
+  ['Input', { label: 'Usuario', checking: true, value: 'mpezo', onChange: () => {} }],
+  ['DatePicker', { label: 'Egreso', value: '2026-12-03', onChange: () => {}, today: '2026-12-17' }],
+  ['DatePicker', { label: 'Periodo', mode: 'range', value: { start: '2026-11-01', end: '2026-11-30' }, today: '2026-12-17' }],
+  ['Combobox', { label: 'Servicio', options: [{ value: 'a', label: 'Pediatría', group: 'Piso 3' }, 'Cirugía'], value: 'a' }],
+  ['PasswordStrength', { value: 'Clave-segura-2026', forbidden: ['mpezo'] }],
+  ['PasswordStrength', { value: '' }],
+  ['FileDrop', { label: 'Reporte', accept: '.xlsx', maxSize: 1048576, hint: 'El Excel del mes.', files: [{ name: 'reporte.xlsx', size: 20480 }], onRemove: () => {} }],
+  ['EditableCell', { value: 12, label: 'Camas', kind: 'number', onSave: () => {} }],
+  ['FilterChips', { label: 'Estado', options: [{ value: 't', label: 'Todos', count: 37 }, { value: 'p', label: 'Pendientes', count: 0 }], value: 't' }],
+  ['Accordion', { items: [{ id: 'a', title: 'Uno', content: 'Contenido' }, { id: 'b', title: 'Dos', content: 'Otro' }], defaultOpen: ['a'] }],
+  ['Columns', { children: 'x' }],
+  ['Column', { span: 12, md: 6, children: 'x' }],
+  ['EmptyState', { title: 'Sin reportes', body: 'Aún no hay nada.', action: { label: 'Subir el reporte', onClick: () => {} } }],
+  ['DataTable', { columns: [{ key: 'a', label: 'A', sticky: true }, { key: 'b', label: 'B' }], rows: [{ id: 1, a: 'x', b: 'y' }], rowKey: (f) => f.id, selectable: true, selected: [1], onSelectionChange: () => {} }],
+  ['SeriesBars', { label: 'Atenciones', points: [{ label: 'Ene', value: 3 }, { label: 'Feb', value: 5 }] }],
+  ['StackedBars', { label: 'Atenciones', labels: ['Ene', 'Feb'], series: [{ name: 'A', color: 'var(--serie-1)', values: [1, 2] }] }],
   ['Input', { label: 'Campo' }],
   ['Input', { label: 'Clave', kind: 'password', autoComplete: 'current-password', error: 'Requerida', hint: 'Mínimo 10' }],
   ['Input', { label: 'Lista', kind: 'select', options: [{ value: 'a', label: 'A' }] }],
@@ -103,7 +120,7 @@ const CASOS = [
    y un DOM falso taparía los errores que esta prueba busca. De ellos se
    comprueba que el paquete los exporta; su render lo cubre la prueba de humo
    de la aplicación, que corre con el cargador de Vite. */
-const PORTALES = ['Dialog', 'DetailDialog', 'Toast'];
+const PORTALES = ['Dialog', 'DetailDialog', 'Toast', 'ToastStack', 'BulkBar', 'CommandPalette'];
 
 /* En SSR no hay almacenamiento; sin esto fallaría por el entorno y no por un
    defecto del componente. */
@@ -151,6 +168,54 @@ const ASERCIONES = [
   ['Input con id lo pone en el control', () => html('Input', { label: 'C', id: 'mi-campo' }).includes('id="mi-campo"')],
   ['Input con error no muestra el éxito', () => !html('Input', { label: 'C', error: 'Mal', success: 'Bien' }).includes('Bien')],
   ['ErrorSummary sin errores no pinta nada', () => html('ErrorSummary', { errors: [] }) === ''],
+  ['Button holdToConfirm: pide mantener y lo dice al lector', () => {
+    const h = html('Button', { holdToConfirm: 900, children: 'Eliminar' });
+    return h.includes('hrl-btn--sostener') && h.includes('--hrl-sostener-ms:900ms') && h.includes('Mantener pulsado para confirmar');
+  }],
+  ['Input checking: ocupado y anunciado', () => {
+    const h = html('Input', { label: 'U', checking: 'Buscando el usuario…', success: 'Libre' });
+    return h.includes('aria-busy="true"') && h.includes('Buscando el usuario…') && !h.includes('Libre');
+  }],
+  ['DatePicker muestra la fecha en dd/mm/aaaa', () => html('DatePicker', { label: 'F', value: '2026-12-03' }).includes('03/12/2026')],
+  ['DatePicker de rango reconoce su atajo', () => html('DatePicker', { label: 'F', mode: 'range', today: '2026-12-17', value: { start: '2026-11-01', end: '2026-11-30' } }).includes('Mes anterior')],
+  ['datePresets: «Mes anterior» cierra en el último día', () => {
+    const m = kit.datePresets('range', '2026-03-15').find((p) => p.label === 'Mes anterior');
+    return m.value.start === '2026-02-01' && m.value.end === '2026-02-28';
+  }],
+  ['passwordStrength: corta o con el usuario dentro no pasa de débil', () =>
+    kit.passwordStrength('Ab1!', {}).tramo <= 0 && kit.passwordStrength('mpezo-Clave-2026!', { forbidden: ['mpezo'] }).tramo <= 0
+    && kit.passwordStrength('Una-clave-larga-2026', {}).tramo === 3],
+  ['FilterChips: un chip con 0 se ve apagado', () => html('FilterChips', { options: [{ value: 'p', label: 'P', count: 0 }] }).includes('hrl-chip--vacio')],
+  ['Accordion: lo plegado queda en la página, oculto', () => {
+    const h = html('Accordion', { items: [{ id: 'a', title: 'Uno', content: 'Visible' }, { id: 'b', title: 'Dos', content: 'Plegado' }], defaultOpen: ['a'] });
+    return h.includes('Plegado') && /aria-expanded="false"/.test(h) && h.includes('hidden=""');
+  }],
+  ['DataTable selectable: casilla por fila y para todas', () => {
+    const h = html('DataTable', { columns: [{ key: 'a', label: 'A' }], rows: [{ id: 1, a: 'x' }, { id: 2, a: 'y' }], rowKey: (f) => f.id, selectable: true, selected: [1], rowLabel: (f) => f.a });
+    return h.includes('Seleccionar todas las filas') && h.includes('Seleccionar: x') && h.includes('hrl-fila--elegida');
+  }],
+  ['DataTable sticky: primera columna fija y región desplazable', () => {
+    const h = html('DataTable', { columns: [{ key: 'a', label: 'A', sticky: true }], rows: [{ a: 1 }] });
+    return h.includes('hrl-table__fija') && h.includes('role="region"');
+  }],
+  ['SeriesBars: una sola columna tabulable (la última)', () => {
+    const h = html('SeriesBars', { points: [{ label: 'Ene', value: 1 }, { label: 'Feb', value: 2 }, { label: 'Mar', value: 3 }] });
+    return (h.match(/tabindex="0"/g) ?? []).length === 1 && (h.match(/tabindex="-1"/g) ?? []).length === 2;
+  }],
+  ['EmptyState con action dibuja su botón', () => html('EmptyState', { title: 'T', action: { label: 'Subir el reporte' } }).includes('Subir el reporte')],
+  ['Column acota el span a 1..12', () => html('Column', { span: 20, md: 0 }).includes('--hrl-span:12') && html('Column', { span: 20, md: 0 }).includes('--hrl-span-md:1')],
+  ['filterCommands busca cada palabra, sin tildes', () => {
+    const it = [{ id: 1, label: 'Reporte del mes', group: 'Ir a' }, { id: 2, label: 'Bandeja', keywords: 'recibidos' }];
+    return kit.filterCommands(it, 'mes reporte').length === 1 && kit.filterCommands(it, 'RECIBÍDOS')[0].id === 2 && kit.filterCommands(it, '').length === 2;
+  }],
+  ['AppShell con commands pone la lupa; con mobileTabs, las pestañas al pie', () => {
+    const h = html('AppShell', { navItems: [{ id: 'a', label: 'Inicio', icon: 'sh-home' }, { id: 'b', label: 'Bandeja', icon: 'sh-inbox' }], active: 'a', commands: true, mobileTabs: ['a', 'b', 'x'], children: 'c' });
+    return h.includes('aria-label="Buscar"') && h.includes('hrl-pestanas-movil') && h.includes('Accesos rápidos') && h.includes('hrl-shell--con-pestanas') && !h.includes('>x<');
+  }],
+  ['AppShell sin commands ni mobileTabs no cambia', () => {
+    const h = html('AppShell', { navItems: [{ id: 'a', label: 'Inicio', icon: 'sh-home' }], active: 'a', children: 'c' });
+    return !h.includes('hrl-buscar') && !h.includes('hrl-pestanas-movil');
+  }],
   ['nextSort en tres estados (texto)', () => {
     const c = { key: 'n' };
     const a = kit.nextSort(null, c); const b = kit.nextSort(a, c); const z = kit.nextSort(b, c);
@@ -271,7 +336,10 @@ const esperados = ['Button', 'Input', 'DataTable', 'AppShell', 'PageActions', 'u
   'memoize', 'invalidate', 'sortRows', 'nextSort', 'variants', 'cx', 'preset', 'token', 'ICONS',
   'Stack', 'Grid', 'HrlLogo', 'LoginScreen', 'ChangePasswordScreen', 'backdropForHour', 'LOGIN_BACKDROPS',
   'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl',
-  'ErrorSummary', 'focusField', 'focusFirstInvalid'];
+  'ErrorSummary', 'focusField', 'focusFirstInvalid',
+  'DatePicker', 'datePresets', 'formatDate', 'Combobox', 'PasswordStrength', 'passwordStrength', 'FileDrop',
+  'EditableCell', 'FilterChips', 'Accordion', 'BulkBar', 'CommandPalette', 'filterCommands', 'ToastStack',
+  'Columns', 'Column'];
 const faltan = esperados.filter((n) => !(n in kit));
 if (faltan.length) {
   fallos += 1;

@@ -13,6 +13,8 @@ import { useExitAnimation } from './useExitAnimation.js';
 import { DropdownMenu } from './DropdownMenu.jsx';
 import { TabsPill, PAGE_TABS_ID } from './PageTabs.jsx';
 import { devolverFoco } from './focus.js';
+import { Input } from './Input.jsx';
+import { CommandPalette } from './CommandPalette.jsx';
 
 const TABS_NOTIF = ['Todas', 'No leídas', 'Archivadas'];
 
@@ -322,16 +324,37 @@ const porcentaje = (n) => `${Math.round(n * 100)} %`;
    No hay interruptor de animaciones (se probó en 2.0.0 y se retiró el
    27/11/2026): el kit solo anima lo que responde a una acción, y quien no
    quiere movimiento lo pide en su sistema operativo. */
+/* Lo que busca el filtro de la personalización (2.5.0): el nombre de cada
+   opción y las palabras con que alguien la pediría. */
+const BUSCAR_OPCION = {
+  tema: 'modo oscuro tema noche claro fondo negro',
+  contraste: 'contraste texto bordes marcados vista reflejos',
+  texto: 'tamaño del texto letra grande agrandar fuente lupa',
+  densidad: 'densidad compacta cómoda espacio filas aire',
+  enlaces: 'subrayar enlaces links vínculos',
+};
+const normalizarBusqueda = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const [anuncio, setAnuncio] = useState('');
+  const [busqueda, setBusqueda] = useState('');
   const cambiado = Object.keys(PREFERENCE_DEFAULTS).some((k) => prefs[k] !== PREFERENCE_DEFAULTS[k]);
+  const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
+  const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
+  const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
 
   return (
     <section className="hrl-pref" aria-labelledby="hrl-pref-titulo">
       <h2 className="hrl-pref__seccion" id="hrl-pref-titulo">Apariencia y accesibilidad</h2>
 
-      <InterruptorTema tema={tema} onCambiar={onTema} />
+      <div className="hrl-pref__buscar">
+        <Input label="Buscar una opción" labelHidden placeholder="Buscar: oscuro, letra, contraste…" value={busqueda} onChange={setBusqueda} />
+      </div>
+      {ninguna && <p className="hrl-pref__ayuda">Ninguna opción coincide con «{busqueda}».</p>}
 
+      {ver('tema') && <InterruptorTema tema={tema} onCambiar={onTema} />}
+
+      {ver('contraste') && (
       <div className="hrl-pref__opcion">
         <p className="hrl-pref__nombre">Contraste</p>
         <p className="hrl-pref__ayuda">Texto y bordes más marcados. Útil con poca vista o con una pantalla con reflejos.</p>
@@ -345,7 +368,9 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           }}
         />
       </div>
+      )}
 
+      {ver('texto') && (
       <div className="hrl-pref__opcion">
         <p className="hrl-pref__nombre">
           Tamaño del texto <span className="hrl-pref__valor">{porcentaje(prefs.textScale)}</span>
@@ -366,7 +391,9 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           }}
         />
       </div>
+      )}
 
+      {ver('densidad') && (
       <div className="hrl-pref__opcion">
         <p className="hrl-pref__nombre">Densidad</p>
         <p className="hrl-pref__ayuda">Compacta muestra más datos en una sola vista. Cómoda da más aire a tarjetas, filas y controles. El texto no cambia.</p>
@@ -380,7 +407,9 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           }}
         />
       </div>
+      )}
 
+      {ver('enlaces') && (
       <Switch
         label="Subrayar enlaces"
         description={prefs.underlineLinks ? 'Los enlaces se subrayan' : 'Los enlaces se distinguen por su color'}
@@ -390,6 +419,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
           setAnuncio(v ? 'Enlaces subrayados' : 'Enlaces sin subrayar');
         }}
       />
+      )}
 
       {cambiado && (
         <Button
@@ -465,6 +495,18 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
      primaryAction  { icon, label, description?, onClick }: botón de crear al
                inicio de la barra (opcional)
      themeKey  clave con la que se recuerda el modo oscuro
+     commands  (2.5.0) activa la búsqueda global (CommandPalette): la lupa de
+               la barra y Ctrl+K. Trae solas las pantallas del menú y la
+               personalización; `true` no agrega nada más, y una lista
+               [{ id, label, group?, icon?, hint?, keywords?, onSelect }] suma
+               las acciones del sistema
+     commandsKey  clave de lo reciente de la búsqueda (por omisión, la de
+               themeKey con «_recientes»)
+     mobileTabs  (2.5.0) ids de `navItems` (hasta 4) que van en una barra de
+               pestañas al pie en pantallas estrechas, al alcance del pulgar.
+               Se suman «Buscar» (si hay `commands`) y «Menú», que abre el
+               menú completo. En escritorio no se ve. Cada entrada puede
+               traer `shortLabel`, su nombre corto para la pestaña
      preferencesKey  clave de contraste, tamaño del texto, densidad y
                subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
@@ -498,8 +540,12 @@ export function AppShell({
   notifications = [],
   onSignOut,
   panelLeaving,
+  commands,
+  commandsKey,
+  mobileTabs,
   children,
 }) {
+  const [buscarOpen, setBuscarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState('Todas');
@@ -623,6 +669,53 @@ export function AppShell({
     setNotifOpen(false);
   };
 
+  /* Ctrl+K (⌘K) abre la búsqueda desde cualquier sitio, también con el foco
+     en un campo: es el atajo que las personas ya conocen de otras apps. */
+  const conBusqueda = Boolean(commands);
+  useEffect(() => {
+    if (!conBusqueda) return undefined;
+    const atajo = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setMenuMovil(false);
+        setBuscarOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', atajo);
+    return () => window.removeEventListener('keydown', atajo);
+  }, [conBusqueda]);
+
+  const comandos = useMemo(() => {
+    if (!conBusqueda) return [];
+    const pantallas = navItems.map((n) => ({
+      id: `pantalla:${n.id}`,
+      label: n.label,
+      group: n.group ? `Ir a: ${n.group}` : 'Ir a',
+      icon: n.icon,
+      onSelect: () => {
+        if (n.href && !onSelect) window.location.assign(n.href);
+        else alElegir(n.id);
+      },
+    }));
+    const propios = Array.isArray(commands) ? commands : [];
+    const personalizar = {
+      id: 'kit:personalizar',
+      label: 'Abrir la personalización',
+      group: 'Apariencia',
+      icon: 'sh-gear',
+      keywords: 'modo oscuro tema contraste tamaño texto letra densidad enlaces',
+      onSelect: () => abrirPreferencias(null),
+    };
+    return [...pantallas, ...propios, personalizar];
+  }, [conBusqueda, navItems, commands, alElegir, onSelect]);
+
+  /* Pestañas al pie en el teléfono: las pantallas pedidas que existen, a lo
+     sumo cuatro (con «Buscar» y «Menú» no pasan de seis toques anchos). */
+  const pestanasMovil = useMemo(
+    () => (mobileTabs ?? []).map((id) => navItems.find((n) => n.id === id)).filter(Boolean).slice(0, conBusqueda ? 3 : 4),
+    [mobileTabs, navItems, conBusqueda],
+  );
+
   /* Un fragmento nuevo en cada pintada anularía el memo de la cabecera. */
   const accionesCabecera = useMemo(
     () => (banner?.actions || actions ? <>{banner?.actions}{actions}</> : null),
@@ -665,7 +758,7 @@ export function AppShell({
       <a className="hrl-saltar" href={`#${ID_CONTENIDO}`} onClick={saltarAlContenido}>
         Saltar al contenido
       </a>
-      <div className={`hrl-shell${plegado ? ' hrl-shell--plegado' : ''}${menuMovil ? ' hrl-shell--menu-abierto' : ''}`}>
+      <div className={`hrl-shell${plegado ? ' hrl-shell--plegado' : ''}${menuMovil ? ' hrl-shell--menu-abierto' : ''}${pestanasMovil.length ? ' hrl-shell--con-pestanas' : ''}`}>
         <aside className="hrl-sidebar" aria-label="Menú principal">
           {marca && <div className="hrl-sidebar__logo">{marca}</div>}
           <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} />
@@ -747,6 +840,19 @@ export function AppShell({
                     módulo con un portal, para que la barra no tenga que saber
                     qué controles existen en cada panel. */}
                 <div className="hrl-topbar__acciones" id="hrl-acciones-modulo" />
+                {conBusqueda && (
+                  <button
+                    type="button"
+                    className={`hrl-barra-boton hrl-buscar${buscarOpen ? ' hrl-bell--on' : ''}`}
+                    onClick={() => setBuscarOpen(true)}
+                    aria-label="Buscar"
+                    aria-keyshortcuts="Control+K Meta+K"
+                  >
+                    <Icon name="sh-search" size={19} />
+                    <span className="hrl-buscar__texto" aria-hidden="true">Buscar</span>
+                    <kbd className="hrl-buscar__atajo" aria-hidden="true">Ctrl K</kbd>
+                  </button>
+                )}
                 <Tooltip
                   title="Notificaciones"
                   body={noLeidas ? `${noLeidas} sin leer: plazos, envíos y observaciones de ahora.` : 'Plazos, envíos y observaciones de ahora.'}
@@ -799,6 +905,45 @@ export function AppShell({
             {children}
           </main>
         </div>
+
+        {pestanasMovil.length > 0 && (
+          <nav className="hrl-pestanas-movil" aria-label="Accesos rápidos">
+            {pestanasMovil.map((n) => {
+              const Etiqueta = n.href ? 'a' : 'button';
+              return (
+                <Etiqueta
+                  key={n.id}
+                  type={n.href ? undefined : 'button'}
+                  href={n.href}
+                  className={`hrl-pestanas-movil__item${n.id === active ? ' hrl-pestanas-movil__item--on' : ''}`}
+                  aria-current={n.id === active ? 'page' : undefined}
+                  onClick={() => alElegir(n.id)}
+                >
+                  <Icon name={n.icon} size={21} />
+                  <span>{n.shortLabel ?? n.label}</span>
+                  {n.badge != null && <span className="hrl-pestanas-movil__badge">{n.badge}</span>}
+                </Etiqueta>
+              );
+            })}
+            {conBusqueda && (
+              <button type="button" className="hrl-pestanas-movil__item" onClick={() => setBuscarOpen(true)}>
+                <Icon name="sh-search" size={21} />
+                <span>Buscar</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`hrl-pestanas-movil__item${menuMovil ? ' hrl-pestanas-movil__item--on' : ''}`}
+              onClick={() => setMenuMovil((v) => !v)}
+              aria-expanded={menuMovil}
+            >
+              <Icon name="sh-more" size={21} />
+              <span>Menú</span>
+            </button>
+          </nav>
+        )}
+
+        <CommandPalette open={buscarOpen} onClose={() => setBuscarOpen(false)} items={comandos} recentKey={commandsKey ?? `${themeKey ?? 'hrl_theme'}_recientes`} />
 
         {abierto && (
           <button

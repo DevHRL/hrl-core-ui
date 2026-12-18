@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
 import { nextSort } from './sort.js';
@@ -38,6 +39,25 @@ function tramosDeGrupo(columns) {
    tabla paginada nunca llega, y así no cambia nada de lo que ya se veía bien. */
 const FILAS_FIJAS = ROWS_PER_PAGE;
 
+/* La casilla de la cabecera: marcada si están todas, a medias si hay algunas.
+   `indeterminate` no existe como atributo, solo como propiedad. */
+function CasillaTodas({ estado, onChange }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = estado === 'algunas';
+  }, [estado]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      className="hrl-table__casilla"
+      checked={estado === 'todas'}
+      onChange={(e) => onChange(e.target.checked)}
+      aria-label="Seleccionar todas las filas de la vista"
+    />
+  );
+}
+
 export function DataTable({
   columns,
   rows,
@@ -60,23 +80,48 @@ export function DataTable({
      caja que desplaza, no contra la página: por eso la tabla larga necesita su
      propio desplazamiento vertical. */
   stickyHeader = 'auto',
+  /* Selección de filas (2.5.0): una casilla al inicio de cada fila y otra en
+     la cabecera para todas las de la vista. `selected` son las claves
+     (`rowKey`) elegidas; `onSelectionChange` recibe la lista nueva. Las
+     acciones sobre lo elegido van en BulkBar. `rowLabel(fila)` nombra cada
+     casilla para el lector de pantalla («Seleccionar: Nutrición, octubre»). */
+  selectable = false,
+  selected = [],
+  onSelectionChange,
+  rowLabel,
 }) {
   const conGrupos = columns.some((c) => c.group);
+  const conCasilla = selectable && Boolean(rowKey);
+  const claves = conCasilla && !loading ? rows.map(rowKey) : [];
+  const elegidas = new Set(selected);
+  const enVista = claves.filter((k) => elegidas.has(k)).length;
+  const estadoTodas = !claves.length || enVista === 0 ? 'ninguna' : enVista === claves.length ? 'todas' : 'algunas';
+  const alternarTodas = (marcar) => {
+    const resto = selected.filter((k) => !claves.includes(k));
+    onSelectionChange?.(marcar ? [...resto, ...claves] : resto);
+  };
+  const alternar = (k, marcar) => onSelectionChange?.(marcar ? [...selected, k] : selected.filter((x) => x !== k));
+  /* Columna fija a la izquierda (2.5.0, `sticky` en la columna): en una tabla
+     ancha, el nombre de la fila queda a la vista al desplazar. Solo la primera
+     columna de datos; la casilla de selección, si la hay, va fija con ella. */
+  const hayFija = columns[0]?.sticky === true;
+  const claseFija = (i) => (hayFija && i === 0 ? (conCasilla ? 'hrl-table__fija hrl-table__fija--tras-casilla' : 'hrl-table__fija') : undefined);
   const fija = stickyHeader === true || (stickyHeader === 'auto' && !loading && rows.length > FILAS_FIJAS);
 
   return (
     <div
-      className={['hrl-table-wrap', changing && 'hrl-table-wrap--cambiando', fija && 'hrl-table-wrap--fija'].filter(Boolean).join(' ')}
+      className={['hrl-table-wrap', changing && 'hrl-table-wrap--cambiando', fija && 'hrl-table-wrap--fija', (fija || hayFija) && 'hrl-table-wrap--desplaza'].filter(Boolean).join(' ')}
       /* Una caja que desplaza tiene que poder enfocarse, o con el teclado no
          se llega a lo que queda abajo (WCAG 2.1.1). */
-      tabIndex={fija ? 0 : undefined}
-      role={fija ? 'region' : undefined}
-      aria-label={fija ? 'Tabla con desplazamiento' : undefined}
+      tabIndex={fija || hayFija ? 0 : undefined}
+      role={fija || hayFija ? 'region' : undefined}
+      aria-label={fija || hayFija ? 'Tabla con desplazamiento' : undefined}
     >
       <table className="hrl-table">
         <thead>
           {conGrupos && (
             <tr className="hrl-table__grupos">
+              {conCasilla && <th className={hayFija ? 'hrl-table__casilla-celda hrl-table__fija' : 'hrl-table__casilla-celda'} aria-hidden="true" />}
               {tramosDeGrupo(columns).map((t) => (
                 <th key={`grupo-${t.key}`} colSpan={t.span} scope={t.group ? 'colgroup' : undefined}>
                   {t.group && t.ayuda ? (
@@ -91,7 +136,12 @@ export function DataTable({
             </tr>
           )}
           <tr>
-            {columns.map((c) => {
+            {conCasilla && (
+              <th className={hayFija ? 'hrl-table__casilla-celda hrl-table__fija' : 'hrl-table__casilla-celda'}>
+                <CasillaTodas estado={estadoTodas} onChange={alternarTodas} />
+              </th>
+            )}
+            {columns.map((c, indice) => {
               const estado = sort?.key === c.key ? sort.dir : 'none';
               const contenido = (
                 <span className="hrl-table__head-cell" style={{ justifyContent: c.align === 'right' ? 'flex-end' : undefined }}>
@@ -102,6 +152,7 @@ export function DataTable({
               return (
                 <th
                   key={c.key}
+                  className={claseFija(indice)}
                   style={{ width: c.width, textAlign: c.align ?? 'left' }}
                   aria-sort={estado === 'asc' ? 'ascending' : estado === 'desc' ? 'descending' : undefined}
                 >
@@ -127,27 +178,42 @@ export function DataTable({
         </thead>
         <tbody>
           {loading ? (
-            <SkeletonRows rows={loadingRows} columns={columns.length} />
+            <SkeletonRows rows={loadingRows} columns={columns.length + (conCasilla ? 1 : 0)} />
           ) : rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="hrl-table__empty">
+              <td colSpan={columns.length + (conCasilla ? 1 : 0)} className="hrl-table__empty">
                 {empty ?? 'Sin registros.'}
               </td>
             </tr>
           ) : (
-            rows.map((fila, i) => (
-              <tr
-                key={rowKey ? rowKey(fila) : i}
-                className={rowClass ? rowClass(fila) : undefined}
-                style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}
-              >
-                {columns.map((c) => (
-                  <td key={c.key} style={{ textAlign: c.align ?? 'left' }}>
-                    {c.render ? c.render(fila) : fila[c.key]}
-                  </td>
-                ))}
-              </tr>
-            ))
+            rows.map((fila, i) => {
+              const clave = rowKey ? rowKey(fila) : i;
+              const marcada = conCasilla && elegidas.has(clave);
+              return (
+                <tr
+                  key={clave}
+                  className={[rowClass?.(fila), marcada && 'hrl-fila--elegida'].filter(Boolean).join(' ') || undefined}
+                  style={{ animationDelay: `${Math.min(i, 14) * 30}ms` }}
+                >
+                  {conCasilla && (
+                    <td className={hayFija ? 'hrl-table__casilla-celda hrl-table__fija' : 'hrl-table__casilla-celda'}>
+                      <input
+                        type="checkbox"
+                        className="hrl-table__casilla"
+                        checked={marcada}
+                        onChange={(e) => alternar(clave, e.target.checked)}
+                        aria-label={`Seleccionar: ${rowLabel ? rowLabel(fila) : clave}`}
+                      />
+                    </td>
+                  )}
+                  {columns.map((c, indice) => (
+                    <td key={c.key} className={claseFija(indice)} style={{ textAlign: c.align ?? 'left' }}>
+                      {c.render ? c.render(fila) : fila[c.key]}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>

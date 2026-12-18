@@ -21,6 +21,8 @@ export function PaginatedTable({
   loading = false,
   /* Si es true, el paginador ofrece cambiar las filas por página. */
   resizable = false,
+  /* Lo demás (selección, cabecera fija) pasa tal cual a DataTable. */
+  ...resto
 }) {
   const [tamano, setTamano] = useState(perPage);
   /* `presorted` para las tablas cuyo orden inicial usa una clave que no es
@@ -46,6 +48,7 @@ export function PaginatedTable({
         empty={empty}
         cambiando={pag.changing}
         loading={loading}
+        {...resto}
       />
       {pag.hasPages && (
         <Pagination
