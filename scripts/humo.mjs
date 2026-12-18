@@ -268,7 +268,7 @@ const ASERCIONES = [
     return p.contrast === 'high' && p.textScale === 1 && p.underlineLinks === false;
   }],
   ['PalettePicker es un grupo de radios con la elegida marcada y una muestra por paleta', () => {
-    const h = html('PalettePicker', { value: 'sky' });
+    const h = html('PalettePicker', { value: 'emerald' });
     return h.includes('role="radiogroup"') && (h.match(/role="radio"/g) ?? []).length === kit.PALETTES.length
       && (h.match(/aria-checked="true"/g) ?? []).length === 1 && (h.match(/hrl-paletas__muestra/g) ?? []).length === kit.PALETTES.length;
   }],

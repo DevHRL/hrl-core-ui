@@ -330,7 +330,7 @@ const porcentaje = (n) => `${Math.round(n * 100)} %`;
    opción y las palabras con que alguien la pediría. */
 const BUSCAR_OPCION = {
   tema: 'modo oscuro tema noche claro fondo negro',
-  paleta: 'paleta de colores color azul cielo celeste verde agua esmeralda bosque pino salvia oliva turquesa cobalto marino grafito gris',
+  paleta: 'paleta de colores color tono verde agua esmeralda trebol trébol bosque pino salvia lima oliva musgo',
   contraste: 'contraste texto bordes marcados vista reflejos',
   texto: 'tamaño del texto letra grande agrandar fuente lupa',
   densidad: 'densidad compacta cómoda espacio filas aire',

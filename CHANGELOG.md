@@ -5,22 +5,21 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## 2.6.0 — sin publicar
 
-**Paletas de color elegibles.** La personalización trae «Paleta de colores», con doce: Verde agua (la de
-siempre, y la de quien no elige), Esmeralda, Bosque, Pino, Salvia, Oliva, Turquesa, Celeste, Cielo,
-Cobalto, Marino y Grafito. Cada una tiene su claro, su oscuro y sus dos altos contrastes.
+**Paletas de color elegibles.** La personalización trae «Paleta de colores», con nueve, todas
+verdes: Verde agua (la de siempre, y la de quien no elige), Esmeralda, Trébol, Bosque, Pino, Salvia,
+Lima, Oliva y Musgo. Cada una tiene su claro, su oscuro y sus dos altos contrastes.
 
 - **`palette`** en `usePreferences` (`PALETTES`), que escribe `data-paleta-hrl` en `<html>`, y
   **`PalettePicker`**, el selector. `AppShell` lo incluye con `preferencesKey`; no hay que hacer nada.
 - Los colores de cada paleta están en `tokens.json` (`palettes`) y `npm run tokens` escribe sus
   reglas. `npm run contrast` las revisa en los cuatro modos, y ahora corre dentro de `verificar`.
 - **`--primary-soft`**, el tinte de la marca. Antes se usaba `--success-soft` para los dos, porque
-  marca y éxito eran el mismo verde: con una marca azul, el avatar, la insignia del menú, la fila
-  elegida y el rango de fechas quedaban verdes, como si algo hubiera salido bien.
+  marca y éxito eran el mismo verde: con una marca de otro tono (Oliva, Lima), el avatar,
+  la insignia del menú, la fila elegida y el rango de fechas decían «salió bien» sin motivo.
 - **Corregido**: `.hrl-accion` y el aro de carga llevaban un verde escrito a mano (`#00a76f`). Ahora
   siguen a la marca; en Verde agua el botón de ver de las tablas se ve un poco más oscuro.
 - **`--serie-1`** sigue a la marca también en oscuro y en alto contraste (antes se quedaba con el tono
-  claro). Un gráfico de una sola serie usa `--serie-1`, no `--primary`: en Grafito la marca es gris,
-  como la mediana, y la serie es azul.
+  claro). Un gráfico de una sola serie usa `--serie-1`, no `--primary`.
 
 ## 2.5.0 — 17/12/2026
 

@@ -14,7 +14,7 @@ import { PALETTES } from './palettes.js';
      underlineLinks  false | true                    → data-enlaces-hrl="no|si"
      density         'compact' | 'comfortable'       → data-densidad-hrl="compacta|normal"
                      (compacta por defecto desde 2.1.0; «normal» es el aspecto de 2.0.0)
-     palette         'teal' | 'sky' | …  (PALETTES)  → data-paleta-hrl="agua|cielo|…"
+     palette         'teal' | 'emerald' | …  (PALETTES)  → data-paleta-hrl="agua|esmeralda|…"
 
    En <html>, como el tema, para alcanzar lo que se monta por portal en
    document.body. Se guardan en localStorage bajo la clave que pase el sistema
