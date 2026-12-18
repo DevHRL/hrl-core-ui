@@ -3,8 +3,10 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./icons.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useBackClose } from "./useBackClose.js";
 function Dialog({ title, subtitle, onClose, maxWidth = 960, size = "md", closeButton = true, children, footer }) {
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
   useEffect(() => {
     const alTeclear = (e) => {
       if (e.key === "Escape") close();

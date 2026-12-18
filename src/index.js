@@ -87,5 +87,8 @@ export { preset, token, literalColor, tokensToCss } from './preset.js';
 export { useExitAnimation, useMountedWhile, useExpandedRows, EXIT_MS } from './useExitAnimation.js';
 export { useFloatingTip } from './useFloatingTip.js';
 export { readTheme, applyTheme } from './theme.js';
+export { useBackClose } from './useBackClose.js';
+export { PALETTES } from './palettes.js';
+export { PalettePicker } from './PalettePicker.jsx';
 export { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS } from './preferences.js';
 export { memoize, invalidate } from './cache.js';

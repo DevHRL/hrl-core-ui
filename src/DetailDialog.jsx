@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Badge } from './Badge.jsx';
 import { Icon } from './icons.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useBackClose } from './useBackClose.js';
 
 export function Field({ k, v, mono }) {
   return (
@@ -78,6 +79,7 @@ export function DetailDialog({
   note,
 }) {
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
 
   useEffect(() => {
     const alTeclear = (e) => {

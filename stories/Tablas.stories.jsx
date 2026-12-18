@@ -69,3 +69,24 @@ export const CeldaEditable = () => {
     />
   );
 };
+
+/* Por debajo de 600 px (o en un teléfono en horizontal), cada fila es una
+   ficha. En una pantalla ancha es la tabla de siempre. */
+export const FichasEnElTelefono = () => {
+  const [sort, setSort] = useState({ key: 'servicio', dir: 'asc' });
+  return (
+    <PaginatedTable
+      mobile="cards"
+      sort={sort}
+      onSortChange={setSort}
+      columns={[
+        { key: 'servicio', label: 'Servicio', sortable: true, render: (f) => <Button tone="link">{f.servicio}</Button> },
+        { key: 'estado', label: 'Estado', sortable: true },
+        { key: 'Ene', label: 'Enero', align: 'right', numeric: true, sortable: true },
+        { key: 'accion', label: '', align: 'right', render: () => <Button tone="ghost" size="sm">Abrir</Button> },
+      ]}
+      rows={FILAS}
+      rowKey={(f) => f.id}
+    />
+  );
+};

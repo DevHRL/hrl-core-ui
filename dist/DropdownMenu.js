@@ -5,6 +5,7 @@ import { Icon } from "./icons.js";
 import { devolverFoco as devolverFocoA } from "./focus.js";
 import { aliasObsoleto, PROP_ALIASES } from "./deprecated.js";
 import { anchoVisible } from "./viewport.js";
+import { useBackClose } from "./useBackClose.js";
 const ALIGN_ALIASES = PROP_ALIASES.DropdownMenu.align;
 const TONE_ALIASES = PROP_ALIASES.DropdownMenu.itemTone;
 const MARGEN = 8;
@@ -26,6 +27,7 @@ function DropdownMenu({ trigger, items = [], align: alineacionPedida = "right", 
     setActivo(-1);
     if (conFoco) devolverFocoA(refDisparador.current?.querySelector("button, a, [tabindex]") ?? refDisparador.current);
   }, []);
+  useBackClose(abierto, cerrar);
   const abrir = () => {
     const r = refDisparador.current?.getBoundingClientRect();
     if (!r) return;

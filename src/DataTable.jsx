@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
 import { nextSort } from './sort.js';
 import { SkeletonRows } from './Skeleton.jsx';
 import { ROWS_PER_PAGE } from './paginate.js';
+import { Fichas } from './Fichas.jsx';
+import { useEsTelefono } from './Capa.jsx';
 
 /* La flecha de orden: un solo triángulo cuando la columna manda el orden y
    los dos, más tenues, cuando todavía se puede ordenar por ella. */
@@ -58,7 +60,70 @@ function CasillaTodas({ estado, onChange }) {
   );
 }
 
-export function DataTable({
+/* Si la tabla es más ancha que su caja y cuánto queda por ver a la derecha
+   (2.6.0). De ahí salen tres cosas: la caja se puede enfocar y desplazar con
+   el teclado, el borde se difumina mientras queda algo al costado y, en el
+   teléfono, la primera columna se queda a la vista.
+
+   Lo que cambia mientras se desliza se escribe en el elemento y no en el
+   estado de React: repintar la tabla por cada cuadro la traba.
+
+   Fijar la primera columna la angosta, y con eso una tabla justa puede llegar a
+   caber: se recuerda el ancho en que desbordó y no se desdice hasta que cambie,
+   o alternaría sin fin entre las dos formas. */
+function useDesborde(ref) {
+  const [desborda, setDesborda] = useState(false);
+  useLayoutEffect(() => {
+    const caja = ref.current;
+    if (!caja || typeof ResizeObserver === 'undefined') return undefined;
+    let anchoDesbordado = null;
+    const lado = () => caja.toggleAttribute('data-queda', caja.scrollWidth - caja.clientWidth - Math.abs(caja.scrollLeft) > 2);
+    const medir = () => {
+      const estilo = getComputedStyle(caja).overflowX;
+      const pasa = caja.scrollWidth > caja.clientWidth + 1 && (estilo === 'auto' || estilo === 'scroll');
+      if (pasa) anchoDesbordado = caja.clientWidth;
+      else if (anchoDesbordado !== caja.clientWidth) anchoDesbordado = null;
+      setDesborda(anchoDesbordado !== null);
+      lado();
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(caja);
+    if (caja.firstElementChild) ro.observe(caja.firstElementChild);
+    caja.addEventListener('scroll', lado, { passive: true });
+    return () => {
+      ro.disconnect();
+      caja.removeEventListener('scroll', lado);
+    };
+  }, [ref]);
+  return desborda;
+}
+
+/* En el teléfono, una tabla de registros pasa a fichas con `mobile="cards"`
+   (ver Fichas.jsx). Una matriz (meses en columnas) se queda como tabla: sus
+   cifras se comparan de lado, y ahí ayuda la primera columna fija. */
+export function DataTable({ mobile = 'scroll', ...props }) {
+  const telefono = useEsTelefono();
+  return mobile === 'cards' && telefono ? <TablaEnFichas {...props} /> : <Tabla {...props} />;
+}
+
+function TablaEnFichas({ selectable = false, selected = [], onSelectionChange, rowLabel, loading = false, loadingRows = 5, ...props }) {
+  const { rows, rowKey } = props;
+  const claves = selectable && rowKey ? rows.map(rowKey) : null;
+  const seleccion = claves && {
+    estado: claves.length && claves.every((k) => selected.includes(k)) ? 'todas' : 'algunas',
+    tiene: (k) => selected.includes(k),
+    nombre: (fila, k) => (rowLabel ? rowLabel(fila) : k),
+    alternar: (k, marcar) => onSelectionChange?.(marcar ? [...selected, k] : selected.filter((x) => x !== k)),
+    todas: (marcar) => {
+      const resto = selected.filter((k) => !claves.includes(k));
+      onSelectionChange?.(marcar ? [...resto, ...claves] : resto);
+    },
+  };
+  return <Fichas {...props} loading={loading} loadingRows={loadingRows} seleccion={seleccion} />;
+}
+
+function Tabla({
   columns,
   rows,
   sort,
@@ -106,16 +171,19 @@ export function DataTable({
      columna de datos; la casilla de selección, si la hay, va fija con ella. */
   const hayFija = columns[0]?.sticky === true;
   const claseFija = (i) => (hayFija && i === 0 ? (conCasilla ? 'hrl-table__fija hrl-table__fija--tras-casilla' : 'hrl-table__fija') : undefined);
+  const caja = useRef(null);
+  const desborda = useDesborde(caja);
   const fija = stickyHeader === true || (stickyHeader === 'auto' && !loading && rows.length > FILAS_FIJAS);
 
   return (
     <div
-      className={['hrl-table-wrap', changing && 'hrl-table-wrap--cambiando', fija && 'hrl-table-wrap--fija', (fija || hayFija) && 'hrl-table-wrap--desplaza'].filter(Boolean).join(' ')}
+      ref={caja}
+      className={['hrl-table-wrap', desborda && !conCasilla && 'hrl-table-wrap--desborda', changing && 'hrl-table-wrap--cambiando', fija && 'hrl-table-wrap--fija', (fija || hayFija) && 'hrl-table-wrap--desplaza'].filter(Boolean).join(' ')}
       /* Una caja que desplaza tiene que poder enfocarse, o con el teclado no
          se llega a lo que queda abajo (WCAG 2.1.1). */
-      tabIndex={fija || hayFija ? 0 : undefined}
-      role={fija || hayFija ? 'region' : undefined}
-      aria-label={fija || hayFija ? 'Tabla con desplazamiento' : undefined}
+      tabIndex={fija || hayFija || desborda ? 0 : undefined}
+      role={fija || hayFija || desborda ? 'region' : undefined}
+      aria-label={fija || hayFija || desborda ? 'Tabla con desplazamiento' : undefined}
     >
       <table className="hrl-table">
         <thead>

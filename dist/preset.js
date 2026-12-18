@@ -117,6 +117,7 @@ const preset = {
     /* Fondos tenidos de cada estado. Existen para no escribir el mismo
      `rgba(...)` suelto en cada aviso, y para poder subirles la opacidad en
      modo oscuro, donde un velo del 8 % no se ve. */
+    "primary-soft": "#e6f2f0",
     "info-soft": "#eaf2f7",
     "success-soft": "#e6f2f0",
     "warning-soft": "#f7f0e2",
@@ -193,6 +194,7 @@ const preset = {
     danger: "#c4432c",
     "accent-foreground": "#062520",
     /* Sobre superficie oscura, un velo del 8 % desaparece: se refuerzan. */
+    "primary-soft": "rgba(43, 179, 159, 0.18)",
     "info-soft": "rgba(140, 205, 240, 0.14)",
     "success-soft": "rgba(43, 179, 159, 0.18)",
     "warning-soft": "rgba(243, 201, 105, 0.16)",
@@ -210,6 +212,7 @@ const preset = {
      blanco, se apagaba sobre el fondo oscuro. */
     brand: "#2bb39f",
     "brand-hover": "#3cc4af",
+    "serie-1": "#2bb39f",
     /* Burbujas en oscuro: una negra sobre superficie oscura pierde su borde y
      una blanca deslumbra. La explicación sube un tono y lleva un filo claro;
      la lectura del dato es una superficie elevada, no blanca. */

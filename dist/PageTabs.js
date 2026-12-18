@@ -10,8 +10,10 @@ function TabsPill({ items, active, onSelect, label, current = "true", alerts = {
     const nav = ref.current;
     const activa = nav?.querySelector("[aria-current]");
     if (!activa || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollLeft = activa.offsetLeft - (nav.clientWidth - activa.offsetWidth) / 2;
-  }, [active]);
+    const caja = nav.getBoundingClientRect();
+    const r = activa.getBoundingClientRect();
+    nav.scrollLeft += r.left - caja.left - (caja.width - r.width) / 2;
+  }, [active, items.length]);
   const indice = items.findIndex((v) => v.key === active);
   const vecina = (paso) => items[indice + paso];
   const ir = (paso) => {

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-const PREFERENCE_DEFAULTS = Object.freeze({ contrast: "system", textScale: 1, underlineLinks: false, density: "compact" });
+import { PALETTES } from "./palettes.js";
+const PREFERENCE_DEFAULTS = Object.freeze({ contrast: "system", textScale: 1, underlineLinks: false, density: "compact", palette: "teal" });
 const PREFERENCE_OPTIONS = Object.freeze({
   contrast: Object.freeze(["system", "standard", "high"]),
   textScale: Object.freeze([1, 1.15, 1.3, 1.5]),
   underlineLinks: Object.freeze([false, true]),
-  density: Object.freeze(["compact", "comfortable"])
+  density: Object.freeze(["compact", "comfortable"]),
+  palette: Object.freeze(PALETTES.map((p) => p.value))
 });
 const CONSULTA_CONTRASTE = "(prefers-contrast: more)";
 function validar(crudo) {
@@ -37,6 +39,7 @@ function applyPreferences(prefs, key) {
   raiz.dataset.contrasteHrl = resolveContrast(p) === "high" ? "alto" : "estandar";
   raiz.dataset.enlacesHrl = p.underlineLinks ? "si" : "no";
   raiz.dataset.densidadHrl = p.density === "compact" ? "compacta" : "normal";
+  raiz.dataset.paletaHrl = PALETTES.find((o) => o.value === p.palette).css;
   raiz.style.setProperty("--hrl-escala-texto", String(p.textScale));
   if (key) {
     try {

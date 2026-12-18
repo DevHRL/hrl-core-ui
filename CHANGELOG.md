@@ -3,7 +3,7 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
-## 2.5.1 — 17/12/2026
+## 2.6.1 — 18/12/2026
 
 Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro
 `StatCard` medían 83 px cada una y sus textos se partían letra por letra («Lis/ta/s», «En trá/mite»).
@@ -23,6 +23,45 @@ Quien sobrescriba `.hrl-stat__label` o `.hrl-stat__note` con `overflow-wrap: any
 (el Sistema de Reporte Estadístico lo hace desde 1.11.0) debe quitarlo para recibir el arreglo.
 
 Sin cambios de props.
+
+## 2.6.0 — 18/12/2026
+
+**Paletas de color elegibles.** La personalización trae «Paleta de colores», con nueve, todas
+verdes: Verde agua (la de siempre, y la de quien no elige), Esmeralda, Trébol, Bosque, Pino, Salvia,
+Lima, Oliva y Musgo. Cada una tiene su claro, su oscuro y sus dos altos contrastes.
+
+- **`palette`** en `usePreferences` (`PALETTES`), que escribe `data-paleta-hrl` en `<html>`, y
+  **`PalettePicker`**, el selector. `AppShell` lo incluye con `preferencesKey`; no hay que hacer nada.
+- Los colores de cada paleta están en `tokens.json` (`palettes`) y `npm run tokens` escribe sus
+  reglas. `npm run contrast` las revisa en los cuatro modos, y ahora corre dentro de `verificar`.
+- **`--primary-soft`**, el tinte de la marca. Antes se usaba `--success-soft` para los dos, porque
+  marca y éxito eran el mismo verde: con una marca de otro tono (Oliva, Lima), el avatar,
+  la insignia del menú, la fila elegida y el rango de fechas decían «salió bien» sin motivo.
+- **Corregido**: `.hrl-accion` y el aro de carga llevaban un verde escrito a mano (`#00a76f`). Ahora
+  siguen a la marca; en Verde agua el botón de ver de las tablas se ve un poco más oscuro.
+- **`--serie-1`** sigue a la marca también en oscuro y en alto contraste (antes se quedaba con el tono
+  claro). Un gráfico de una sola serie usa `--serie-1`, no `--primary`.
+
+**El teléfono.** Lo que salió de recorrer Estadística entera en 360 px, en horizontal y con el texto
+al 150 %. Salvo `mobile="cards"`, todo llega sin cambiar nada en la aplicación.
+
+- **«Atrás» cierra lo que está abierto** (`useBackClose`): diálogos, cajones, hojas, menús, la
+  búsqueda y el menú lateral, en pantallas táctiles o de menos de 900 px. Antes cambiaba la pantalla
+  de detrás y la capa seguía puesta. La dirección no cambia, y cerrar con la X no cuesta después un
+  toque de más.
+- **`DataTable mobile="cards"`**: en el teléfono, cada fila es una ficha (nombre, acción y los datos
+  uno debajo de otro), con el orden en una lista. Para tablas de registros; cada columna puede decir
+  `mobile: 'title' | 'actions' | 'hidden'`.
+- **Una tabla que no cabe** deja su primera columna a la vista en el teléfono, difumina el borde
+  mientras queda algo al costado y, en cualquier ancho, se puede enfocar y desplazar con el teclado.
+- **Zona de 40 px para el dedo** en el enlace de una tabla, el botón de ordenar, las opciones
+  segmentadas, las pestañas y «ver contraseña», sin cambiar cómo se ven.
+- **16 px en los campos pequeños** (`CompactSelect`, `NumberCell`, `EditableCell`) en pantallas
+  táctiles: con menos, el iPhone acerca la página al tocarlos.
+- **En horizontal**, la barra de arriba va en una fila y se va con la página, y las pestañas al pie
+  ocupan una línea: de 181 px a 45 fijos, de los 360 que hay.
+- **Las pestañas al pie** ya no cortan el nombre con el texto al 150 %, y uno largo toma más sitio.
+- **Corregido**: la vista activa de la barra (`TabsPill`) quedaba cortada por la izquierda.
 
 ## 2.5.0 — 17/12/2026
 

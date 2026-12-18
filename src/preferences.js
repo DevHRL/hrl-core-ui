@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { PALETTES } from './palettes.js';
 
 /* Preferencias de lectura: contraste, tamaño del texto y subrayado de los
    enlaces. Complementan los ajustes del propio equipo (zoom del navegador,
@@ -13,19 +14,21 @@ import { useCallback, useEffect, useState } from 'react';
      underlineLinks  false | true                    → data-enlaces-hrl="no|si"
      density         'compact' | 'comfortable'       → data-densidad-hrl="compacta|normal"
                      (compacta por defecto desde 2.1.0; «normal» es el aspecto de 2.0.0)
+     palette         'teal' | 'emerald' | …  (PALETTES)  → data-paleta-hrl="agua|esmeralda|…"
 
    En <html>, como el tema, para alcanzar lo que se monta por portal en
    document.body. Se guardan en localStorage bajo la clave que pase el sistema
    (no del kit: cada sistema recuerda lo suyo), y todo acceso va en try/catch:
    en modo privado se aplican en la sesión y no se recuerdan. */
 
-export const PREFERENCE_DEFAULTS = Object.freeze({ contrast: 'system', textScale: 1, underlineLinks: false, density: 'compact' });
+export const PREFERENCE_DEFAULTS = Object.freeze({ contrast: 'system', textScale: 1, underlineLinks: false, density: 'compact', palette: 'teal' });
 
 export const PREFERENCE_OPTIONS = Object.freeze({
   contrast: Object.freeze(['system', 'standard', 'high']),
   textScale: Object.freeze([1, 1.15, 1.3, 1.5]),
   underlineLinks: Object.freeze([false, true]),
   density: Object.freeze(['compact', 'comfortable']),
+  palette: Object.freeze(PALETTES.map((p) => p.value)),
 });
 
 const CONSULTA_CONTRASTE = '(prefers-contrast: more)';
@@ -70,6 +73,7 @@ export function applyPreferences(prefs, key) {
   raiz.dataset.contrasteHrl = resolveContrast(p) === 'high' ? 'alto' : 'estandar';
   raiz.dataset.enlacesHrl = p.underlineLinks ? 'si' : 'no';
   raiz.dataset.densidadHrl = p.density === 'compact' ? 'compacta' : 'normal';
+  raiz.dataset.paletaHrl = PALETTES.find((o) => o.value === p.palette).css;
   raiz.style.setProperty('--hrl-escala-texto', String(p.textScale));
   if (key) {
     try {
