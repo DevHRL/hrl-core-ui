@@ -30,8 +30,19 @@ function Stack({
     }
   );
 }
+function pistaConTope(n, min) {
+  const g = "var(--hrl-gap)";
+  const ancho = (k) => `calc((100% - ${k - 1} * ${g}) / ${k} - 0.5px)`;
+  const umbral = (k) => `calc((${k * min}px + ${k - 1} * ${g} - 100%) * 999)`;
+  if (n <= 1) return "100%";
+  if (n >= 4 && n % 2 === 0) {
+    const mitad = n / 2;
+    return `clamp(${ancho(n)}, max(min(${ancho(mitad)}, max(0px, ${umbral(n)})), ${umbral(mitad)}), 100%)`;
+  }
+  return `clamp(${ancho(n)}, ${umbral(n)}, 100%)`;
+}
 function Grid({
-  min = 240,
+  min,
   columns,
   gap = 4,
   as: Etiqueta = "div",
@@ -40,7 +51,7 @@ function Grid({
   children,
   ...rest
 }) {
-  const columnas = columns ? `repeat(${columns}, minmax(0, 1fr))` : `repeat(auto-fill, minmax(min(100%, ${min}px), 1fr))`;
+  const columnas = columns ? `repeat(auto-fill, minmax(${pistaConTope(columns, min ?? 160)}, 1fr))` : `repeat(auto-fill, minmax(min(100%, ${min ?? 240}px), 1fr))`;
   return /* @__PURE__ */ jsx(
     Etiqueta,
     {
