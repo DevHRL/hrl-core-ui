@@ -246,7 +246,7 @@ const DENSIDADES = [
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 const BUSCAR_OPCION = {
   tema: "modo oscuro tema noche claro fondo negro",
-  paleta: "paleta de colores color azul cielo celeste verde agua turquesa bosque cobalto marino grafito gris",
+  paleta: "paleta de colores color azul cielo celeste verde agua esmeralda bosque pino salvia oliva turquesa cobalto marino grafito gris",
   contraste: "contraste texto bordes marcados vista reflejos",
   texto: "tama\xF1o del texto letra grande agrandar fuente lupa",
   densidad: "densidad compacta c\xF3moda espacio filas aire",

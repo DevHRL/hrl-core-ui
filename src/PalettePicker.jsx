@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { PALETTES } from './palettes.js';
 import { Icon } from './icons.jsx';
 
-/* Elegir la paleta de colores (2.6.0): un grupo de radios en dos columnas, cada
+/* Elegir la paleta de colores (2.6.0): un grupo de radios en columnas, cada
    opción con su muestra y su nombre. La usa el cajón de personalización.
 
      label     nombre del grupo, para el lector de pantalla

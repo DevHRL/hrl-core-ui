@@ -5,9 +5,9 @@ quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
 ## 2.6.0 — sin publicar
 
-**Paletas de color elegibles.** La personalización trae «Paleta de colores», con ocho: Verde agua (la de
-siempre, y la de quien no elige), Turquesa, Bosque, Celeste, Cielo, Cobalto, Marino y Grafito. Cada
-una tiene su claro, su oscuro y sus dos altos contrastes.
+**Paletas de color elegibles.** La personalización trae «Paleta de colores», con doce: Verde agua (la de
+siempre, y la de quien no elige), Esmeralda, Bosque, Pino, Salvia, Oliva, Turquesa, Celeste, Cielo,
+Cobalto, Marino y Grafito. Cada una tiene su claro, su oscuro y sus dos altos contrastes.
 
 - **`palette`** en `usePreferences` (`PALETTES`), que escribe `data-paleta-hrl` en `<html>`, y
   **`PalettePicker`**, el selector. `AppShell` lo incluye con `preferencesKey`; no hay que hacer nada.

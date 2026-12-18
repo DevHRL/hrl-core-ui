@@ -104,7 +104,7 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 | `Spinner` | `@/core-ui` | `text` · `height` |
 | `EmptyState` | `@/core-ui` | `icon` · `tone` · `title` **(req.)** · `body` · `action` `{label,onClick,icon?}` (2.5.0: la salida del vacío) · `children` |
 | `Switch` | `@/core-ui` | `label` **(req.)** · `checked` · `onChange` (recibe el booleano) · `description` (por defecto Activado/Desactivado). Interruptor `role="switch"` para lo que se aplica al instante; para un formulario que se envía, `Checkbox` |
-| `PalettePicker` | `@/core-ui` | `value` · `onChange` · `label` · `options` (por omisión `PALETTES`: `{value,label,description,swatch}[]`). Elegir la paleta de colores (2.6.0): grupo de radios en dos columnas, con su muestra; las flechas cambian. `AppShell` ya lo trae en la personalización |
+| `PalettePicker` | `@/core-ui` | `value` · `onChange` · `label` · `options` (por omisión `PALETTES`: `{value,label,description,swatch}[]`). Elegir la paleta de colores (2.6.0): grupo de radios en columnas (tres o dos, según el ancho), con su muestra; las flechas cambian. `AppShell` ya lo trae en la personalización |
 | `SegmentedControl` | `@/core-ui` | `label` **(req.)** · `options` `{value,label,ariaLabel?}[]` · `value` · `onChange`. Una opción entre 2 a 5, a la vista: `role="radiogroup"`; Tab entra al elegido, las flechas cambian (con salto circular). Controles de 40 px |
 | `Checkbox` | `@/core-ui` | `checked` · `onChange` (recibe el booleano) · `label` o `aria-label` **(req.)** · `disabled` |
 | `NumberCell` | `@/core-ui` | `value` (número o `null`) · `onChange` · `aria-label` **(req.)** · `width` · `suffix` · `error` · `disabled` |
@@ -200,7 +200,7 @@ foco muestra su `DataTip`. `StackedBars` acepta `label` (el nombre del grupo par
 | `useExpandedRows()` | Filas desplegables con fase de cierre, para tablas con detalle. |
 | `useFloatingTip()` | Tooltip único compartido por muchos objetivos (miles de celdas). |
 | `readTheme(key)` / `applyTheme(tema, key)` | Modo claro/oscuro. La clave de almacenamiento es un parámetro: `hrl_theme` por defecto. |
-| `usePreferences(key)` / `applyPreferences(prefs, key)` | Preferencias de lectura: `contrast` (system·standard·high), `textScale` (1·1.15·1.3·1.5), `density` (compact·comfortable), `palette` (2.6.0: teal·turquoise·forest·azure·sky·cobalt·navy·graphite, en `PALETTES`) y `underlineLinks`. `AppShell` ya las usa con `preferencesKey`. |
+| `usePreferences(key)` / `applyPreferences(prefs, key)` | Preferencias de lectura: `contrast` (system·standard·high), `textScale` (1·1.15·1.3·1.5), `density` (compact·comfortable), `palette` (2.6.0: teal·emerald·forest·pine·sage·olive·turquoise·azure·sky·cobalt·navy·graphite, en `PALETTES`) y `underlineLinks`. `AppShell` ya las usa con `preferencesKey`. |
 | `memoize(key, fn)` / `invalidate(prefix)` | Caché de promesas por clave, viva durante la sesión. |
 | `sortRows(rows, sort, columns)` | Orden estable respetando `numeric`. |
 | `nextSort(sort, column)` | El orden tras un clic en la cabecera: primero, inverso y original (`{key: null, dir: null}`, 2.4.0). |
