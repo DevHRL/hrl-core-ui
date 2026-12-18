@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Badge } from "./Badge.js";
 import { Icon } from "./icons.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useBackClose } from "./useBackClose.js";
 function Field({ k, v, mono }) {
   return /* @__PURE__ */ jsxs("div", { children: [
     /* @__PURE__ */ jsx("span", { className: "hrl-campos__k", children: k }),
@@ -53,6 +54,7 @@ function DetailDialog({
   note
 }) {
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
   useEffect(() => {
     const alTeclear = (e) => {
       if (e.key === "Escape") close();

@@ -143,6 +143,9 @@ hoy. Renombrar uno es un cambio de API: el nombre anterior pasa a
   resolverse contra él; el diálogo aparece fuera de la vista.
 - El cierre se anima antes de desmontar: `useExitAnimation`, no desmontar de golpe.
 - Al cerrar un menú, el foco vuelve al elemento que lo abrió.
+- **En el teléfono, «Atrás» cierra la capa** (2.6.0): `useBackClose(open, close)`,
+  junto a `useExitAnimation`. Una capa sin él deja que el gesto de volver cambie la
+  pantalla de detrás.
 - **Tres burbujas, cada una con su trabajo** (2.0.0). `Tooltip`: explicación
   breve de algo que no es un control, anclada encima del elemento (debajo si no
   cabe); al pasar el puntero espera `--delay-tip` antes de salir. **Sobre un
@@ -264,9 +267,29 @@ dedo sin escribir nada.
 toque y el botón parece encendido. Lo que solo se ve al pasar el puntero (el
 lápiz de `EditableCell`) se muestra siempre con `hover: none`.
 
+**Un control más bajo que 40 px amplía su zona, no su dibujo** (2.6.0): un
+`::after` transparente, en el bloque «El dedo» del final de `tokens.css`. Y un
+campo mide al menos 16 px de letra en táctil, o el iPhone acerca la página.
+
+**Tablas en el teléfono** (2.6.0): una de registros (una fila es una cosa) va con
+`mobile="cards"`; una matriz (meses en columnas) se queda como tabla, con la
+primera columna a la vista. Una lista muy larga sin paginar también se queda como
+tabla: en fichas mediría decenas de pantallas.
+
 **Navegar en el teléfono**: por debajo de 900 px, el menú lateral es un cajón y
 lo más usado va en pestañas al pie (`AppShell mobileTabs`, hasta cuatro), al
 alcance del pulgar, con «Buscar» y «Menú».
+
+### 3.5.0 Paletas de color
+
+La preferencia `palette` cambia los colores de la marca, los fondos y las series; nunca los de
+estado: verde es «salió bien», ámbar «atención» y rojo «error» en todas. Reglas:
+
+- **La marca se tiñe con `--primary-soft`; el éxito, con `--success-soft`.** En Verde agua se ven
+  igual, en las demás no: usar uno por otro dice «salió bien» donde no toca.
+- Una paleta se agrega en `tokens.json` (`palettes.options`) con sus cuatro modos, y
+  `npm run contrast` tiene que pasar. No se escribe su CSS a mano.
+- Ningún color literal en un componente: no seguiría a la paleta.
 
 ### 3.5.1 Densidad
 

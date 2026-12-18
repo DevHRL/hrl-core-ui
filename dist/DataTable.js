@@ -1,10 +1,12 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Tooltip } from "./Tooltip.js";
 import { Icon } from "./icons.js";
 import { nextSort } from "./sort.js";
 import { SkeletonRows } from "./Skeleton.js";
 import { ROWS_PER_PAGE } from "./paginate.js";
+import { Fichas } from "./Fichas.js";
+import { useEsTelefono } from "./Capa.js";
 function FlechaOrden({ estado }) {
   const activo = estado === "asc" || estado === "desc";
   return /* @__PURE__ */ jsx(
@@ -47,7 +49,53 @@ function CasillaTodas({ estado, onChange }) {
     }
   );
 }
-function DataTable({
+function useDesborde(ref) {
+  const [desborda, setDesborda] = useState(false);
+  useLayoutEffect(() => {
+    const caja = ref.current;
+    if (!caja || typeof ResizeObserver === "undefined") return void 0;
+    let anchoDesbordado = null;
+    const lado = () => caja.toggleAttribute("data-queda", caja.scrollWidth - caja.clientWidth - Math.abs(caja.scrollLeft) > 2);
+    const medir = () => {
+      const estilo = getComputedStyle(caja).overflowX;
+      const pasa = caja.scrollWidth > caja.clientWidth + 1 && (estilo === "auto" || estilo === "scroll");
+      if (pasa) anchoDesbordado = caja.clientWidth;
+      else if (anchoDesbordado !== caja.clientWidth) anchoDesbordado = null;
+      setDesborda(anchoDesbordado !== null);
+      lado();
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(caja);
+    if (caja.firstElementChild) ro.observe(caja.firstElementChild);
+    caja.addEventListener("scroll", lado, { passive: true });
+    return () => {
+      ro.disconnect();
+      caja.removeEventListener("scroll", lado);
+    };
+  }, [ref]);
+  return desborda;
+}
+function DataTable({ mobile = "scroll", ...props }) {
+  const telefono = useEsTelefono();
+  return mobile === "cards" && telefono ? /* @__PURE__ */ jsx(TablaEnFichas, { ...props }) : /* @__PURE__ */ jsx(Tabla, { ...props });
+}
+function TablaEnFichas({ selectable = false, selected = [], onSelectionChange, rowLabel, loading = false, loadingRows = 5, ...props }) {
+  const { rows, rowKey } = props;
+  const claves = selectable && rowKey ? rows.map(rowKey) : null;
+  const seleccion = claves && {
+    estado: claves.length && claves.every((k) => selected.includes(k)) ? "todas" : "algunas",
+    tiene: (k) => selected.includes(k),
+    nombre: (fila, k) => rowLabel ? rowLabel(fila) : k,
+    alternar: (k, marcar) => onSelectionChange?.(marcar ? [...selected, k] : selected.filter((x) => x !== k)),
+    todas: (marcar) => {
+      const resto = selected.filter((k) => !claves.includes(k));
+      onSelectionChange?.(marcar ? [...resto, ...claves] : resto);
+    }
+  };
+  return /* @__PURE__ */ jsx(Fichas, { ...props, loading, loadingRows, seleccion });
+}
+function Tabla({
   columns,
   rows,
   sort,
@@ -92,14 +140,17 @@ function DataTable({
   const alternar = (k, marcar) => onSelectionChange?.(marcar ? [...selected, k] : selected.filter((x) => x !== k));
   const hayFija = columns[0]?.sticky === true;
   const claseFija = (i) => hayFija && i === 0 ? conCasilla ? "hrl-table__fija hrl-table__fija--tras-casilla" : "hrl-table__fija" : void 0;
+  const caja = useRef(null);
+  const desborda = useDesborde(caja);
   const fija = stickyHeader === true || stickyHeader === "auto" && !loading && rows.length > FILAS_FIJAS;
   return /* @__PURE__ */ jsxs(
     "div",
     {
-      className: ["hrl-table-wrap", changing && "hrl-table-wrap--cambiando", fija && "hrl-table-wrap--fija", (fija || hayFija) && "hrl-table-wrap--desplaza"].filter(Boolean).join(" "),
-      tabIndex: fija || hayFija ? 0 : void 0,
-      role: fija || hayFija ? "region" : void 0,
-      "aria-label": fija || hayFija ? "Tabla con desplazamiento" : void 0,
+      ref: caja,
+      className: ["hrl-table-wrap", desborda && !conCasilla && "hrl-table-wrap--desborda", changing && "hrl-table-wrap--cambiando", fija && "hrl-table-wrap--fija", (fija || hayFija) && "hrl-table-wrap--desplaza"].filter(Boolean).join(" "),
+      tabIndex: fija || hayFija || desborda ? 0 : void 0,
+      role: fija || hayFija || desborda ? "region" : void 0,
+      "aria-label": fija || hayFija || desborda ? "Tabla con desplazamiento" : void 0,
       children: [
         /* @__PURE__ */ jsxs("table", { className: "hrl-table", children: [
           /* @__PURE__ */ jsxs("thead", { children: [

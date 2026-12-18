@@ -15,7 +15,7 @@
      node scripts/check-contrast.mjs */
 import { cargarTokens } from './lib-tokens.mjs';
 
-const { resolver } = cargarTokens();
+const { data, resolver } = cargarTokens();
 
 // --------------------------------------------------------------------------
 // Color: parseo y luminancia relativa (fórmula de WCAG 2.1, §1.4.3).
@@ -75,6 +75,12 @@ const SOBRE_SI_MISMO = [
   ['mascota-tinta', 'warning'],
   // El tono `violet` de las agendas: texto sobre su fondo tenue (sólido en claro).
   ['violet-text', 'violet-soft'],
+  // Una opción sin elegir de SegmentedControl: texto gris sobre la pista.
+  ['text-secondary', 'track-bg'],
+  // El tinte de la marca (avatar, insignia del menú, fila elegida) y el de éxito.
+  ['primary-text', 'primary-soft'],
+  ['success-text', 'success-soft'],
+  ['info-fg', 'info-soft'],
 ];
 
 // Lo que no es texto pero tiene que verse (WCAG 1.4.11, 3:1): bordes de los
@@ -120,11 +126,18 @@ const claro = evaluarTema('light', 'claro');
 const oscuro = evaluarTema('dark', 'oscuro');
 const claroAlto = evaluarTema('lightHigh', 'claro+', { alto: true });
 const oscuroAlto = evaluarTema('darkHigh', 'oscuro+', { alto: true });
-const todos = [...claro.resultados, ...oscuro.resultados, ...claroAlto.resultados, ...oscuroAlto.resultados];
+/* Las paletas elegibles cumplen lo mismo que la de siempre, en los cuatro modos. */
+const dePaletas = (data.palettes?.options ?? []).flatMap((p) => [
+  evaluarTema(`${p.css}:light`, p.css),
+  evaluarTema(`${p.css}:dark`, `${p.css} osc`),
+  evaluarTema(`${p.css}:lightHigh`, `${p.css}+`, { alto: true }),
+  evaluarTema(`${p.css}:darkHigh`, `${p.css} osc+`, { alto: true }),
+]);
+const todos = [claro, oscuro, claroAlto, oscuroAlto, ...dePaletas].flatMap((t) => t.resultados);
 
 todos.sort((a, b) => a.razon - b.razon);
 
-console.log(`Combinaciones evaluadas: ${todos.length} (claro ${claro.resultados.length}, oscuro ${oscuro.resultados.length}, claro alto ${claroAlto.resultados.length}, oscuro alto ${oscuroAlto.resultados.length})\n`);
+console.log(`Combinaciones evaluadas: ${todos.length} (claro ${claro.resultados.length}, oscuro ${oscuro.resultados.length}, claro alto ${claroAlto.resultados.length}, oscuro alto ${oscuroAlto.resultados.length}, paletas ${dePaletas.reduce((n, t) => n + t.resultados.length, 0)})\n`);
 
 const fallanNormal = todos.filter((r) => !r.normal && !r.alto);
 const fallanTodo = todos.filter((r) => !r.grande);
@@ -146,7 +159,7 @@ if (claro.omitidos.length || oscuro.omitidos.length) {
 
 // En alto contraste no debería quedar nada translúcido salvo los velos
 // (-soft, scrim, selección), que dependen de lo que hay detrás.
-const omitidosAlto = [...claroAlto.omitidos, ...oscuroAlto.omitidos].filter((o) => !/-soft|scrim|selection/.test(o));
+const omitidosAlto = [claroAlto, oscuroAlto, ...dePaletas].flatMap((t) => t.omitidos).filter((o) => !/-soft|scrim|selection/.test(o));
 if (omitidosAlto.length) {
   console.log('\nEn alto contraste no debería quedar nada translúcido, y queda:');
   for (const o of omitidosAlto) console.log(`  - ${o}`);
@@ -162,4 +175,8 @@ console.log(fallanAlto.length === 0
   ? 'En alto contraste, todo el texto llega a 7:1 y todo borde a 3:1.'
   : `${fallanAlto.length} combinación(es) de alto contraste no llegan a su umbral (7:1 texto, 3:1 borde).`);
 
-process.exit(fallanTodo.length > 0 || fallanAlto.length > 0 || omitidosAlto.length > 0 ? 1 : 0);
+// Una paleta elegible no puede quedar por debajo de AA en ningún modo.
+const fallanPaletas = dePaletas.flatMap((t) => t.resultados).filter((r) => !r.normal);
+if (fallanPaletas.length) console.log(`${fallanPaletas.length} combinación(es) de las paletas no cumplen.`);
+
+process.exit(fallanPaletas.length > 0 || fallanTodo.length > 0 || fallanAlto.length > 0 || omitidosAlto.length > 0 ? 1 : 0);

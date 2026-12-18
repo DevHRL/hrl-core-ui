@@ -193,6 +193,7 @@
   /* Fondos tenidos de cada estado. Existen para no escribir el mismo `rgba(...)`
      suelto en cada aviso, y para poder subirles la opacidad en modo oscuro,
      donde un velo del 8 % no se ve. */
+  --primary-soft: #e6f2f0;
   --info-soft: #eaf2f7;
   --success-soft: #e6f2f0;
   --warning-soft: #f7f0e2;
@@ -998,7 +999,7 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   line-height: 1;
   padding: 4px 8px;
   border-radius: var(--radius-full);
-  background: var(--success-soft);
+  background: var(--primary-soft);
   color: var(--primary-text);
 }
 
@@ -1057,7 +1058,7 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   height: 34px;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: var(--success-soft);
+  background: var(--primary-soft);
   color: var(--primary-text);
   font-size: var(--text-sm, 12.5px);
   font-weight: var(--weight-bold);
@@ -1232,7 +1233,7 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-plegar svg { transition: transform 0.45s var(--ease); }
 .hrl-plegar--plegado svg { transform: rotate(180deg); }
 
-.hrl-bell--on { background: var(--success-soft); color: var(--primary-text); border-color: transparent; }
+.hrl-bell--on { background: var(--primary-soft); color: var(--primary-text); border-color: transparent; }
 
 /* Un aviso sin leer: la cuenta en una pastilla roja con un aro del color de la
    barra, para que se despegue del icono. */
@@ -1448,7 +1449,7 @@ body { margin: 0; background: #f1f2f4; }
   transition: background 0.4s var(--ease);
 }
 
-@media (hover: hover) { .hrl-drawer__link:hover { background: var(--success-soft); } }
+@media (hover: hover) { .hrl-drawer__link:hover { background: var(--primary-soft); } }
 .hrl-drawer__link:disabled { opacity: 0.45; cursor: default; }
 
 .hrl-iconbtn {
@@ -1541,7 +1542,7 @@ body { margin: 0; background: #f1f2f4; }
   height: 104px;
   border-radius: 50%;
   padding: 5px;
-  background: var(--success-soft);
+  background: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2153,7 +2154,7 @@ body { margin: 0; background: #f1f2f4; }
   border-radius: var(--radius-xs);
 }
 
-@media (hover: hover) { .hrl-btn.hrl-btn--enlace:hover { background: var(--success-soft); text-decoration: underline; } }
+@media (hover: hover) { .hrl-btn.hrl-btn--enlace:hover { background: var(--primary-soft); text-decoration: underline; } }
 .hrl-btn--peligro { background: var(--destructive-soft); color: var(--danger-text); }
 @media (hover: hover) { .hrl-btn--peligro:hover { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); } }
 .hrl-btn:disabled { opacity: 0.5; cursor: default; }
@@ -2609,12 +2610,12 @@ body { margin: 0; background: #f1f2f4; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--tono, #00A76F) 12%, transparent);
-  color: var(--tono, #00a76f);
+  background: color-mix(in srgb, var(--tono, var(--primary)) 12%, transparent);
+  color: var(--tono, var(--primary-text));
   transition: background 0.35s var(--ease), transform 0.4s var(--ease);
 }
 
-@media (hover: hover) { .hrl-accion:hover { background: color-mix(in srgb, var(--tono, #00A76F) 24%, transparent); transform: translateY(-1px); } }
+@media (hover: hover) { .hrl-accion:hover { background: color-mix(in srgb, var(--tono, var(--primary)) 24%, transparent); transform: translateY(-1px); } }
 
 /* Chips de la consulta inicial. */
 .hrl-chips-consulta {
@@ -2851,7 +2852,7 @@ body { margin: 0; background: #f1f2f4; }
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 2.5px solid rgba(0, 167, 111, 0.18);
+  border: 2.5px solid color-mix(in srgb, var(--primary) 18%, transparent);
   border-top-color: var(--brand-texto);
   animation: hrl-gira 0.9s linear infinite;
 }
@@ -3081,6 +3082,7 @@ body { margin: 0; background: #f1f2f4; }
   --accent-foreground: #062520;
 
   /* Sobre superficie oscura, un velo del 8 % desaparece: se refuerzan. */
+  --primary-soft: rgba(43, 179, 159, 0.18);
   --info-soft: rgba(140, 205, 240, 0.14);
   --success-soft: rgba(43, 179, 159, 0.18);
   --warning-soft: rgba(243, 201, 105, 0.16);
@@ -3105,6 +3107,7 @@ body { margin: 0; background: #f1f2f4; }
      blanco, se apagaba sobre el fondo oscuro. */
   --brand: #2bb39f;
   --brand-hover: #3cc4af;
+  --serie-1: #2bb39f;
 
   /* Burbujas en oscuro: una negra sobre superficie oscura pierde su borde y una
      blanca deslumbra. La explicación sube un tono y lleva un filo claro; la
@@ -3150,6 +3153,7 @@ body { margin: 0; background: #f1f2f4; }
   --subtle-foreground: #344054;
   --nav-icon: #344054;
   --brand-texto: #064d45;
+  --serie-1: #0a5a51;
 
   /* fin del alto contraste claro */
 }
@@ -3179,6 +3183,7 @@ body { margin: 0; background: #f1f2f4; }
   --action-blue: #8ff0dc;
   --brand: #5fe0c9;
   --nav-icon: #cfd6de;
+  --serie-1: #5fe0c9;
 
   /* fin del alto contraste oscuro */
 }
@@ -3277,6 +3282,825 @@ body { margin: 0; background: #f1f2f4; }
 
 :root[data-tema-hrl='oscuro'] { color-scheme: dark; }
 :root[data-tema-hrl='oscuro'] body { background: #0e1316; }
+
+/* ------------------------------------------------------ paletas de color
+
+   La preferencia «Paleta de colores» (src/preferences.js) escribe
+   data-paleta-hrl en <html>. Verde agua, la de siempre, no tiene bloque: son
+   los tokens de arriba. GENERADO desde tokens.json (`palettes`). */
+/* PALETAS: inicio (generado) */
+/* Esmeralda: Verde vivo y fresco */
+:root[data-paleta-hrl='esmeralda']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='esmeralda']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #e9f4ee;
+  --row-hover: #f6faf8;
+  --head-bg: #e8f2ed;
+  --head-solido: #e8f2ed;
+  --fila-solida: #f9fcfb;
+  --surface-sunken: #f2f8f5;
+  --track-bg: #deeae3;
+  --border: #dfe9e4;
+  --border-soft: #e8f1ec;
+  --brand-deep: #024934;
+  --brand: #047857;
+  --brand-hover: #006649;
+  --brand-texto: #036e50;
+  --action-blue: #036e50;
+  --accent-text: #036e50;
+  --primary-soft: #dbf4e8;
+  --selection: rgba(4, 120, 87, 0.18);
+  --toast-icono: #82d9b5;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #024934;
+  --banda-hasta: #047857;
+  --serie-1: #047857;
+  --serie-6: #8a6d1a;
+  --serie-7: #5b8c2a;
+}
+:root[data-paleta-hrl='esmeralda'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='esmeralda'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #0a1610;
+  --bg-surface: #13201a;
+  --row-hover: #19251f;
+  --head-bg: #1d2923;
+  --head-solido: #1d2923;
+  --fila-solida: #17231d;
+  --surface-sunken: #19251f;
+  --track-bg: #26332c;
+  --border: #27342d;
+  --border-soft: #1e2b25;
+  --brand: #5cba95;
+  --brand-hover: #6ccaa4;
+  --brand-texto: #82d9b5;
+  --action-blue: #82d9b5;
+  --accent-text: #82d9b5;
+  --primary-foreground: #002719;
+  --accent-foreground: #002719;
+  --primary-soft: rgba(92, 186, 149, 0.16);
+  --selection: rgba(92, 186, 149, 0.34);
+  --toast-bg: #27342d;
+  --toast-icono: #82d9b5;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #2b3831;
+  --datatip-bg: #1e2b25;
+  --serie-1: #5cba95;
+  --serie-6: #8a6d1a;
+  --serie-7: #5b8c2a;
+}
+:root[data-paleta-hrl='esmeralda'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='esmeralda'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #e8f2ed;
+  --head-bg: #e5f0ea;
+  --brand: #015e43;
+  --brand-hover: #004e37;
+  --info-text: #064a6e;
+  --accent-text: #00523a;
+  --action-blue: #00523a;
+  --banda-hasta: #015e43;
+  --brand-texto: #00523a;
+  --serie-1: #015e43;
+  --ok-text: #0d4a2f;
+  --head-solido: #e5f0ea;
+}
+:root[data-paleta-hrl='esmeralda'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='esmeralda'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #222f28;
+  --head-bg: #222f28;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #afead0;
+  --brand-texto: #afead0;
+  --action-blue: #afead0;
+  --brand: #76d4ad;
+  --serie-1: #76d4ad;
+  --banda-hasta: #015e43;
+  --head-solido: #222f28;
+}
+:root[data-paleta-hrl='esmeralda'] body { background: #e9f4ee; }
+:root[data-paleta-hrl='esmeralda'][data-tema-hrl='oscuro'] body { background: #0a1610; }
+
+/* Trébol: Verde puro, de hoja fresca */
+:root[data-paleta-hrl='trebol']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='trebol']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #ebf3ec;
+  --row-hover: #f7faf7;
+  --head-bg: #eaf1eb;
+  --head-solido: #eaf1eb;
+  --fila-solida: #fafcfa;
+  --surface-sunken: #f3f8f4;
+  --track-bg: #e0e9e1;
+  --border: #e1e8e2;
+  --border-soft: #eaf1eb;
+  --brand-deep: #004b1e;
+  --brand: #15803d;
+  --brand-hover: #026f31;
+  --brand-texto: #007031;
+  --action-blue: #007031;
+  --accent-text: #007031;
+  --primary-soft: #dff3e2;
+  --selection: rgba(21, 128, 61, 0.18);
+  --toast-icono: #94d7a2;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #004b1e;
+  --banda-hasta: #15803d;
+  --serie-1: #15803d;
+  --serie-7: #8a6d1a;
+}
+:root[data-paleta-hrl='trebol'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='trebol'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #0c150e;
+  --bg-surface: #161f18;
+  --row-hover: #1c251d;
+  --head-bg: #1f2921;
+  --head-solido: #1f2921;
+  --fila-solida: #19231b;
+  --surface-sunken: #1c251d;
+  --track-bg: #28322a;
+  --border: #29332b;
+  --border-soft: #212a23;
+  --brand: #3dd169;
+  --brand-hover: #52e279;
+  --brand-texto: #94d7a2;
+  --action-blue: #94d7a2;
+  --accent-text: #94d7a2;
+  --primary-foreground: #0b2611;
+  --accent-foreground: #0b2612;
+  --primary-soft: rgba(61, 209, 105, 0.16);
+  --selection: rgba(61, 209, 105, 0.34);
+  --toast-bg: #29332b;
+  --toast-icono: #94d7a2;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #2d372f;
+  --datatip-bg: #212a23;
+  --serie-1: #3dd169;
+  --serie-7: #8a6d1a;
+}
+:root[data-paleta-hrl='trebol'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='trebol'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #eaf1eb;
+  --head-bg: #e7efe8;
+  --brand: #016029;
+  --brand-hover: #015021;
+  --info-text: #064a6e;
+  --accent-text: #005322;
+  --action-blue: #005322;
+  --banda-hasta: #016029;
+  --brand-texto: #005322;
+  --serie-1: #016029;
+  --ok-text: #0d4a2f;
+  --head-solido: #e7efe8;
+}
+:root[data-paleta-hrl='trebol'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='trebol'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #252e26;
+  --head-bg: #252e26;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #bbe8c3;
+  --brand-texto: #bbe8c3;
+  --action-blue: #bbe8c3;
+  --brand: #4ede75;
+  --serie-1: #4ede75;
+  --banda-hasta: #016029;
+  --head-solido: #252e26;
+}
+:root[data-paleta-hrl='trebol'] body { background: #ebf3ec; }
+:root[data-paleta-hrl='trebol'][data-tema-hrl='oscuro'] body { background: #0c150e; }
+
+/* Bosque: El verde del escudo del hospital */
+:root[data-paleta-hrl='bosque']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='bosque']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #eef2ed;
+  --row-hover: #f8faf8;
+  --head-bg: #edf0ec;
+  --head-solido: #edf0ec;
+  --fila-solida: #fbfcfa;
+  --surface-sunken: #f5f7f4;
+  --track-bg: #e3e8e2;
+  --border: #e4e7e3;
+  --border-soft: #ecf0eb;
+  --brand-deep: #074a1d;
+  --brand: #2f6b3c;
+  --brand-hover: #1e5b2d;
+  --brand-texto: #266234;
+  --action-blue: #266234;
+  --accent-text: #266234;
+  --primary-soft: #e0f3e2;
+  --selection: rgba(47, 107, 60, 0.18);
+  --toast-icono: #98d6a1;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #074a1d;
+  --banda-hasta: #2f6b3c;
+  --serie-1: #2f6b3c;
+  --serie-7: #0e8c9c;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='bosque'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='bosque'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #10140f;
+  --bg-surface: #1a1e19;
+  --row-hover: #1f241e;
+  --head-bg: #232722;
+  --head-solido: #232722;
+  --fila-solida: #1d211c;
+  --surface-sunken: #1f241e;
+  --track-bg: #2c312b;
+  --border: #2d322c;
+  --border-soft: #252924;
+  --brand: #78b682;
+  --brand-hover: #87c691;
+  --brand-texto: #96d6a0;
+  --action-blue: #96d6a0;
+  --accent-text: #96d6a0;
+  --primary-foreground: #0c2611;
+  --accent-foreground: #0c2611;
+  --primary-soft: rgba(120, 182, 130, 0.16);
+  --selection: rgba(120, 182, 130, 0.34);
+  --toast-bg: #2d322c;
+  --toast-icono: #96d6a0;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #313630;
+  --datatip-bg: #252924;
+  --serie-1: #78b682;
+  --serie-7: #0e8c9c;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='bosque'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='bosque'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #edf0ec;
+  --head-bg: #eaeee9;
+  --brand: #235f31;
+  --brand-hover: #115123;
+  --info-text: #064a6e;
+  --accent-text: #125124;
+  --action-blue: #125124;
+  --banda-hasta: #235f31;
+  --brand-texto: #125124;
+  --serie-1: #235f31;
+  --ok-text: #0d4a2f;
+  --head-solido: #eaeee9;
+}
+:root[data-paleta-hrl='bosque'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='bosque'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #282d27;
+  --head-bg: #282d27;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #bce8c2;
+  --brand-texto: #bce8c2;
+  --action-blue: #bce8c2;
+  --brand: #91d09a;
+  --serie-1: #91d09a;
+  --banda-hasta: #235f31;
+  --head-solido: #282d27;
+}
+:root[data-paleta-hrl='bosque'] body { background: #eef2ed; }
+:root[data-paleta-hrl='bosque'][data-tema-hrl='oscuro'] body { background: #10140f; }
+
+/* Pino: Verde profundo y sobrio */
+:root[data-paleta-hrl='pino']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='pino']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #ecf2ef;
+  --row-hover: #f7faf8;
+  --head-bg: #ebf1ed;
+  --head-solido: #ebf1ed;
+  --fila-solida: #fafcfb;
+  --surface-sunken: #f4f7f5;
+  --track-bg: #e1e8e4;
+  --border: #e2e8e4;
+  --border-soft: #ebf0ed;
+  --brand-deep: #003221;
+  --brand: #1d4d3a;
+  --brand-hover: #0b3e2c;
+  --brand-texto: #145840;
+  --action-blue: #145840;
+  --accent-text: #145840;
+  --primary-soft: #e0f2e9;
+  --selection: rgba(29, 77, 58, 0.18);
+  --toast-icono: #94d5b7;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #003221;
+  --banda-hasta: #1d4d3a;
+  --serie-1: #1d4d3a;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='pino'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='pino'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #0e1411;
+  --bg-surface: #181e1a;
+  --row-hover: #1d2420;
+  --head-bg: #212824;
+  --head-solido: #212824;
+  --fila-solida: #1b221e;
+  --surface-sunken: #1d2420;
+  --track-bg: #2a312d;
+  --border: #2b322e;
+  --border-soft: #232a26;
+  --brand: #49a675;
+  --brand-hover: #5ab684;
+  --brand-texto: #83d9b3;
+  --action-blue: #83d9b3;
+  --accent-text: #83d9b3;
+  --primary-foreground: #052616;
+  --accent-foreground: #012619;
+  --primary-soft: rgba(73, 166, 117, 0.16);
+  --selection: rgba(73, 166, 117, 0.34);
+  --toast-bg: #2b322e;
+  --toast-icono: #83d9b3;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #2f3632;
+  --datatip-bg: #232a26;
+  --serie-1: #49a675;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='pino'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='pino'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #ebf1ed;
+  --head-bg: #e8eeeb;
+  --brand: #1d4d3a;
+  --brand-hover: #0d3f2d;
+  --info-text: #064a6e;
+  --accent-text: #085139;
+  --action-blue: #085139;
+  --banda-hasta: #1d4d3a;
+  --brand-texto: #085139;
+  --serie-1: #1d4d3a;
+  --ok-text: #0d4a2f;
+  --head-solido: #e8eeeb;
+}
+:root[data-paleta-hrl='pino'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='pino'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #262d29;
+  --head-bg: #262d29;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #b0eacf;
+  --brand-texto: #b0eacf;
+  --action-blue: #b0eacf;
+  --brand: #78d4a1;
+  --serie-1: #78d4a1;
+  --banda-hasta: #1d4d3a;
+  --head-solido: #262d29;
+}
+:root[data-paleta-hrl='pino'] body { background: #ecf2ef; }
+:root[data-paleta-hrl='pino'][data-tema-hrl='oscuro'] body { background: #0e1411; }
+
+/* Salvia: Verde grisáceo, suave a la vista */
+:root[data-paleta-hrl='salvia']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='salvia']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #ecf3ee;
+  --row-hover: #f7faf8;
+  --head-bg: #ebf1ec;
+  --head-solido: #ebf1ec;
+  --fila-solida: #fafcfa;
+  --surface-sunken: #f3f8f5;
+  --track-bg: #e1e8e3;
+  --border: #e2e8e4;
+  --border-soft: #eaf0ec;
+  --brand-deep: #274535;
+  --brand: #4c6b5a;
+  --brand-hover: #3d5b4b;
+  --brand-texto: #375b48;
+  --action-blue: #375b48;
+  --accent-text: #375b48;
+  --primary-soft: #e4f0e9;
+  --selection: rgba(76, 107, 90, 0.18);
+  --toast-icono: #a8cfb9;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #274535;
+  --banda-hasta: #4c6b5a;
+  --serie-1: #4c6b5a;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='salvia'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='salvia'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #0d1510;
+  --bg-surface: #171f19;
+  --row-hover: #1d241f;
+  --head-bg: #202823;
+  --head-solido: #202823;
+  --fila-solida: #1a221d;
+  --surface-sunken: #1d241f;
+  --track-bg: #29312c;
+  --border: #2b332d;
+  --border-soft: #222a24;
+  --brand: #8dae9b;
+  --brand-hover: #9cbeaa;
+  --brand-texto: #88d8ae;
+  --action-blue: #88d8ae;
+  --accent-text: #88d8ae;
+  --primary-foreground: #042617;
+  --accent-foreground: #032617;
+  --primary-soft: rgba(141, 174, 155, 0.16);
+  --selection: rgba(141, 174, 155, 0.34);
+  --toast-bg: #2b332d;
+  --toast-icono: #88d8ae;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #2e3631;
+  --datatip-bg: #222a24;
+  --serie-1: #8dae9b;
+  --serie-6: #8a6d1a;
+}
+:root[data-paleta-hrl='salvia'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='salvia'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #ebf1ec;
+  --head-bg: #e8efea;
+  --brand: #3c5a4a;
+  --brand-hover: #2e4c3c;
+  --info-text: #064a6e;
+  --accent-text: #2b4e3c;
+  --action-blue: #2b4e3c;
+  --banda-hasta: #3c5a4a;
+  --brand-texto: #2b4e3c;
+  --serie-1: #3c5a4a;
+  --ok-text: #0d4a2f;
+  --head-solido: #e8efea;
+}
+:root[data-paleta-hrl='salvia'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='salvia'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #262e28;
+  --head-bg: #262e28;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #b3eacb;
+  --brand-texto: #b3eacb;
+  --action-blue: #b3eacb;
+  --brand: #a6c7b4;
+  --serie-1: #a6c7b4;
+  --banda-hasta: #3c5a4a;
+  --head-solido: #262e28;
+}
+:root[data-paleta-hrl='salvia'] body { background: #ecf3ee; }
+:root[data-paleta-hrl='salvia'][data-tema-hrl='oscuro'] body { background: #0d1510; }
+
+/* Lima: Verde claro y luminoso */
+:root[data-paleta-hrl='lima']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='lima']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #eef3e8;
+  --row-hover: #f8faf5;
+  --head-bg: #ecf1e7;
+  --head-solido: #ecf1e7;
+  --fila-solida: #fafcf9;
+  --surface-sunken: #f4f8f1;
+  --track-bg: #e3e9dc;
+  --border: #e3e8de;
+  --border-soft: #ecf0e7;
+  --brand-deep: #294700;
+  --brand: #4a7510;
+  --brand-hover: #3d6400;
+  --brand-texto: #426c02;
+  --action-blue: #426c02;
+  --accent-text: #426c02;
+  --primary-soft: #e6f1dd;
+  --selection: rgba(74, 117, 16, 0.18);
+  --toast-icono: #add28d;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #294700;
+  --banda-hasta: #4a7510;
+  --serie-1: #4a7510;
+  --serie-7: #8a6d1a;
+}
+:root[data-paleta-hrl='lima'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='lima'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #101509;
+  --bg-surface: #191f12;
+  --row-hover: #1f2418;
+  --head-bg: #22281c;
+  --head-solido: #22281c;
+  --fila-solida: #1d2216;
+  --surface-sunken: #1f2418;
+  --track-bg: #2b3125;
+  --border: #2d3326;
+  --border-soft: #242a1d;
+  --brand: #a0d14b;
+  --brand-hover: #b0e25d;
+  --brand-texto: #add28d;
+  --action-blue: #add28d;
+  --accent-text: #add28d;
+  --primary-foreground: #192307;
+  --accent-foreground: #172409;
+  --primary-soft: rgba(160, 209, 75, 0.16);
+  --selection: rgba(160, 209, 75, 0.34);
+  --toast-bg: #2d3326;
+  --toast-icono: #add28d;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #303729;
+  --datatip-bg: #242a1d;
+  --serie-1: #a0d14b;
+  --serie-7: #8a6d1a;
+}
+:root[data-paleta-hrl='lima'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='lima'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #ecf1e7;
+  --head-bg: #eaefe4;
+  --brand: #385c00;
+  --brand-hover: #2d4d00;
+  --info-text: #064a6e;
+  --accent-text: #2f4f00;
+  --action-blue: #2f4f00;
+  --banda-hasta: #385c00;
+  --brand-texto: #2f4f00;
+  --serie-1: #385c00;
+  --ok-text: #0d4a2f;
+  --head-solido: #eaefe4;
+}
+:root[data-paleta-hrl='lima'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='lima'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #282e21;
+  --head-bg: #282e21;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #cbe5b5;
+  --brand-texto: #cbe5b5;
+  --action-blue: #cbe5b5;
+  --brand: #a0d14b;
+  --serie-1: #a0d14b;
+  --banda-hasta: #385c00;
+  --head-solido: #282e21;
+}
+:root[data-paleta-hrl='lima'] body { background: #eef3e8; }
+:root[data-paleta-hrl='lima'][data-tema-hrl='oscuro'] body { background: #101509; }
+
+/* Oliva: Verde cálido, tirando a amarillo */
+:root[data-paleta-hrl='oliva']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='oliva']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #f0f2e9;
+  --row-hover: #f9f9f6;
+  --head-bg: #eff0e8;
+  --head-solido: #eff0e8;
+  --fila-solida: #fbfcf9;
+  --surface-sunken: #f6f7f2;
+  --track-bg: #e6e7de;
+  --border: #e6e7df;
+  --border-soft: #eeefe8;
+  --brand-deep: #394301;
+  --brand: #5c6a1c;
+  --brand-hover: #4d5a03;
+  --brand-texto: #546110;
+  --action-blue: #546110;
+  --accent-text: #546110;
+  --primary-soft: #eaf0da;
+  --selection: rgba(92, 106, 28, 0.18);
+  --toast-icono: #bdce83;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #394301;
+  --banda-hasta: #5c6a1c;
+  --serie-1: #5c6a1c;
+  --serie-7: #18794e;
+}
+:root[data-paleta-hrl='oliva'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='oliva'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #12140a;
+  --bg-surface: #1c1e14;
+  --row-hover: #222319;
+  --head-bg: #25271d;
+  --head-solido: #25271d;
+  --fila-solida: #202117;
+  --surface-sunken: #222319;
+  --track-bg: #2f3026;
+  --border: #303227;
+  --border-soft: #27291f;
+  --brand: #9dae62;
+  --brand-hover: #acbe71;
+  --brand-texto: #bdce83;
+  --action-blue: #bdce83;
+  --accent-text: #bdce83;
+  --primary-foreground: #1d2204;
+  --accent-foreground: #1d2204;
+  --primary-soft: rgba(157, 174, 98, 0.16);
+  --selection: rgba(157, 174, 98, 0.34);
+  --toast-bg: #303227;
+  --toast-icono: #bdce83;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #34352b;
+  --datatip-bg: #27291f;
+  --serie-1: #9dae62;
+  --serie-7: #1d7c51;
+}
+:root[data-paleta-hrl='oliva'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='oliva'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #eff0e8;
+  --head-bg: #eceee5;
+  --brand: #4c5901;
+  --brand-hover: #3f4b00;
+  --info-text: #064a6e;
+  --accent-text: #404c00;
+  --action-blue: #404c00;
+  --banda-hasta: #4c5901;
+  --brand-texto: #404c00;
+  --serie-1: #4c5901;
+  --ok-text: #0d4a2f;
+  --head-solido: #eceee5;
+}
+:root[data-paleta-hrl='oliva'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='oliva'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #2b2c22;
+  --head-bg: #2b2c22;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #d5e2ae;
+  --brand-texto: #d5e2ae;
+  --action-blue: #d5e2ae;
+  --brand: #b6c87b;
+  --serie-1: #b6c87b;
+  --banda-hasta: #4c5901;
+  --head-solido: #2b2c22;
+}
+:root[data-paleta-hrl='oliva'] body { background: #f0f2e9; }
+:root[data-paleta-hrl='oliva'][data-tema-hrl='oscuro'] body { background: #12140a; }
+
+/* Musgo: Verde oscuro y terroso */
+:root[data-paleta-hrl='musgo']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='musgo']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --bg-app: #eff2eb;
+  --row-hover: #f8f9f7;
+  --head-bg: #eef0ea;
+  --head-solido: #eef0ea;
+  --fila-solida: #fbfcfa;
+  --surface-sunken: #f6f7f3;
+  --track-bg: #e5e7df;
+  --border: #e5e7e1;
+  --border-soft: #edefea;
+  --brand-deep: #223003;
+  --brand: #3b4a1f;
+  --brand-hover: #2d3b10;
+  --brand-texto: #43561d;
+  --action-blue: #43561d;
+  --accent-text: #43561d;
+  --primary-soft: #e9f0df;
+  --selection: rgba(59, 74, 31, 0.18);
+  --toast-icono: #b7ce92;
+  --info: #0ea5e9;
+  --info-text: #075985;
+  --info-soft: #e4f3fc;
+  --success: #18794e;
+  --ok-text: #12603e;
+  --success-soft: #e5f3ec;
+  --banda-desde: #223003;
+  --banda-hasta: #3b4a1f;
+  --serie-1: #3b4a1f;
+  --serie-7: #18794e;
+}
+:root[data-paleta-hrl='musgo'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='musgo'][data-tema-hrl='oscuro'] .hrl-portal {
+  --bg-app: #11140c;
+  --bg-surface: #1b1e16;
+  --row-hover: #21231b;
+  --head-bg: #25271f;
+  --head-solido: #25271f;
+  --fila-solida: #1f2119;
+  --surface-sunken: #21231b;
+  --track-bg: #2e3028;
+  --border: #2f3229;
+  --border-soft: #262921;
+  --brand: #86985c;
+  --brand-hover: #95a86b;
+  --brand-texto: #b5d088;
+  --action-blue: #b5d088;
+  --accent-text: #b5d088;
+  --primary-foreground: #1b2305;
+  --accent-foreground: #1a2306;
+  --primary-soft: rgba(134, 152, 92, 0.16);
+  --selection: rgba(134, 152, 92, 0.34);
+  --toast-bg: #2f3229;
+  --toast-icono: #b5d088;
+  --info-text: #8fd3fb;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #3fbf86;
+  --ok-text: #6fdba6;
+  --success-soft: rgba(63, 191, 134, 0.18);
+  --tip-bg: #33352d;
+  --datatip-bg: #262921;
+  --serie-1: #86985c;
+  --serie-7: #1d7c51;
+}
+:root[data-paleta-hrl='musgo'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-nuevo,
+:root[data-paleta-hrl='musgo'][data-contraste-hrl='alto']:not([data-tema-hrl='oscuro']) .hrl-portal {
+  --border: #6b7685;
+  --border-soft: #7c8696;
+  --row-hover: #eef0ea;
+  --head-bg: #ebeee7;
+  --brand: #3b4a1f;
+  --brand-hover: #2e3d11;
+  --info-text: #064a6e;
+  --accent-text: #3b4d14;
+  --action-blue: #3b4d14;
+  --banda-hasta: #3b4a1f;
+  --brand-texto: #3b4d14;
+  --serie-1: #3b4a1f;
+  --ok-text: #0d4a2f;
+  --head-solido: #ebeee7;
+}
+:root[data-paleta-hrl='musgo'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-nuevo,
+:root[data-paleta-hrl='musgo'][data-contraste-hrl='alto'][data-tema-hrl='oscuro'] .hrl-portal {
+  --border: #8793a1;
+  --border-soft: #6f7b88;
+  --row-hover: #2a2d24;
+  --head-bg: #2a2d24;
+  --info-text: #b6e3fd;
+  --ok-text: #8ff0c0;
+  --accent-text: #d0e4b1;
+  --brand-texto: #d0e4b1;
+  --action-blue: #d0e4b1;
+  --brand: #b4c789;
+  --serie-1: #b4c789;
+  --banda-hasta: #3b4a1f;
+  --head-solido: #2a2d24;
+}
+:root[data-paleta-hrl='musgo'] body { background: #eff2eb; }
+:root[data-paleta-hrl='musgo'][data-tema-hrl='oscuro'] body { background: #11140c; }
+/* PALETAS: fin */
 
 
 /* ------------------------------------------- Filas marcadas de las tablas */
@@ -3513,7 +4337,7 @@ body { margin: 0; background: #f1f2f4; }
 
 .hrl-aviso--ok {
   background: var(--success-soft);
-  border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-color: color-mix(in srgb, var(--success) 22%, transparent);
   color: var(--success-text);
 }
 
@@ -3580,7 +4404,7 @@ body { margin: 0; background: #f1f2f4; }
 
 .hrl-paso--on {
   border-color: var(--primary);
-  background: var(--success-soft);
+  background: var(--primary-soft);
 }
 
 .hrl-paso__num {
@@ -4063,7 +4887,7 @@ body { margin: 0; background: #f1f2f4; }
    extremo. Una tarjeta como las demás (blanca, esquina de 22), con un borde
    del tono cuando avisa de algo que apremia. */
 .hrl-mochi-aviso {
-  --mochi-fondo: var(--success-soft);
+  --mochi-fondo: var(--primary-soft);
   --mochi-texto: var(--primary-text);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -5256,7 +6080,7 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 .hrl-fecha__dia:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .hrl-fecha__dia:disabled { color: var(--text-disabled); cursor: not-allowed; }
 .hrl-fecha__dia--hoy { box-shadow: inset 0 0 0 1px var(--primary); font-weight: var(--weight-bold); }
-.hrl-fecha__dia--tramo { background: var(--success-soft); border-radius: 0; }
+.hrl-fecha__dia--tramo { background: var(--primary-soft); border-radius: 0; }
 .hrl-fecha__dia--elegido { background: var(--primary); color: var(--primary-foreground); font-weight: var(--weight-bold); }
 @media (hover: hover) {
   .hrl-fecha__dia:not(:disabled):not(.hrl-fecha__dia--elegido):hover { background: var(--row-hover); }
@@ -5351,7 +6175,7 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 .hrl-subir__zona:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
-.hrl-subir--encima .hrl-subir__zona { border-color: var(--primary); background: var(--success-soft); }
+.hrl-subir--encima .hrl-subir__zona { border-color: var(--primary); background: var(--primary-soft); }
 .hrl-subir--error .hrl-subir__zona { border-color: var(--destructive); }
 .hrl-subir--bloqueado .hrl-subir__zona { cursor: not-allowed; opacity: 0.7; }
 .hrl-subir__icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); color: var(--primary-text); box-shadow: var(--shadow-sm); }
@@ -5390,7 +6214,7 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 /* Ancho exacto: la columna fija que sigue se pega a 44 px del borde. */
 .hrl-table .hrl-table__casilla-celda { box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; padding-inline: 12px 4px; }
 .hrl-table__casilla { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
-.hrl-table tr.hrl-fila--elegida > td { background: var(--success-soft); }
+.hrl-table tr.hrl-fila--elegida > td { background: var(--primary-soft); }
 .hrl-table-wrap--desplaza { overflow-x: auto; }
 .hrl-table .hrl-table__fija {
   position: sticky;
@@ -5401,7 +6225,9 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 }
 .hrl-table thead .hrl-table__fija { z-index: calc(var(--z-sticky, 2) + 1); background: var(--head-solido, var(--bg-surface)); }
 .hrl-table .hrl-table__fija--tras-casilla { left: 44px; }
-.hrl-table tr.hrl-fila--elegida > .hrl-table__fija { background: color-mix(in srgb, var(--success-soft) 100%, var(--bg-surface)); }
+/* El tinte sobre la superficie, y no solo: en oscuro es translúcido y lo que
+   pasa por debajo al desplazar se leería a través de la celda fija. */
+.hrl-table tr.hrl-fila--elegida > .hrl-table__fija { background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--bg-surface); }
 
 /* Barra de lo elegido */
 .hrl-lote {
@@ -5647,7 +6473,7 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
   }
   .hrl-pestanas-movil__item > span:not(.hrl-pestanas-movil__badge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hrl-pestanas-movil__item:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-  .hrl-pestanas-movil__item--on { color: var(--primary-text); background: var(--success-soft); }
+  .hrl-pestanas-movil__item--on { color: var(--primary-text); background: var(--primary-soft); }
   .hrl-pestanas-movil__badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--destructive); color: var(--destructive-foreground); font-size: var(--text-xs); line-height: 18px; }
   .hrl-shell--con-pestanas .hrl-content { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -5671,4 +6497,141 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
      como cambio de color sin barrido. */
   .hrl-btn--sostener::after { transform: none; opacity: 0; }
   .hrl-btn--sosteniendo::after { opacity: 1; transition: opacity var(--hrl-sostener-ms, 1200ms) linear; }
+}
+
+/* ------------------------------------------- selector de paleta (2.6.0) */
+/* Tres por fila en el cajón; dos en el teléfono o con el texto agrandado. */
+.hrl-paletas { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(104px * var(--hrl-escala-texto, 1)), 1fr)); gap: var(--space-2); }
+.hrl-paletas__opcion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--touch-target-lg);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+@media (hover: hover) { .hrl-paletas__opcion:hover { background: var(--row-hover); } }
+/* El borde doble se dibuja con sombra: así elegir no mueve nada de sitio. */
+.hrl-paletas__opcion[aria-checked='true'] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.hrl-paletas__muestra { display: flex; height: 26px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.hrl-paletas__muestra > span { flex: 1; }
+.hrl-paletas__nombre { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); min-height: 18px; }
+.hrl-paletas__nombre svg { flex: 0 0 auto; color: var(--primary-text); }
+
+/* =====================================================================
+   El teléfono (2.6.0)
+   ===================================================================== */
+
+/* --- Tabla que no cabe --- */
+
+/* Queda algo a la derecha: el borde se difumina. Con máscara y no con una
+   sombra pintada, así vale sobre cualquier fondo y paleta. Al enfocar la caja
+   se quita, para no comerse el contorno del foco. */
+@media (pointer: coarse), (max-width: 599px) {
+  .hrl-table-wrap--desborda[data-queda]:not(:focus-visible) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+}
+.hrl-table-wrap:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* La primera columna se queda: sin ella, tras deslizar no se sabe de quién es
+   cada cifra. Con un tope de ancho, para que deje sitio a las demás. Una celda
+   que abarca varias columnas (una fila de grupo) no se fija. */
+@media (max-width: 599px) {
+  .hrl-table-wrap--desborda .hrl-table tr > :first-child:not([colspan]:not([colspan='1'])) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 38vw;
+    white-space: normal;
+    overflow-wrap: break-word;
+    background-color: var(--bg-surface);
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+  .hrl-table-wrap--desborda .hrl-table thead tr > :first-child:not([colspan]:not([colspan='1'])) { z-index: calc(var(--z-sticky, 2) + 1); }
+}
+
+/* --- Fichas: las filas de una tabla de registros --- */
+.hrl-fichas { display: flex; flex-direction: column; }
+.hrl-fichas__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-bottom: var(--space-3); }
+.hrl-fichas__barra:empty { display: none; }
+.hrl-fichas__orden { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: center; min-width: 0; gap: var(--space-2); color: var(--muted-foreground); font-size: var(--text-sm); }
+.hrl-fichas__orden > span { flex: 0 0 auto; }
+.hrl-fichas__orden > select { flex: 1 1 170px; width: 0; min-width: 0; }
+.hrl-fichas__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; list-style: none; }
+.hrl-fichas--cambiando .hrl-fichas__lista { opacity: 0.5; }
+.hrl-ficha { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.hrl-ficha--elegida { background: var(--primary-soft); }
+.hrl-section--flush .hrl-fichas__barra,
+.hrl-section--flush .hrl-ficha { padding-inline: 16px; }
+.hrl-section--flush .hrl-fichas__lista { gap: 0; }
+.hrl-ficha__cabeza { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); }
+.hrl-ficha__titulo { flex: 1 1 auto; min-width: 0; font-size: var(--text-md, 14.5px); font-weight: var(--weight-bold); color: var(--foreground); overflow-wrap: anywhere; }
+.hrl-ficha__titulo .hrl-btn--enlace { font-size: inherit; }
+.hrl-ficha__acciones { flex: 0 0 auto; }
+.hrl-ficha__datos { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.hrl-ficha__datos > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 24px; }
+.hrl-ficha__datos dt { flex: 0 0 auto; max-width: 45%; color: var(--muted-foreground); font-size: var(--text-sm); }
+.hrl-ficha__datos dd { min-width: 0; margin: 0; font-size: var(--text-base); text-align: right; overflow-wrap: anywhere; }
+
+/* --- El dedo: 40 px de zona aunque el control se vea más bajo --- */
+@media (pointer: coarse) {
+  .hrl-btn--enlace,
+  .hrl-table__sort,
+  .hrl-segmentos__opcion,
+  .hrl-vistas__item,
+  .hrl-tabs__btn,
+  .hrl-field__ver { position: relative; }
+  .hrl-btn--enlace:not(.hrl-btn--sostener)::after,
+  .hrl-table__sort::after,
+  .hrl-segmentos__opcion::after,
+  .hrl-vistas__item::after,
+  .hrl-tabs__btn::after,
+  .hrl-field__ver::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--touch-target, 40px)) / 2)) 0;
+  }
+  .hrl-field__ver::after { inset-inline: min(0px, calc((100% - var(--touch-target, 40px)) / 2)); }
+
+  /* Como .hrl-field__input: por debajo de 16 px, el iPhone acerca la página. */
+  .hrl-input-mini,
+  .hrl-select-mini,
+  .hrl-celda-editable__campo input { font-size: max(var(--text-control-touch, 1rem), var(--text-base, 13.5px)); }
+  .hrl-select-mini { max-width: 100%; text-overflow: ellipsis; }
+}
+
+/* --- Pestañas al pie --- */
+/* El nombre crece con el texto hasta 13 px y ahí para: son cinco pestañas en
+   360 px y más grande se cortaba («Monit…»), que se lee peor que un poco menos
+   de tamaño. El icono y el resto de la pantalla sí siguen la preferencia. */
+@media (max-width: 899px) {
+  /* `auto` y no 0: un nombre largo («Consolidados») toma lo que a «Menú» le sobra. */
+  .hrl-pestanas-movil__item { flex: 1 1 auto; padding-inline: 0; font-size: min(var(--text-xs), 13px); letter-spacing: -0.01em; }
+}
+
+/* --- Teléfono en horizontal --- */
+/* Con 360 px de alto, las dos barras se llevaban la mitad. La de arriba pasa a
+   irse con la página y en una sola fila; la de abajo, icono y nombre en línea. */
+@media (max-width: 999px) and (max-height: 480px) and (orientation: landscape) {
+  :root { --hrl-topbar-h: 0px !important; }
+  .hrl-topbar { position: static; }
+  .hrl-topbar__row { flex-wrap: nowrap; min-height: 0; padding-block: 6px; }
+  .hrl-topbar__row .hrl-vistas-marco,
+  .hrl-topbar__row .hrl-topbar__centro { order: 0; flex: 1 1 0; width: auto; min-width: 0; flex-basis: 0; }
+  .hrl-pestanas-movil { padding-block: 2px calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .hrl-pestanas-movil__item { flex-direction: row; gap: 6px; min-height: 40px; padding-block: 0; }
+  .hrl-pestanas-movil__badge { top: 2px; left: auto; right: 4px; }
+  .hrl-shell--con-pestanas .hrl-content { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
 }

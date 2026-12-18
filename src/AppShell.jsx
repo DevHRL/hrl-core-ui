@@ -7,9 +7,12 @@ import { Tooltip } from './Tooltip.jsx';
 import { readTheme, applyTheme } from './theme.js';
 import { usePreferences, PREFERENCE_DEFAULTS } from './preferences.js';
 import { SegmentedControl } from './SegmentedControl.jsx';
+import { PalettePicker } from './PalettePicker.jsx';
+import { PALETTES } from './palettes.js';
 import { Switch } from './Switch.jsx';
 import { Button } from './Button.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useBackClose } from './useBackClose.js';
 import { DropdownMenu } from './DropdownMenu.jsx';
 import { TabsPill, PAGE_TABS_ID } from './PageTabs.jsx';
 import { devolverFoco } from './focus.js';
@@ -318,7 +321,7 @@ const DENSIDADES = [
 ];
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 
-/* Apariencia y accesibilidad: modo oscuro, contraste, tamaño del texto,
+/* Apariencia y accesibilidad: modo oscuro, paleta de colores, contraste, tamaño del texto,
    densidad y subrayado de enlaces. Todo se aplica al instante —el cambio es su propia
    vista previa— y una región aria-live dice qué cambió sin mover el foco.
    No hay interruptor de animaciones (se probó en 2.0.0 y se retiró el
@@ -328,6 +331,7 @@ const porcentaje = (n) => `${Math.round(n * 100)} %`;
    opción y las palabras con que alguien la pediría. */
 const BUSCAR_OPCION = {
   tema: 'modo oscuro tema noche claro fondo negro',
+  paleta: 'paleta de colores color tono verde agua esmeralda trebol trébol bosque pino salvia lima oliva musgo',
   contraste: 'contraste texto bordes marcados vista reflejos',
   texto: 'tamaño del texto letra grande agrandar fuente lupa',
   densidad: 'densidad compacta cómoda espacio filas aire',
@@ -342,6 +346,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
   const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
   const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
+  const paleta = PALETTES.find((p) => p.value === prefs.palette) ?? PALETTES[0];
 
   return (
     <section className="hrl-pref" aria-labelledby="hrl-pref-titulo">
@@ -353,6 +358,22 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
       {ninguna && <p className="hrl-pref__ayuda">Ninguna opción coincide con «{busqueda}».</p>}
 
       {ver('tema') && <InterruptorTema tema={tema} onCambiar={onTema} />}
+
+      {ver('paleta') && (
+      <div className="hrl-pref__opcion">
+        <p className="hrl-pref__nombre">
+          Paleta de colores <span className="hrl-pref__valor">{paleta.label}</span>
+        </p>
+        <p className="hrl-pref__ayuda">{paleta.description}. Los colores de los estados (bien, atención, error) significan lo mismo en todas.</p>
+        <PalettePicker
+          value={prefs.palette}
+          onChange={(v) => {
+            onPrefs({ palette: v });
+            setAnuncio(`Paleta ${PALETTES.find((p) => p.value === v).label}`);
+          }}
+        />
+      </div>
+      )}
 
       {ver('contraste') && (
       <div className="hrl-pref__opcion">
@@ -624,6 +645,8 @@ export function AppShell({
     if (el) requestAnimationFrame(() => devolverFoco(el));
   }, []);
   const { leaving, close } = useExitAnimation(ocultar);
+  useBackClose(abierto, close);
+  useBackClose(menuMovil, () => setMenuMovil(false));
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -703,7 +726,7 @@ export function AppShell({
       label: 'Abrir la personalización',
       group: 'Apariencia',
       icon: 'sh-gear',
-      keywords: 'modo oscuro tema contraste tamaño texto letra densidad enlaces',
+      keywords: 'modo oscuro tema paleta colores contraste tamaño texto letra densidad enlaces',
       onSelect: () => abrirPreferencias(null),
     };
     return [...pantallas, ...propios, personalizar];
@@ -872,7 +895,7 @@ export function AppShell({
                     {noLeidas > 0 && <span className="hrl-bell__badge">{noLeidas}</span>}
                   </button>
                 </Tooltip>
-                <Tooltip title="Personalización" body="Modo oscuro, contraste, tamaño del texto y subrayado de enlaces." focusable={false}>
+                <Tooltip title="Personalización" body="Modo oscuro, paleta de colores, contraste, tamaño del texto y subrayado de enlaces." focusable={false}>
                   <button
                     type="button"
                     className={`hrl-barra-boton${prefsOpen ? ' hrl-bell--on' : ''}`}

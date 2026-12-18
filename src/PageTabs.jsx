@@ -31,8 +31,12 @@ export function TabsPill({ items, active, onSelect, label, current = 'true', ale
     const nav = ref.current;
     const activa = nav?.querySelector('[aria-current]');
     if (!activa || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollLeft = activa.offsetLeft - (nav.clientWidth - activa.offsetWidth) / 2;
-  }, [active]);
+    /* Con rectángulos y no con offsetLeft: ese se mide contra el ancestro
+       posicionado, que no es la píldora, y la activa quedaba cortada. */
+    const caja = nav.getBoundingClientRect();
+    const r = activa.getBoundingClientRect();
+    nav.scrollLeft += r.left - caja.left - (caja.width - r.width) / 2;
+  }, [active, items.length]);
 
   /* Las flechas de los lados pasan a la vista anterior o a la siguiente: con
      muchas vistas (nueve consolidados) es más ordenado que buscar en la

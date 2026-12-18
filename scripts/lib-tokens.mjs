@@ -22,6 +22,14 @@ export function cargarTokens(ruta = 'tokens.json') {
     lightHigh: [lightHighFlat, lightFlat],
     darkHigh: [darkHighFlat, darkFlat, lightFlat],
   };
+  /* Cada paleta, con la misma precedencia que sus reglas en tokens.css: en
+     alto contraste, lo suyo, lo del alto contraste de siempre y su tono normal. */
+  for (const p of data.palettes?.options ?? []) {
+    CAPAS[`${p.css}:light`] = [p.light, lightFlat];
+    CAPAS[`${p.css}:dark`] = [p.dark, darkFlat, lightFlat];
+    CAPAS[`${p.css}:lightHigh`] = [p.lightHigh, lightHighFlat, p.light, lightFlat];
+    CAPAS[`${p.css}:darkHigh`] = [p.darkHigh, darkHighFlat, p.dark, darkFlat, lightFlat];
+  }
 
   function valorCrudo(nombre, tema) {
     const capa = (CAPAS[tema] ?? CAPAS.light).find((c) => nombre in c);

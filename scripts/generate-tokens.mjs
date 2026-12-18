@@ -107,7 +107,54 @@ cssNuevo = reemplazarEntre(
   bloqueGrupos(data.compact?.groups ?? []),
 );
 
+/* Paletas de color (preferencia «Paleta de colores»). Cada una sobrescribe solo
+   lo que cambia, en los cuatro modos. Un modo de alto contraste de una paleta
+   hereda primero lo que el alto contraste de siempre dice de los MISMOS tokens:
+   si no, el tono normal de la paleta, que va después y con más especificidad,
+   le quitaría los bordes y los textos marcados a quien los pidió.
+
+   El <body> queda fuera de .hrl-nuevo, donde viven los tokens, y por eso lleva
+   su color escrito (ver la regla `body`). */
+const { base: paletaBase, options: paletas } = data.palettes;
+const plano = (grupos) => Object.assign({}, ...(grupos ?? []).map((g) => g.tokens));
+const ALTO = { light: plano(data.lightHigh?.groups), dark: plano(data.darkHigh?.groups) };
+const OSCURO = "[data-tema-hrl='oscuro']";
+const CONTRASTE = "[data-contraste-hrl='alto']";
+
+function reglaPaleta(selector, tokens) {
+  const lineas = Object.entries(tokens).map(([k, v]) => `  --${k}: ${v};`).join(LF);
+  return `${selector} .hrl-nuevo,${LF}${selector} .hrl-portal {${LF}${lineas}${LF}}`;
+}
+
+const cssPaletas = paletas.map((p) => {
+  const raiz = `:root[data-paleta-hrl='${p.css}']`;
+  const heredar = (modo) => Object.fromEntries(Object.entries(ALTO[modo]).filter(([k]) => k in p[modo]));
+  return [
+    `/* ${p.label}: ${p.description} */`,
+    reglaPaleta(`${raiz}:not(${OSCURO})`, p.light),
+    reglaPaleta(`${raiz}${OSCURO}`, p.dark),
+    reglaPaleta(`${raiz}${CONTRASTE}:not(${OSCURO})`, { ...heredar('light'), ...p.lightHigh }),
+    reglaPaleta(`${raiz}${CONTRASTE}${OSCURO}`, { ...heredar('dark'), ...p.darkHigh }),
+    `${raiz} body { background: ${p.light['bg-app']}; }`,
+    `${raiz}${OSCURO} body { background: ${p.dark['bg-app']}; }`,
+  ].join(LF);
+}).join(LF + LF);
+cssNuevo = reemplazarEntre(cssNuevo, '/* PALETAS: inicio (generado) */' + LF, LF + '/* PALETAS: fin */', cssPaletas);
+
 writeFileSync('tokens.css', cssNuevo.split(LF).join(finDeLinea));
+
+/* Lo que el selector necesita saber de cada paleta, con su muestra. */
+const muestra = (t) => ['brand-deep', 'brand', 'toast-icono', 'bg-app'].map((k) => t[k]);
+const filaPaleta = (p, t) => `  { value: '${p.id}', css: '${p.css}', label: '${p.label}', description: '${p.description}', swatch: [${muestra(t).map((c) => `'${c}'`).join(', ')}] },`;
+writeFileSync('src/palettes.js', `/* Paletas de color que se eligen en la personalización.
+
+   GENERADO por scripts/generate-tokens.mjs a partir de tokens.json: no se edita
+   a mano. Los colores de cada una están en tokens.css (data-paleta-hrl); aquí
+   solo va lo que el selector muestra. La primera es la de siempre. */
+export const PALETTES = Object.freeze([
+${[filaPaleta(paletaBase, lightFlat), ...paletas.map((p) => filaPaleta(p, p.light))].join(LF)}
+]);
+`);
 
 // --------------------------------------------------------------------------
 // src/preset.js: mismo `preset` con la misma forma de siempre (color,
