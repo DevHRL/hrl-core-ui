@@ -64,6 +64,7 @@ import { preset, token, literalColor, tokensToCss } from "./preset.js";
 import { useExitAnimation, useMountedWhile, useExpandedRows, EXIT_MS } from "./useExitAnimation.js";
 import { useFloatingTip } from "./useFloatingTip.js";
 import { readTheme, applyTheme } from "./theme.js";
+import { useBackClose } from "./useBackClose.js";
 import { PALETTES } from "./palettes.js";
 import { PalettePicker } from "./PalettePicker.js";
 import { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS } from "./preferences.js";
@@ -185,6 +186,7 @@ export {
   token,
   tokensToCss,
   toneVars,
+  useBackClose,
   useExitAnimation,
   useExpandedRows,
   useFloatingTip,

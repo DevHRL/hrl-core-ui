@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useBackClose } from './useBackClose.js';
 import { devolverFoco } from './focus.js';
 
 /* Búsqueda global (2.5.0): se abre con Ctrl+K (⌘K en Mac) o con la lupa de
@@ -67,6 +68,7 @@ function Paleta({ onClose, items, recentKey, placeholder, empty }) {
     const el = origen.current;
     if (el) requestAnimationFrame(() => devolverFoco(el));
   });
+  useBackClose(true, close);
 
   /* Con el buscador vacío, lo reciente arriba (sin repetirlo abajo). */
   const filas = useMemo(() => {

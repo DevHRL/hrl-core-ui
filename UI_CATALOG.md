@@ -117,7 +117,7 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
 
 | Componente | Import | Props principales |
 |---|---|---|
-| `DataTable` | `@/core-ui` | `columns` **(req.)** · `rows` **(req.)** · `sort` · `onSortChange` · `rowKey` · `rowClass` · `legend` · `empty` · `loading` · `loadingRows` · `stickyHeader` 'auto'·true·false (2.4.0: 'auto' fija la cabecera con más de 10 filas y la tabla se desplaza en su caja) · `selectable` + `selected` (claves de `rowKey`) + `onSelectionChange` + `rowLabel(fila)` (2.5.0: casilla por fila y una para todas las de la vista, a medias si hay algunas) |
+| `DataTable` | `@/core-ui` | `columns` **(req.)** · `rows` **(req.)** · `sort` · `onSortChange` · `rowKey` · `rowClass` · `legend` · `empty` · `loading` · `loadingRows` · `stickyHeader` 'auto'·true·false · `mobile` 'scroll'·'cards' (2.4.0: 'auto' fija la cabecera con más de 10 filas y la tabla se desplaza en su caja) · `selectable` + `selected` (claves de `rowKey`) + `onSelectionChange` + `rowLabel(fila)` (2.5.0: casilla por fila y una para todas las de la vista, a medias si hay algunas) |
 | `BulkBar` | `@/core-ui` | `count` · `onClear` · `label(n)` · `children` (las acciones). La barra de lo elegido (2.5.0): pegada al pie de la ventana mientras hay algo elegido; en el teléfono, a todo el ancho |
 | `EditableCell` | `@/core-ui` | `value` · `label` **(req.)** · `kind` text·number · `onSave` (puede devolver una promesa; si falla, se queda con el error) · `validate` · `format` · `disabled` · `placeholder`. Se corrige en el sitio: clic, Intro o F2 abre; Intro o salir guarda; Esc descarta (2.5.0) |
 | `PaginatedTable` | `@/core-ui` | lo de `DataTable` más `accent` · `perPage` (10) · `resizable` · `presorted` |
@@ -139,6 +139,7 @@ tokensToCss();                    // el bloque CSS completo, para otro bundler
   group: 'SIS',                 // rótulo sobre un tramo de columnas contiguas
   groupTooltip: 'Qué agrupa',   // aclaración de ese rótulo
   sticky: true,                 // 2.5.0, solo la primera: queda fija al desplazar de lado
+  mobile: 'title',              // 2.6.0, con mobile="cards": 'title' · 'actions' · 'hidden'
 }
 ```
 
@@ -195,6 +196,7 @@ foco muestra su `DataTip`. `StackedBars` acepta `label` (el nombre del grupo par
 
 | Nombre | Para qué |
 |---|---|
+| `useBackClose(open, close)` | 2.6.0. En un teléfono, «Atrás» cierra la capa en vez de cambiar de pantalla. Las del kit ya lo traen; es para una capa propia. |
 | `useExitAnimation(onClose)` | Retrasa el cierre para poder animar la salida. Lo usan Dialog, Toast y los cajones. |
 | `useMountedWhile(open)` | Mantiene montado un bloque mientras se anima su desaparición. |
 | `useExpandedRows()` | Filas desplegables con fase de cierre, para tablas con detalle. |

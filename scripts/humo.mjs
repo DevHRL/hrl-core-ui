@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as kit from '../dist/index.js';
+import { Fichas } from '../dist/Fichas.js';
 
 const CASOS = [
   ['Button', { children: 'Aceptar' }],
@@ -193,6 +194,11 @@ const ASERCIONES = [
   ['DataTable selectable: casilla por fila y para todas', () => {
     const h = html('DataTable', { columns: [{ key: 'a', label: 'A' }], rows: [{ id: 1, a: 'x' }, { id: 2, a: 'y' }], rowKey: (f) => f.id, selectable: true, selected: [1], rowLabel: (f) => f.a });
     return h.includes('Seleccionar todas las filas') && h.includes('Seleccionar: x') && h.includes('hrl-fila--elegida');
+  }],
+  ['DataTable mobile="cards": sin ventana, la tabla de siempre', () => html('DataTable', { mobile: 'cards', columns: [{ key: 'a', label: 'A' }], rows: [{ a: 1 }] }).includes('<table')],
+  ['Fichas: nombre, acción y datos por fila, y el orden en una lista', () => {
+    const h = renderToString(createElement(Fichas, { columns: [{ key: 'a', label: 'Área', sortable: true }, { key: 'b', label: 'Estado' }, { key: 'x', label: 'Nota', mobile: 'hidden' }, { key: 'c', label: '', render: () => 'ABRIR' }], rows: [{ a: 'Nutrición', b: 'Enviado', x: 'OCULTO' }], onSortChange: () => {}, sort: { key: 'a', dir: 'asc' } }));
+    return /hrl-ficha__titulo">Nutrición/.test(h) && /hrl-ficha__acciones">ABRIR/.test(h) && /<dt>Estado<\/dt><dd>Enviado/.test(h) && !h.includes('OCULTO') && h.includes('Área ↓');
   }],
   ['DataTable sticky: primera columna fija y región desplazable', () => {
     const h = html('DataTable', { columns: [{ key: 'a', label: 'A', sticky: true }], rows: [{ a: 1 }] });

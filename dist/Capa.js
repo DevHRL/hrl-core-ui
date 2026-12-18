@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "./icons.js";
 import { anchoVisible } from "./viewport.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useBackClose } from "./useBackClose.js";
 const MARGEN = 8;
 const HUECO = 6;
 const CONSULTA_TELEFONO = "(max-width: 599px), (pointer: coarse) and (max-width: 899px)";
@@ -24,6 +25,7 @@ function Capa({ ancla, onClose, titulo, role = "dialog", id, className, anchoMin
   const caja = useRef(null);
   const [lugar, setLugar] = useState(null);
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
   const cerrar = useRef(close);
   cerrar.current = close;
   useLayoutEffect(() => {

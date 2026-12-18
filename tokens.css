@@ -6225,7 +6225,9 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 }
 .hrl-table thead .hrl-table__fija { z-index: calc(var(--z-sticky, 2) + 1); background: var(--head-solido, var(--bg-surface)); }
 .hrl-table .hrl-table__fija--tras-casilla { left: 44px; }
-.hrl-table tr.hrl-fila--elegida > .hrl-table__fija { background: color-mix(in srgb, var(--primary-soft) 100%, var(--bg-surface)); }
+/* El tinte sobre la superficie, y no solo: en oscuro es translúcido y lo que
+   pasa por debajo al desplazar se leería a través de la celda fija. */
+.hrl-table tr.hrl-fila--elegida > .hrl-table__fija { background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--bg-surface); }
 
 /* Barra de lo elegido */
 .hrl-lote {
@@ -6525,3 +6527,111 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 .hrl-paletas__muestra > span { flex: 1; }
 .hrl-paletas__nombre { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); min-height: 18px; }
 .hrl-paletas__nombre svg { flex: 0 0 auto; color: var(--primary-text); }
+
+/* =====================================================================
+   El teléfono (2.6.0)
+   ===================================================================== */
+
+/* --- Tabla que no cabe --- */
+
+/* Queda algo a la derecha: el borde se difumina. Con máscara y no con una
+   sombra pintada, así vale sobre cualquier fondo y paleta. Al enfocar la caja
+   se quita, para no comerse el contorno del foco. */
+@media (pointer: coarse), (max-width: 599px) {
+  .hrl-table-wrap--desborda[data-queda]:not(:focus-visible) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+}
+.hrl-table-wrap:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* La primera columna se queda: sin ella, tras deslizar no se sabe de quién es
+   cada cifra. Con un tope de ancho, para que deje sitio a las demás. Una celda
+   que abarca varias columnas (una fila de grupo) no se fija. */
+@media (max-width: 599px) {
+  .hrl-table-wrap--desborda .hrl-table tr > :first-child:not([colspan]:not([colspan='1'])) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 38vw;
+    white-space: normal;
+    overflow-wrap: break-word;
+    background-color: var(--bg-surface);
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+  .hrl-table-wrap--desborda .hrl-table thead tr > :first-child:not([colspan]:not([colspan='1'])) { z-index: calc(var(--z-sticky, 2) + 1); }
+}
+
+/* --- Fichas: las filas de una tabla de registros --- */
+.hrl-fichas { display: flex; flex-direction: column; }
+.hrl-fichas__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding-bottom: var(--space-3); }
+.hrl-fichas__barra:empty { display: none; }
+.hrl-fichas__orden { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: center; min-width: 0; gap: var(--space-2); color: var(--muted-foreground); font-size: var(--text-sm); }
+.hrl-fichas__orden > span { flex: 0 0 auto; }
+.hrl-fichas__orden > select { flex: 1 1 170px; width: 0; min-width: 0; }
+.hrl-fichas__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; list-style: none; }
+.hrl-fichas--cambiando .hrl-fichas__lista { opacity: 0.5; }
+.hrl-ficha { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
+.hrl-ficha--elegida { background: var(--primary-soft); }
+.hrl-section--flush .hrl-fichas__barra,
+.hrl-section--flush .hrl-ficha { padding-inline: 16px; }
+.hrl-section--flush .hrl-fichas__lista { gap: 0; }
+.hrl-ficha__cabeza { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target); }
+.hrl-ficha__titulo { flex: 1 1 auto; min-width: 0; font-size: var(--text-md, 14.5px); font-weight: var(--weight-bold); color: var(--foreground); overflow-wrap: anywhere; }
+.hrl-ficha__titulo .hrl-btn--enlace { font-size: inherit; }
+.hrl-ficha__acciones { flex: 0 0 auto; }
+.hrl-ficha__datos { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.hrl-ficha__datos > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 24px; }
+.hrl-ficha__datos dt { flex: 0 0 auto; max-width: 45%; color: var(--muted-foreground); font-size: var(--text-sm); }
+.hrl-ficha__datos dd { min-width: 0; margin: 0; font-size: var(--text-base); text-align: right; overflow-wrap: anywhere; }
+
+/* --- El dedo: 40 px de zona aunque el control se vea más bajo --- */
+@media (pointer: coarse) {
+  .hrl-btn--enlace,
+  .hrl-table__sort,
+  .hrl-segmentos__opcion,
+  .hrl-vistas__item,
+  .hrl-tabs__btn,
+  .hrl-field__ver { position: relative; }
+  .hrl-btn--enlace:not(.hrl-btn--sostener)::after,
+  .hrl-table__sort::after,
+  .hrl-segmentos__opcion::after,
+  .hrl-vistas__item::after,
+  .hrl-tabs__btn::after,
+  .hrl-field__ver::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--touch-target, 40px)) / 2)) 0;
+  }
+  .hrl-field__ver::after { inset-inline: min(0px, calc((100% - var(--touch-target, 40px)) / 2)); }
+
+  /* Como .hrl-field__input: por debajo de 16 px, el iPhone acerca la página. */
+  .hrl-input-mini,
+  .hrl-select-mini,
+  .hrl-celda-editable__campo input { font-size: max(var(--text-control-touch, 1rem), var(--text-base, 13.5px)); }
+  .hrl-select-mini { max-width: 100%; text-overflow: ellipsis; }
+}
+
+/* --- Pestañas al pie --- */
+/* El nombre crece con el texto hasta 13 px y ahí para: son cinco pestañas en
+   360 px y más grande se cortaba («Monit…»), que se lee peor que un poco menos
+   de tamaño. El icono y el resto de la pantalla sí siguen la preferencia. */
+@media (max-width: 899px) {
+  /* `auto` y no 0: un nombre largo («Consolidados») toma lo que a «Menú» le sobra. */
+  .hrl-pestanas-movil__item { flex: 1 1 auto; padding-inline: 0; font-size: min(var(--text-xs), 13px); letter-spacing: -0.01em; }
+}
+
+/* --- Teléfono en horizontal --- */
+/* Con 360 px de alto, las dos barras se llevaban la mitad. La de arriba pasa a
+   irse con la página y en una sola fila; la de abajo, icono y nombre en línea. */
+@media (max-width: 999px) and (max-height: 480px) and (orientation: landscape) {
+  :root { --hrl-topbar-h: 0px !important; }
+  .hrl-topbar { position: static; }
+  .hrl-topbar__row { flex-wrap: nowrap; min-height: 0; padding-block: 6px; }
+  .hrl-topbar__row .hrl-vistas-marco,
+  .hrl-topbar__row .hrl-topbar__centro { order: 0; flex: 1 1 0; width: auto; min-width: 0; flex-basis: 0; }
+  .hrl-pestanas-movil { padding-block: 2px calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .hrl-pestanas-movil__item { flex-direction: row; gap: 6px; min-height: 40px; padding-block: 0; }
+  .hrl-pestanas-movil__badge { top: 2px; left: auto; right: 4px; }
+  .hrl-shell--con-pestanas .hrl-content { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+}

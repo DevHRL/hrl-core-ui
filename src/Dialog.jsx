@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons.jsx';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useBackClose } from './useBackClose.js';
 
 /* Se monta en document.body. Dentro del panel no serviría: la animación
    `panelIn` de .hrl-content deja un transform rellenando hacia adelante, lo
@@ -17,6 +18,7 @@ import { useExitAnimation } from './useExitAnimation.js';
 export function Dialog({ title, subtitle, onClose, maxWidth = 960, size = 'md', closeButton = true, children, footer }) {
   /* El cierre pasa por `close`, que anima la salida antes de desmontar. */
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
 
   useEffect(() => {
     const alTeclear = (e) => {

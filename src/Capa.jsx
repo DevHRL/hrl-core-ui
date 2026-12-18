@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from './icons.jsx';
 import { anchoVisible } from './viewport.js';
 import { useExitAnimation } from './useExitAnimation.js';
+import { useBackClose } from './useBackClose.js';
 
 /* La capa que se abre desde un control (2.5.0): el calendario de DatePicker,
    la lista de Combobox. En escritorio cuelga del control, debajo si cabe y si
@@ -37,6 +38,7 @@ export function Capa({ ancla, onClose, titulo, role = 'dialog', id, className, a
   const caja = useRef(null);
   const [lugar, setLugar] = useState(null);
   const { leaving, close } = useExitAnimation(onClose);
+  useBackClose(true, close);
   const cerrar = useRef(close);
   cerrar.current = close;
 

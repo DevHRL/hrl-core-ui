@@ -13,6 +13,7 @@ import { PALETTES } from "./palettes.js";
 import { Switch } from "./Switch.js";
 import { Button } from "./Button.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useBackClose } from "./useBackClose.js";
 import { DropdownMenu } from "./DropdownMenu.js";
 import { TabsPill, PAGE_TABS_ID } from "./PageTabs.js";
 import { devolverFoco } from "./focus.js";
@@ -476,6 +477,8 @@ function AppShell({
     if (el) requestAnimationFrame(() => devolverFoco(el));
   }, []);
   const { leaving, close } = useExitAnimation(ocultar);
+  useBackClose(abierto, close);
+  useBackClose(menuMovil, () => setMenuMovil(false));
   useEffect(() => {
     if (!abierto) return void 0;
     const alTeclear = (e) => {

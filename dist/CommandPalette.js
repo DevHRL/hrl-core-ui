@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./icons.js";
 import { useExitAnimation } from "./useExitAnimation.js";
+import { useBackClose } from "./useBackClose.js";
 import { devolverFoco } from "./focus.js";
 const normalizar = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const RECIENTES = 5;
@@ -40,6 +41,7 @@ function Paleta({ onClose, items, recentKey, placeholder, empty }) {
     const el = origen.current;
     if (el) requestAnimationFrame(() => devolverFoco(el));
   });
+  useBackClose(true, close);
   const filas = useMemo(() => {
     if (consulta.trim()) return filterCommands(items, consulta);
     const porId = new Map(items.map((it) => [it.id, it]));
