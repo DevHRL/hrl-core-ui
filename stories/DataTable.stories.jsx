@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataTable, Badge, IconButton } from '../src/index.js';
+import { DataTable, Badge, IconButton, sortRows } from '../src/index.js';
 
 export default { title: 'Datos / DataTable' };
 
@@ -63,3 +63,28 @@ export const Cargando = () => <DataTable columns={COLUMNAS} rows={[]} loading lo
 export const Vacio = () => (
   <DataTable columns={COLUMNAS} rows={[]} empty="Sin registros para el periodo seleccionado." />
 );
+
+/* 2.4.0: más de diez filas y la cabecera se fija sola (`stickyHeader` 'auto').
+   La tabla se desplaza dentro de su caja; con Tab se llega a la caja y las
+   flechas la desplazan. */
+const MUCHAS = Array.from({ length: 40 }, (_, i) => ({
+  id: String(200 + i).padStart(5, '0'),
+  nombre: `Elemento ${i + 1}`,
+  estado: ['ok', 'warn', 'crit'][i % 3],
+  cantidad: (i * 37) % 90,
+}));
+
+export const CabeceraFija = () => {
+  const [sort, setSort] = useState({ key: null, dir: null });
+  const columnas = COLUMNAS.map((c) => (c.key === 'nombre' || c.key === 'cantidad' ? { ...c, sortable: true, numeric: c.key === 'cantidad' } : c));
+  return (
+    <DataTable
+      columns={columnas}
+      rows={sortRows(MUCHAS, sort, columnas)}
+      sort={sort}
+      onSortChange={setSort}
+      rowKey={(f) => f.id}
+      legend="Tercer clic en una columna: vuelve al orden original."
+    />
+  );
+};

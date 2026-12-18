@@ -18,6 +18,11 @@ const CASOS = [
   ['Button', { tone: 'link', children: 'Abrir' }],
   ['Button', { tone: 'danger', size: 'sm', icon: 'sh-close', children: 'Eliminar' }],
   ['IconButton', { icon: 'sh-eye', 'aria-label': 'Ver' }],
+  ['Button', { blockedReason: 'Faltan 2 errores', children: 'Enviar' }],
+  ['Input', { label: 'Código', id: 'codigo', success: 'Disponible', value: 'x', onChange: () => {} }],
+  ['Input', { label: 'Registrado', readOnly: true, value: '03/12/2026' }],
+  ['ErrorSummary', { errors: [{ id: 'codigo', label: 'Código', message: 'es obligatorio' }] }],
+  ['ErrorSummary', { errors: [] }],
   ['Input', { label: 'Campo' }],
   ['Input', { label: 'Clave', kind: 'password', autoComplete: 'current-password', error: 'Requerida', hint: 'Mínimo 10' }],
   ['Input', { label: 'Lista', kind: 'select', options: [{ value: 'a', label: 'A' }] }],
@@ -138,6 +143,31 @@ const ASERCIONES = [
   ['ningún alias sigue en el registro', () => kit.ICONS.every((n) => !(n in kit.ICON_ALIASES))],
   ['Icon con nombre obsoleto resuelve al nuevo', () => html('Icon', { name: 'sh-pastilla' }).includes('#sh-pill')],
   ['Icon con nombre nuevo', () => html('Icon', { name: 'sh-pill' }).includes('#sh-pill')],
+  ['Button con blockedReason: enfocable, aria-disabled y con su motivo', () => {
+    const h = html('Button', { blockedReason: 'Faltan 2 errores', children: 'Enviar' });
+    return h.includes('aria-disabled="true"') && !/<button[^>]* disabled=""/.test(h) && h.includes('Faltan 2 errores') && h.includes('hrl-btn--bloqueado');
+  }],
+  ['Button disabled manda sobre blockedReason', () => !html('Button', { disabled: true, blockedReason: 'x', children: 'E' }).includes('aria-disabled')],
+  ['Input con id lo pone en el control', () => html('Input', { label: 'C', id: 'mi-campo' }).includes('id="mi-campo"')],
+  ['Input con error no muestra el éxito', () => !html('Input', { label: 'C', error: 'Mal', success: 'Bien' }).includes('Bien')],
+  ['ErrorSummary sin errores no pinta nada', () => html('ErrorSummary', { errors: [] }) === ''],
+  ['nextSort en tres estados (texto)', () => {
+    const c = { key: 'n' };
+    const a = kit.nextSort(null, c); const b = kit.nextSort(a, c); const z = kit.nextSort(b, c);
+    return a.dir === 'asc' && b.dir === 'desc' && z.key === null;
+  }],
+  ['nextSort en tres estados (número)', () => {
+    const c = { key: 'n', numeric: true };
+    const a = kit.nextSort(null, c); const b = kit.nextSort(a, c); const z = kit.nextSort(b, c);
+    return a.dir === 'desc' && b.dir === 'asc' && z.key === null && kit.sortRows([2, 1], z, [c]).length === 2;
+  }],
+  ['DataTable fija la cabecera con más de 10 filas', () => {
+    const cols = [{ key: 'a', label: 'A' }];
+    const filas = (n) => Array.from({ length: n }, (_, i) => ({ a: i }));
+    return html('DataTable', { columns: cols, rows: filas(11) }).includes('hrl-table-wrap--fija')
+      && !html('DataTable', { columns: cols, rows: filas(10) }).includes('hrl-table-wrap--fija')
+      && !html('DataTable', { columns: cols, rows: filas(30), stickyHeader: false }).includes('hrl-table-wrap--fija');
+  }],
   ['IconButton tone="action"', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'action' }).includes('hrl-accion')],
   ['IconButton tone="accion" (obsoleto)', () => html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver', tone: 'accion' }).includes('hrl-accion')],
   ['IconButton por defecto no es de acción', () => !html('IconButton', { icon: 'sh-eye', 'aria-label': 'Ver' }).includes('hrl-accion')],
@@ -240,7 +270,8 @@ const esperados = ['Button', 'Input', 'DataTable', 'AppShell', 'PageActions', 'u
   'useExitAnimation', 'useExpandedRows', 'ICON_ALIASES', 'DEPRECATED', 'useFloatingTip', 'readTheme', 'applyTheme',
   'memoize', 'invalidate', 'sortRows', 'nextSort', 'variants', 'cx', 'preset', 'token', 'ICONS',
   'Stack', 'Grid', 'HrlLogo', 'LoginScreen', 'ChangePasswordScreen', 'backdropForHour', 'LOGIN_BACKDROPS',
-  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl'];
+  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl',
+  'ErrorSummary', 'focusField', 'focusFirstInvalid'];
 const faltan = esperados.filter((n) => !(n in kit));
 if (faltan.length) {
   fallos += 1;

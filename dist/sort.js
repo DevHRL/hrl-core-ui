@@ -1,8 +1,10 @@
 function nextSort(sort, columna) {
+  const primero = columna.numeric ? "desc" : "asc";
   if (sort?.key === columna.key) {
-    return { key: columna.key, dir: sort.dir === "asc" ? "desc" : "asc" };
+    if (sort.dir === primero) return { key: columna.key, dir: primero === "asc" ? "desc" : "asc" };
+    return { key: null, dir: null };
   }
-  return { key: columna.key, dir: columna.numeric ? "desc" : "asc" };
+  return { key: columna.key, dir: primero };
 }
 function sortRows(rows, sort, columns) {
   if (!sort?.key) return rows;

@@ -247,6 +247,7 @@
   --leading-loose: 1.6;
   --text-3xl: calc(2.25rem * var(--hrl-escala-texto, 1));
   --weight-extrabold: 800;
+  --text-control-touch: 1rem;
 
   /* --------------------------------------------------- transiciones */
   --duration-fast: 0.2s;
@@ -277,6 +278,20 @@
      minimo en cualquier control interactivo. */
   --touch-target: 40px;
   --touch-target-lg: 44px;
+
+  /* Capas (2.4.0): el orden en que se apilan las piezas que flotan, de abajo
+     arriba. Antes eran números sueltos en cada componente y una capa nueva tenía
+     que adivinar cuál le tocaba. Lo que no flota (una celda fija dentro de su
+     tabla) usa 1 o 2 en su propio contexto. */
+  --z-sticky: 2;
+  --z-shell: 30;
+  --z-bar: 40;
+  --z-drawer: 90;
+  --z-skip: 100;
+  --z-dialog: 200;
+  --z-menu: 210;
+  --z-tip: 220;
+  --z-toast: 240;
 
   /* Escala de espaciado. Separaciones entre bloques (gap, padding) salen de aqui
      y no de un numero suelto: 4, 8, 12, 16, 24 y 32 px cubren lo que un panel
@@ -322,6 +337,13 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
    tema. Cada componente puede dibujar el suyo (van más abajo y lo pisan). */
 .hrl-nuevo :focus-visible,
 .hrl-portal :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Lo que se pulsa responde al primer toque (2.4.0): sin esto, el navegador de
+   un teléfono espera un instante por si era un doble toque para acercar, y el
+   botón parece lento. El zoom con dos dedos no se toca. */
+:is(.hrl-nuevo, .hrl-portal) :is(button, a[href], input, select, textarea, label, [role='button'], [role='tab'], [role='switch']) {
+  touch-action: manipulation;
+}
 
 /* El campo de texto dibuja el anillo en su contenedor (.hrl-field__wrap). */
 .hrl-nuevo .hrl-field__input:focus-visible,
@@ -605,6 +627,46 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 
 .hrl-field__hint { font-size: var(--text-sm, 12.5px); color: var(--subtle-foreground); }
 
+/* Correcto (2.4.0): el borde en verde y, si lo hay, el texto con su ✓. El
+   color no es la única señal: lo dice el texto. */
+.hrl-field--exito .hrl-field__control,
+.hrl-field--exito .hrl-field__wrap { border-color: var(--success); }
+
+.hrl-field__exito {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm, 12.5px);
+  color: var(--success-text);
+}
+
+/* Solo lectura: sin relleno y con el borde punteado, el texto con su color de
+   siempre y seleccionable. Es un dato que ya quedó, no un campo apagado: el
+   deshabilitado (abajo) es el gris. */
+.hrl-field--lectura .hrl-field__wrap {
+  background: transparent;
+  border-style: dashed;
+}
+.hrl-field--lectura .hrl-field__wrap:focus-within { border-color: var(--input-border); }
+
+/* Deshabilitado: «ahora no se puede». Antes se veía igual que uno habilitado
+   y solo se notaba al intentar escribir. */
+.hrl-field--deshabilitado .hrl-field__control,
+.hrl-field--deshabilitado .hrl-field__wrap {
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.hrl-field--deshabilitado .hrl-field__input { color: var(--text-disabled); cursor: not-allowed; }
+
+/* Con el dedo, el texto de un campo no baja de 16 px: por debajo, Safari de
+   iPhone acerca la página al enfocarlo y no la devuelve. Con ratón no cambia. */
+@media (pointer: coarse) {
+  .hrl-field__control,
+  .hrl-field__input { font-size: max(var(--text-control-touch, 1rem), var(--text-base, 13.5px)); }
+}
+
 /* ------------------------------------------------------------- UiPagination */
 
 .hrl-pag {
@@ -743,7 +805,7 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   position: fixed;
   top: 8px;
   left: 8px;
-  z-index: 100;
+  z-index: var(--z-skip, 100);
   padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--primary);
@@ -769,7 +831,7 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 30;
+  z-index: var(--z-shell, 30);
   /* `dvh`: en un teléfono, 100vh mide la ventana sin la barra del navegador y el
      pie del menú (cerrar sesión) quedaba detrás de ella. */
   height: 100vh;
@@ -1092,7 +1154,7 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-topbar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-bar, 40);
   background: var(--surface);
   box-shadow: 0 1px 0 var(--border);
 }
@@ -1288,7 +1350,7 @@ body { margin: 0; background: #f1f2f4; }
     transition: transform 0.3s var(--ease);
     box-shadow: var(--shadow-drawer);
     /* Por encima de la barra superior (40): abierto, el cajón la cubre. */
-    z-index: 50;
+    z-index: calc(var(--z-bar, 40) + 10);
   }
 
   .hrl-shell--menu-abierto .hrl-sidebar { transform: none; }
@@ -1300,7 +1362,7 @@ body { margin: 0; background: #f1f2f4; }
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 45;
+    z-index: calc(var(--z-bar, 40) + 5);
     border: 0;
     padding: 0;
     /* El mismo velo que los cajones del kit (.hrl-overlay). */
@@ -1340,7 +1402,7 @@ body { margin: 0; background: #f1f2f4; }
   inset: 0;
   background: var(--scrim);
   backdrop-filter: blur(2px);
-  z-index: 80;
+  z-index: calc(var(--z-drawer, 90) - 10);
   border: none;
   animation: hrl-fadeIn 0.3s ease both;
 }
@@ -1354,7 +1416,7 @@ body { margin: 0; background: #f1f2f4; }
   overflow: hidden;
   max-width: 92vw;
   background: var(--bg-surface);
-  z-index: 90;
+  z-index: var(--z-drawer, 90);
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-drawer);
@@ -1667,6 +1729,27 @@ body { margin: 0; background: #f1f2f4; }
   color: var(--text-secondary);
 }
 
+/* Cabecera fija (2.4.0, DataTable `stickyHeader`): la tabla larga se desplaza
+   dentro de su caja y la cabecera queda arriba. La línea inferior va como
+   sombra: con `border-collapse`, el borde de una celda fija se queda en la
+   tabla y no viaja con ella. */
+.hrl-table-wrap--fija {
+  max-height: 70dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.hrl-table-wrap--fija thead {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky, 2);
+}
+.hrl-table-wrap--fija thead th {
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.hrl-table-wrap--fija thead tr.hrl-table__grupos th { box-shadow: none; }
+.hrl-table-wrap--fija thead tr.hrl-table__grupos th[scope='colgroup'] { box-shadow: inset 0 -1px 0 var(--border); }
+
 .hrl-mono { font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace); font-size: var(--text-sm, 12.5px); }
 
 .hrl-legend {
@@ -1701,7 +1784,7 @@ body { margin: 0; background: #f1f2f4; }
   border-radius: var(--radius-sm, 8px);
   box-shadow: var(--shadow-sm);
   pointer-events: none;
-  z-index: 220;
+  z-index: var(--z-tip, 220);
 }
 
 .hrl-tip__title {
@@ -1806,7 +1889,7 @@ body { margin: 0; background: #f1f2f4; }
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 220;
+  z-index: var(--z-tip, 220);
   pointer-events: none;
   will-change: transform;
 }
@@ -1864,7 +1947,7 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: var(--z-dialog, 200);
   background: var(--scrim);
   backdrop-filter: blur(3px);
   display: flex;
@@ -1973,7 +2056,7 @@ body { margin: 0; background: #f1f2f4; }
   bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 240;
+  z-index: var(--z-toast, 240);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1986,6 +2069,45 @@ body { margin: 0; background: #f1f2f4; }
   box-shadow: var(--shadow-overlay);
   animation: hrl-toastIn 0.4s var(--ease) both;
 }
+
+/* 2.4.0: el aviso lleva su cierre (y, si la hay, su acción). Los botones miden
+   el objetivo táctil, así que el relleno vertical se recorta para que el aviso
+   no crezca más de lo necesario. */
+.hrl-toast {
+  max-width: min(560px, calc(100vw - 32px));
+  padding-block: 4px;
+  padding-right: 4px;
+}
+.hrl-toast__texto { min-width: 0; padding-block: 8px; }
+
+.hrl-toast__accion,
+.hrl-toast__cerrar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.hrl-toast__accion {
+  margin-left: var(--space-1);
+  padding: 0 12px;
+  color: var(--toast-icono);
+  font-weight: var(--weight-bold);
+}
+.hrl-toast__cerrar {
+  width: var(--touch-target);
+  color: inherit;
+  opacity: 0.72;
+}
+.hrl-toast__accion:hover,
+.hrl-toast__cerrar:hover { background: color-mix(in srgb, currentColor 14%, transparent); opacity: 1; }
+.hrl-toast :focus-visible { outline: 2px solid var(--toast-icono); outline-offset: 1px; }
 
 /* ------------------------------------------------------------------ Botones */
 
@@ -2035,6 +2157,16 @@ body { margin: 0; background: #f1f2f4; }
 .hrl-btn--peligro { background: var(--destructive-soft); color: var(--danger-text); }
 .hrl-btn--peligro:hover { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); }
 .hrl-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Bloqueado (2.4.0, `blockedReason`): igual de apagado que uno deshabilitado,
+   pero sigue en el orden de tabulación y no cambia al pasar el puntero, porque
+   no hay nada que pulsar. Su anillo de foco sí se ve. */
+.hrl-btn.hrl-btn--bloqueado { opacity: 0.5; cursor: not-allowed; }
+.hrl-btn--cta.hrl-btn--bloqueado:hover { background: var(--primary); }
+.hrl-btn--blue.hrl-btn--bloqueado:hover { background: var(--action-blue); }
+.hrl-btn--ghost.hrl-btn--bloqueado:hover { background: var(--surface); color: var(--nav-text); }
+.hrl-btn--peligro.hrl-btn--bloqueado:hover { background: var(--destructive-soft); }
+.hrl-btn.hrl-btn--enlace.hrl-btn--bloqueado:hover { background: transparent; text-decoration: none; }
 
 .hrl-btn-mini {
   display: inline-flex;
@@ -2208,6 +2340,31 @@ body { margin: 0; background: #f1f2f4; }
   font-size: var(--text-base, 13.5px);
   font-weight: 600;
 }
+
+/* Resumen de errores (2.4.0): el aviso de error con su lista. Recibe el foco al
+   aparecer; su anillo es el del sistema. */
+.hrl-resumen-errores { align-items: flex-start; }
+.hrl-resumen-errores > svg { margin-top: 1px; flex: 0 0 auto; }
+.hrl-resumen-errores__titulo { display: block; font-size: var(--text-md); }
+.hrl-resumen-errores__lista {
+  margin: 6px 0 0;
+  padding: 0 0 0 18px;
+  font-weight: 400;
+  line-height: var(--leading-normal);
+}
+.hrl-resumen-errores__enlace {
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.hrl-resumen-errores__enlace:hover { text-decoration-thickness: 2px; }
 
 .hrl-aviso {
   display: flex;
@@ -3160,7 +3317,7 @@ body { margin: 0; background: #f1f2f4; }
 
 .hrl-menu {
   position: fixed;
-  z-index: 210;
+  z-index: var(--z-menu, 210);
   min-width: 200px;
   padding: 6px;
   border-radius: var(--radius-lg);
@@ -4785,7 +4942,7 @@ button.hrl-agenda__bloque:hover { box-shadow: var(--shadow-sm); }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-empty { gap: 10px; padding: 42px 26px; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-empty__icon { width: 56px; height: 56px; }
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-cargando { gap: 12px; padding: 24px 18px; }
-:where(:root:not([data-densidad-hrl='normal'])) .hrl-toast { gap: 10px; padding: 10px 16px; }
+:where(:root:not([data-densidad-hrl='normal'])) .hrl-toast { gap: 10px; padding: 2px 2px 2px 16px; }
 
 /* --- Diálogos, cajones y menús --- */
 :where(:root:not([data-densidad-hrl='normal'])) .hrl-modal-overlay { padding: 26px; }

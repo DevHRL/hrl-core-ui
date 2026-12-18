@@ -1,10 +1,16 @@
 /* Primer clic: descendente en columnas numéricas, ascendente en texto.
-   El segundo clic invierte. */
+   El segundo invierte. El tercero (2.4.0) vuelve al orden en que llegaron las
+   filas: `{ key: null, dir: null }`. Antes no había forma de deshacer un orden
+   sin recargar, y el orden original suele ser el que tiene sentido (por fecha,
+   por servicio). Se devuelve un objeto y no null: quien lee `sort.key` sin
+   `?.` no se rompe. */
 export function nextSort(sort, columna) {
+  const primero = columna.numeric ? 'desc' : 'asc';
   if (sort?.key === columna.key) {
-    return { key: columna.key, dir: sort.dir === 'asc' ? 'desc' : 'asc' };
+    if (sort.dir === primero) return { key: columna.key, dir: primero === 'asc' ? 'desc' : 'asc' };
+    return { key: null, dir: null };
   }
-  return { key: columna.key, dir: columna.numeric ? 'desc' : 'asc' };
+  return { key: columna.key, dir: primero };
 }
 
 export function sortRows(rows, sort, columns) {

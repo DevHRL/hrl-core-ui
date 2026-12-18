@@ -2,6 +2,7 @@ import { Tooltip } from './Tooltip.jsx';
 import { Icon } from './icons.jsx';
 import { nextSort } from './sort.js';
 import { SkeletonRows } from './Skeleton.jsx';
+import { ROWS_PER_PAGE } from './paginate.js';
 
 /* La flecha de orden: un solo triángulo cuando la columna manda el orden y
    los dos, más tenues, cuando todavía se puede ordenar por ella. */
@@ -33,6 +34,10 @@ function tramosDeGrupo(columns) {
   return tramos;
 }
 
+/* Más filas que esto y la cabecera se fija: es una página (ROWS_PER_PAGE). Una
+   tabla paginada nunca llega, y así no cambia nada de lo que ya se veía bien. */
+const FILAS_FIJAS = ROWS_PER_PAGE;
+
 export function DataTable({
   columns,
   rows,
@@ -47,11 +52,27 @@ export function DataTable({
      así la altura no salta cuando llegan los datos. */
   loading = false,
   loadingRows = 5,
+  /* Cabecera fija (2.4.0): 'auto' la fija cuando hay más filas que una página
+     (FILAS_FIJAS); true siempre; false nunca. Con ella, la tabla se desplaza
+     dentro de su caja (hasta el 70 % de la ventana) y la cabecera queda a la
+     vista: en una tabla larga, a la fila 30 ya no se sabe qué columna es cuál.
+     La caja ya desplazaba en horizontal, y un elemento fijo se fija contra la
+     caja que desplaza, no contra la página: por eso la tabla larga necesita su
+     propio desplazamiento vertical. */
+  stickyHeader = 'auto',
 }) {
   const conGrupos = columns.some((c) => c.group);
+  const fija = stickyHeader === true || (stickyHeader === 'auto' && !loading && rows.length > FILAS_FIJAS);
 
   return (
-    <div className={`hrl-table-wrap${changing ? ' hrl-table-wrap--cambiando' : ''}`}>
+    <div
+      className={['hrl-table-wrap', changing && 'hrl-table-wrap--cambiando', fija && 'hrl-table-wrap--fija'].filter(Boolean).join(' ')}
+      /* Una caja que desplaza tiene que poder enfocarse, o con el teclado no
+         se llega a lo que queda abajo (WCAG 2.1.1). */
+      tabIndex={fija ? 0 : undefined}
+      role={fija ? 'region' : undefined}
+      aria-label={fija ? 'Tabla con desplazamiento' : undefined}
+    >
       <table className="hrl-table">
         <thead>
           {conGrupos && (

@@ -153,6 +153,7 @@ export const preset = {
      1 a 1.5): así el texto respeta también el tamaño de letra del navegador,
      no solo el zoom. */
     'text-3xl': 'calc(2.25rem * var(--hrl-escala-texto, 1))',
+    'text-control-touch': '1rem',
     /* --------------------------------------------------- transiciones */
     'delay-tip': '0.3s',
     /* Las dos burbujas (2.0.0). La explicación (Tooltip, InfoTip) es oscura: el
@@ -167,6 +168,19 @@ export const preset = {
     'datatip-fg': '#101828',
     'datatip-muted': '#5d677a',
     'datatip-border': 'rgba(16, 24, 40, 0.07)',
+    /* Capas (2.4.0): el orden en que se apilan las piezas que flotan, de abajo
+     arriba. Antes eran números sueltos en cada componente y una capa nueva
+     tenía que adivinar cuál le tocaba. Lo que no flota (una celda fija dentro
+     de su tabla) usa 1 o 2 en su propio contexto. */
+    'z-sticky': '2',
+    'z-shell': '30',
+    'z-bar': '40',
+    'z-drawer': '90',
+    'z-skip': '100',
+    'z-dialog': '200',
+    'z-menu': '210',
+    'z-tip': '220',
+    'z-toast': '240',
   },
 
   /* Equivalentes del tema oscuro. Solo los que cambian. */
