@@ -267,6 +267,24 @@ const ASERCIONES = [
     globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     return p.contrast === 'high' && p.textScale === 1 && p.underlineLinks === false;
   }],
+  ['PalettePicker es un grupo de radios con la elegida marcada y una muestra por paleta', () => {
+    const h = html('PalettePicker', { value: 'sky' });
+    return h.includes('role="radiogroup"') && (h.match(/role="radio"/g) ?? []).length === kit.PALETTES.length
+      && (h.match(/aria-checked="true"/g) ?? []).length === 1 && (h.match(/hrl-paletas__muestra/g) ?? []).length === kit.PALETTES.length;
+  }],
+  ['cada paleta, salvo la de siempre, tiene sus cuatro modos y su <body> en tokens.css', () => {
+    const css = readFileSync('tokens.css', 'utf8');
+    return kit.PALETTES.every((p, i) => {
+      const reglas = css.split(`:root[data-paleta-hrl='${p.css}']`).length - 1;
+      return i === 0 ? reglas === 0 : reglas === 10;
+    });
+  }],
+  ['una paleta desconocida vuelve a la de siempre', () => {
+    globalThis.localStorage = { getItem: () => JSON.stringify({ palette: 'fucsia', density: 'comfortable' }), setItem: () => {}, removeItem: () => {} };
+    const p = kit.readPreferences('k');
+    globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    return p.palette === 'teal' && p.density === 'comfortable';
+  }],
   ['un JSON roto vuelve a las preferencias por defecto', () => {
     globalThis.localStorage = { getItem: () => '{roto', setItem: () => {}, removeItem: () => {} };
     const p = kit.readPreferences('k');
@@ -335,7 +353,7 @@ const esperados = ['Button', 'Input', 'DataTable', 'AppShell', 'PageActions', 'u
   'useExitAnimation', 'useExpandedRows', 'ICON_ALIASES', 'DEPRECATED', 'useFloatingTip', 'readTheme', 'applyTheme',
   'memoize', 'invalidate', 'sortRows', 'nextSort', 'variants', 'cx', 'preset', 'token', 'ICONS',
   'Stack', 'Grid', 'HrlLogo', 'LoginScreen', 'ChangePasswordScreen', 'backdropForHour', 'LOGIN_BACKDROPS',
-  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl',
+  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl', 'PalettePicker', 'PALETTES',
   'ErrorSummary', 'focusField', 'focusFirstInvalid',
   'DatePicker', 'datePresets', 'formatDate', 'Combobox', 'PasswordStrength', 'passwordStrength', 'FileDrop',
   'EditableCell', 'FilterChips', 'Accordion', 'BulkBar', 'CommandPalette', 'filterCommands', 'ToastStack',

@@ -1,6 +1,6 @@
 {
   "name": "@hrl/core-ui",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Sistema de diseño del Hospital Regional de Loreto: componentes React y tokens CSS, sin dependencias.",
   "license": "UNLICENSED",
   "repository": {
@@ -44,7 +44,7 @@
     "eol": "node scripts/check-eol.mjs",
     "fuentes": "node scripts/check-fuentes.mjs",
     "cli": "node scripts/humo-cli.mjs",
-    "verificar": "node scripts/generate-tokens.mjs && node scripts/check-eol.mjs && node scripts/check-fuentes.mjs && node scripts/check-literales.mjs && node build.mjs && node scripts/humo.mjs && node scripts/humo-cli.mjs",
+    "verificar": "node scripts/generate-tokens.mjs && node scripts/check-eol.mjs && node scripts/check-fuentes.mjs && node scripts/check-literales.mjs && node scripts/check-contrast.mjs && node build.mjs && node scripts/humo.mjs && node scripts/humo-cli.mjs",
     "ladle:serve": "ladle serve",
     "ladle:build": "ladle build"
   },

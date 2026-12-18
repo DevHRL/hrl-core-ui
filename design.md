@@ -268,6 +268,17 @@ lápiz de `EditableCell`) se muestra siempre con `hover: none`.
 lo más usado va en pestañas al pie (`AppShell mobileTabs`, hasta cuatro), al
 alcance del pulgar, con «Buscar» y «Menú».
 
+### 3.5.0 Paletas de color
+
+La preferencia `palette` cambia los colores de la marca, los fondos y las series; nunca los de
+estado: verde es «salió bien», ámbar «atención» y rojo «error» en todas. Reglas:
+
+- **La marca se tiñe con `--primary-soft`; el éxito, con `--success-soft`.** En Verde agua se ven
+  igual, en las demás no: usar uno por otro dice «salió bien» donde no toca.
+- Una paleta se agrega en `tokens.json` (`palettes.options`) con sus cuatro modos, y
+  `npm run contrast` tiene que pasar. No se escribe su CSS a mano.
+- Ningún color literal en un componente: no seguiría a la paleta.
+
 ### 3.5.1 Densidad
 
 Dos densidades, elegidas por la preferencia `density` (`usePreferences`, o

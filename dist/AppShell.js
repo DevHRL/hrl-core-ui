@@ -8,6 +8,8 @@ import { Tooltip } from "./Tooltip.js";
 import { readTheme, applyTheme } from "./theme.js";
 import { usePreferences, PREFERENCE_DEFAULTS } from "./preferences.js";
 import { SegmentedControl } from "./SegmentedControl.js";
+import { PalettePicker } from "./PalettePicker.js";
+import { PALETTES } from "./palettes.js";
 import { Switch } from "./Switch.js";
 import { Button } from "./Button.js";
 import { useExitAnimation } from "./useExitAnimation.js";
@@ -244,6 +246,7 @@ const DENSIDADES = [
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 const BUSCAR_OPCION = {
   tema: "modo oscuro tema noche claro fondo negro",
+  paleta: "paleta de colores color azul cielo celeste verde agua turquesa bosque cobalto marino grafito gris",
   contraste: "contraste texto bordes marcados vista reflejos",
   texto: "tama\xF1o del texto letra grande agrandar fuente lupa",
   densidad: "densidad compacta c\xF3moda espacio filas aire",
@@ -257,6 +260,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
   const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
   const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
   const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
+  const paleta = PALETTES.find((p) => p.value === prefs.palette) ?? PALETTES[0];
   return /* @__PURE__ */ jsxs("section", { className: "hrl-pref", "aria-labelledby": "hrl-pref-titulo", children: [
     /* @__PURE__ */ jsx("h2", { className: "hrl-pref__seccion", id: "hrl-pref-titulo", children: "Apariencia y accesibilidad" }),
     /* @__PURE__ */ jsx("div", { className: "hrl-pref__buscar", children: /* @__PURE__ */ jsx(Input, { label: "Buscar una opci\xF3n", labelHidden: true, placeholder: "Buscar: oscuro, letra, contraste\u2026", value: busqueda, onChange: setBusqueda }) }),
@@ -266,6 +270,26 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
       "\xBB."
     ] }),
     ver("tema") && /* @__PURE__ */ jsx(InterruptorTema, { tema, onCambiar: onTema }),
+    ver("paleta") && /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
+      /* @__PURE__ */ jsxs("p", { className: "hrl-pref__nombre", children: [
+        "Paleta de colores ",
+        /* @__PURE__ */ jsx("span", { className: "hrl-pref__valor", children: paleta.label })
+      ] }),
+      /* @__PURE__ */ jsxs("p", { className: "hrl-pref__ayuda", children: [
+        paleta.description,
+        ". Los colores de los estados (bien, atenci\xF3n, error) significan lo mismo en todas."
+      ] }),
+      /* @__PURE__ */ jsx(
+        PalettePicker,
+        {
+          value: prefs.palette,
+          onChange: (v) => {
+            onPrefs({ palette: v });
+            setAnuncio(`Paleta ${PALETTES.find((p) => p.value === v).label}`);
+          }
+        }
+      )
+    ] }),
     ver("contraste") && /* @__PURE__ */ jsxs("div", { className: "hrl-pref__opcion", children: [
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__nombre", children: "Contraste" }),
       /* @__PURE__ */ jsx("p", { className: "hrl-pref__ayuda", children: "Texto y bordes m\xE1s marcados. \xDAtil con poca vista o con una pantalla con reflejos." }),
@@ -519,7 +543,7 @@ function AppShell({
       label: "Abrir la personalizaci\xF3n",
       group: "Apariencia",
       icon: "sh-gear",
-      keywords: "modo oscuro tema contraste tama\xF1o texto letra densidad enlaces",
+      keywords: "modo oscuro tema paleta colores contraste tama\xF1o texto letra densidad enlaces",
       onSelect: () => abrirPreferencias(null)
     };
     return [...pantallas, ...propios, personalizar];
@@ -640,7 +664,7 @@ function AppShell({
                 )
               }
             ),
-            /* @__PURE__ */ jsx(Tooltip, { title: "Personalizaci\xF3n", body: "Modo oscuro, contraste, tama\xF1o del texto y subrayado de enlaces.", focusable: false, children: /* @__PURE__ */ jsx(
+            /* @__PURE__ */ jsx(Tooltip, { title: "Personalizaci\xF3n", body: "Modo oscuro, paleta de colores, contraste, tama\xF1o del texto y subrayado de enlaces.", focusable: false, children: /* @__PURE__ */ jsx(
               "button",
               {
                 type: "button",

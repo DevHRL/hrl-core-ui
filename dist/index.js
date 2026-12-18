@@ -64,6 +64,8 @@ import { preset, token, literalColor, tokensToCss } from "./preset.js";
 import { useExitAnimation, useMountedWhile, useExpandedRows, EXIT_MS } from "./useExitAnimation.js";
 import { useFloatingTip } from "./useFloatingTip.js";
 import { readTheme, applyTheme } from "./theme.js";
+import { PALETTES } from "./palettes.js";
+import { PalettePicker } from "./PalettePicker.js";
 import { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS } from "./preferences.js";
 import { memoize, invalidate } from "./cache.js";
 export {
@@ -123,6 +125,7 @@ export {
   PAGE_ACTIONS_ID,
   PAGE_SIZES,
   PAGE_TABS_ID,
+  PALETTES,
   PREFERENCE_DEFAULTS,
   PREFERENCE_OPTIONS,
   PageActions,
@@ -132,6 +135,7 @@ export {
   PaginatedTable,
   Pagination,
   Paginator,
+  PalettePicker,
   PasswordStrength,
   ProgressSteps,
   ROWS_PER_PAGE,
