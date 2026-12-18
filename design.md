@@ -178,6 +178,36 @@ que el diálogo diga qué se borra y qué consecuencia tiene.
 motivo), `Alert` explica una condición que persiste en la página y `Dialog` solo
 detiene al usuario cuando hace falta.
 
+- El aviso lleva su X y **se detiene mientras el puntero está encima o el foco
+  dentro** (2.4.0, WCAG 2.2.1); al salir sigue con lo que le quedaba.
+- Puede llevar **una sola acción** sobre lo que acaba de pasar (`action`, p. ej.
+  «Deshacer»). Una acción que no se puede perder no va en un aviso que se va
+  solo: va en la página o en un `Dialog`.
+
+### 3.3.1 Botones que no se pueden pulsar
+
+Un botón que no se puede pulsar **dice por qué** (2.4.0): `blockedReason` en vez
+de `disabled`. Sigue en el orden de tabulación (`aria-disabled`), el lector de
+pantalla lee el motivo y con el puntero o el foco sale en una burbuja. `disabled`
+queda para lo que no necesita explicación (mientras se envía, `loading`) o para
+un botón que desaparece del flujo. El motivo dice qué falta, no qué es el botón:
+«Faltan 2 errores por resolver», no «No disponible».
+
+### 3.3.2 Formularios
+
+- Un campo con error lo dice en su `error`; uno comprobado y correcto puede
+  decirlo en `success` («Código disponible»). Nunca solo con el color.
+- `readOnly` es un dato que ya quedó (borde punteado, se lee y se copia);
+  `disabled` es «ahora no se puede» (gris).
+- Al enviar con errores, el foco va a ellos: **`ErrorSummary`** arriba del
+  formulario cuando son varios campos o el formulario es largo (recibe el foco,
+  dice cuántos son y cada línea lleva a su campo por el `id` de `Input`). Desde
+  el primer intento los errores se recalculan al escribir y `focusKey` cuenta
+  los intentos;
+  `focusFirstInvalid()` en un formulario corto.
+- Con el dedo, el texto de un campo no baja de 16 px (`--text-control-touch`):
+  por debajo, Safari de iPhone acerca la página al enfocarlo.
+
 ### 3.4 Tablas
 
 La convención que el kit muestra y las aplicaciones aplican:
@@ -190,6 +220,13 @@ La convención que el kit muestra y las aplicaciones aplican:
 - Diez filas por página (`ROWS_PER_PAGE`) y contador de registros siempre visible.
 - Estado vacío con `EmptyState` que explique por qué está vacío; estado de carga
   con `loading` (esqueleto), no con la tabla vacía.
+- **Cabecera fija** en una tabla de más de diez filas (2.4.0, `stickyHeader`
+  'auto'): la tabla se desplaza dentro de su caja (70 % de la ventana) y la
+  cabecera queda a la vista. Una tabla paginada no llega a ese caso.
+- El orden de una columna tiene **tres estados**: el primero (descendente en
+  números, ascendente en texto), el inverso y el original de las filas
+  (`{ key: null, dir: null }`).
+- Las cifras de una celda son de ancho fijo (`tabular-nums`): ya lo pone la tabla.
 
 ### 3.5 Objetivos táctiles
 
@@ -270,6 +307,7 @@ Las escalas que un componente debe usar en vez de un valor suelto:
 | Espaciado | `--space-1` … `--space-6`: 4 · 8 · 10 · 14 · 20 · 26 px; en cómoda 4 · 8 · 12 · 16 · 24 · 32 |
 | Táctil | `--touch-target` 36 · `--touch-target-lg` 40 con ratón; 40 · 44 con el dedo o en cómoda |
 | Movimiento | `--duration-fast/base/slow`, `--ease`, `--transition-fast/base/slow` |
+| Capas | `--z-sticky` 2 · `--z-shell` 30 · `--z-bar` 40 · `--z-drawer` 90 · `--z-skip` 100 · `--z-dialog` 200 · `--z-menu` 210 · `--z-tip` 220 · `--z-toast` 240 (2.4.0). Una capa nueva toma su lugar de aquí, no un número |
 
 El tema oscuro solo redefine lo que cambia; el resto se resuelve por cascada. Un
 mismo valor no puede servir a los dos temas cuando cada uno necesita un contraste

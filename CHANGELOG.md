@@ -3,6 +3,47 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.4.0 — 17/12/2026
+
+**Accesibilidad y respuesta a la persona.** Lo que señalaron a la vez las revisiones con las guías
+de impeccable y ui-ux-pro-max. Nada se quita ni se renombra.
+
+- **`Button` `blockedReason`**: un botón que no se puede pulsar dice por qué. Sigue en el orden de
+  tabulación (`aria-disabled`, no `disabled`), no ejecuta su `onClick` ni envía el formulario, el
+  lector de pantalla lee el motivo (`aria-describedby`) y con el puntero o el foco sale en una
+  burbuja. Se ve igual de apagado que uno deshabilitado. `disabled` y `loading` mandan sobre él.
+- **`Toast`**: botón para cerrarlo; se detiene mientras el puntero está encima o el foco dentro y, al
+  salir, sigue con el tiempo que le quedaba (WCAG 2.2.1); Esc lo cierra; `action` opcional
+  (`{ label, onClick }`) para una sola acción como «Deshacer». El texto largo se parte en líneas
+  (máximo 560 px). La duración por omisión sigue en 3600 ms.
+- **`DataTable`**:
+  - `stickyHeader` ('auto' por omisión): con más de 10 filas la cabecera se fija y la tabla se
+    desplaza dentro de su caja (hasta el 70 % de la ventana), que se puede enfocar con Tab. Una
+    tabla paginada (10 por página) no cambia. `false` lo apaga.
+  - El orden tiene tres estados: el tercer clic vuelve al orden original. `nextSort` devuelve
+    `{ key: null, dir: null }` y `sortRows` ya lo trataba como «sin orden».
+  - Las cifras ya eran de ancho fijo (`tabular-nums` en `.hrl-table td`): sin cambios.
+- **`Input`**: `success` (texto con ✓ y borde verde; el error manda), `readOnly` (borde punteado,
+  sin relleno) y `id` (el del control). Deshabilitado ahora se ve gris: antes era igual a uno
+  habilitado. Con el dedo (`pointer: coarse`), el texto de un campo no baja de 16 px, para que
+  Safari de iPhone no acerque la página al enfocarlo.
+- **`ErrorSummary`** (nuevo), con `focusField(id)` y `focusFirstInvalid(root)`: el resumen de
+  errores arriba de un formulario, que lleva a cada campo. Toma el foco al aparecer y con cada
+  `focusKey` nuevo (el contador de intentos de envío); si la lista se achica mientras la persona
+  corrige, no se lo quita al campo.
+- **Tokens**: escala de capas `--z-sticky`, `--z-shell`, `--z-bar`, `--z-drawer`, `--z-skip`,
+  `--z-dialog`, `--z-menu`, `--z-tip` y `--z-toast`, con los mismos valores que ya tenía cada
+  componente (ahora los usan); `--text-control-touch` (1rem).
+- `touch-action: manipulation` en lo que se pulsa: en un teléfono, el primer toque responde sin
+  esperar a ver si era un doble toque para acercar.
+
+Historias nuevas: `Button/BloqueadoConMotivo`, `Toast/ConAccion` y `MensajeLargo`,
+`DataTable/CabeceraFija`, `Input/Estados` y `ErrorSummary`.
+
+Para quien usa el kit: una tabla larga sin paginar ahora se desplaza dentro de su caja. Si una
+pantalla necesita la tabla entera en la página (para imprimirla, por ejemplo), `stickyHeader={false}`.
+Quien leía `sort.key` para algo más que ordenar debe aceptar `null` tras el tercer clic.
+
 ## 2.3.1 — 17/12/2026
 
 **El ingreso, más oscuro y con sombra verde suave.** Ajuste de 2.3.0, revisado con Estadística.

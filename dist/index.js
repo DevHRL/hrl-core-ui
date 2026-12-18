@@ -27,6 +27,7 @@ import { DropdownMenu } from "./DropdownMenu.js";
 import { Skeleton, SkeletonRows } from "./Skeleton.js";
 import { Spinner } from "./Spinner.js";
 import { EmptyState } from "./EmptyState.js";
+import { ErrorSummary, focusField, focusFirstInvalid } from "./ErrorSummary.js";
 import { DataTable } from "./DataTable.js";
 import { PaginatedTable, Paginator } from "./PaginatedTable.js";
 import { Pagination } from "./Pagination.js";
@@ -77,6 +78,7 @@ export {
   DropdownMenu,
   EXIT_MS,
   EmptyState,
+  ErrorSummary,
   Field,
   FilterBar,
   FloatingTip,
@@ -140,6 +142,8 @@ export {
   applyTheme,
   backdropForHour,
   cx,
+  focusField,
+  focusFirstInvalid,
   invalidate,
   literalColor,
   memoize,
