@@ -50,7 +50,7 @@ import { SlotGrid } from "./SlotGrid.js";
 import { ScheduleGrid } from "./ScheduleGrid.js";
 import { DayTimeline } from "./DayTimeline.js";
 import { TONES, toneVars } from "./tones.js";
-import { AppShell, ID_CONTENIDO } from "./AppShell.js";
+import { AppShell, ID_CONTENIDO, filterNavItems } from "./AppShell.js";
 import { PageHeader } from "./PageHeader.js";
 import { PageBanner } from "./PageBanner.js";
 import { PageActions, PAGE_ACTIONS_ID } from "./PageActions.js";
@@ -170,6 +170,7 @@ export {
   cx,
   datePresets,
   filterCommands,
+  filterNavItems,
   focusField,
   focusFirstInvalid,
   formatearFecha as formatDate,

@@ -204,3 +204,45 @@ BancoDeLaBanda.args = { mascota: 'idle', aviso: false, reloj: true, acciones: tr
 BancoDeLaBanda.argTypes = {
   mascota: { control: { type: 'select' }, options: ['ninguna', 'idle', 'thinking', 'done', 'problem', 'sleeping'] },
 };
+
+/* Buscador del menú (2.7.0): con muchos módulos en grupos plegados, escribir
+   una parte del nombre es más corto que recordar en qué grupo está. Intro abre
+   el primero, las flechas recorren los que quedan y Esc borra. */
+const NAV_LARGO = [
+  { id: 'inicio', label: 'Inicio', icon: 'sh-home' },
+  { id: 'bandeja', label: 'Bandeja de entrada', icon: 'sh-inbox', group: 'Trabajo diario', badge: 4 },
+  { id: 'agenda', label: 'Agenda', icon: 'sh-calendar', group: 'Trabajo diario' },
+  { id: 'tareas', label: 'Tareas pendientes', icon: 'sh-check', group: 'Trabajo diario' },
+  { id: 'indicadores', label: 'Indicadores', icon: 'sh-lines', group: 'Análisis', keywords: 'metas tablero' },
+  { id: 'consolidado', label: 'Consolidado mensual', icon: 'sh-pie', group: 'Análisis' },
+  { id: 'historial', label: 'Historial', icon: 'sh-clock', group: 'Análisis' },
+  { id: 'cuentas', label: 'Cuentas y roles', icon: 'sh-people', group: 'Administración', keywords: 'usuarios permisos' },
+  { id: 'plazos', label: 'Plazos', icon: 'sh-calendar', group: 'Administración' },
+  { id: 'config', label: 'Configuración', icon: 'sh-gear', group: 'Administración' },
+];
+
+export const ConBuscadorDelMenu = () => {
+  const [activo, setActivo] = useState('inicio');
+  return (
+    <div style={{ height: '100vh' }}>
+      <AppShell
+        navItems={NAV_LARGO}
+        collapsibleGroups={['Trabajo diario', 'Análisis', 'Administración']}
+        active={activo}
+        onSelect={setActivo}
+        navSearch
+        commands
+        title={NAV_LARGO.find((n) => n.id === activo)?.label}
+        brand="Sistema de ejemplo"
+        themeKey="hrl_catalogo_theme"
+        preferencesKey="hrl_catalogo_prefs"
+        user={{ name: 'Persona de prueba', role: 'Administración' }}
+        onSignOut={() => {}}
+      >
+        <Card title="Pruebe a escribir «usuarios» o «consol» en el buscador del menú">
+          Los grupos se abren solos mientras se busca y se vuelven a cerrar al borrar.
+        </Card>
+      </AppShell>
+    </div>
+  );
+};

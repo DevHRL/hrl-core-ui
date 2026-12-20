@@ -959,6 +959,50 @@ html { scrollbar-color: rgba(145, 158, 171, 0.55) transparent; }
 .hrl-sidebar__group-chevron { flex: 0 0 auto; transition: transform 0.28s var(--ease); }
 .hrl-sidebar__group-toggle[aria-expanded="false"] .hrl-sidebar__group-chevron { transform: rotate(-90deg); }
 
+/* Buscador del menú (2.7.0, `navSearch`): el campo del kit, un poco más bajo
+   para no robarle sitio al menú, y su propio botón de borrar (el del navegador
+   en type="search" no se ve igual en todos). Plegado, en su lugar va una lupa
+   con la forma de un módulo. */
+.hrl-sidebar__buscar { flex: 0 0 auto; }
+.hrl-sidebar__buscar-campo {
+  height: var(--touch-target, 40px);
+  min-height: var(--touch-target, 40px);
+  padding: 0 4px 0 12px;
+  background: var(--surface-sunken);
+  border-color: transparent;
+}
+.hrl-sidebar__buscar-campo:focus-within { background: var(--bg-surface); }
+.hrl-sidebar__buscar-lupa { flex: 0 0 auto; color: var(--subtle-foreground); }
+.hrl-sidebar__buscar-campo .hrl-field__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.hrl-sidebar__buscar-borrar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+@media (hover: hover) { .hrl-sidebar__buscar-borrar:hover { background: var(--muted); color: var(--foreground); } }
+.hrl-sidebar__buscar-borrar:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.hrl-sidebar__buscar-plegado { display: none; }
+.hrl-sidebar__vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 4px 11px;
+  font-size: var(--text-sm, 12.5px);
+  color: var(--muted-foreground);
+}
+.hrl-sidebar__vacio p { margin: 0; }
+.hrl-shell--plegado .hrl-sidebar__buscar,
+.hrl-shell--plegado .hrl-sidebar__vacio { display: none; }
+.hrl-shell--plegado .hrl-sidebar__buscar-plegado { display: block; }
+
 /* Un módulo: píldora de 42 px. El activo invierte el color: relleno verde agua
    con texto e icono claros. El color no es la única señal: además lleva
    aria-current y el texto pasa a negrita. */
@@ -1393,6 +1437,10 @@ body { margin: 0; background: #f1f2f4; }
   .hrl-shell--plegado .hrl-sidebar__group-label { color: var(--subtle-foreground); }
   .hrl-shell--plegado .hrl-sidebar__section-label::after,
   .hrl-shell--plegado .hrl-sidebar__group-label::after { content: none; }
+  /* En el cajón el menú nunca está plegado: el buscador va entero. */
+  .hrl-shell--plegado .hrl-sidebar__buscar { display: block; }
+  .hrl-shell--plegado .hrl-sidebar__vacio { display: flex; }
+  .hrl-shell--plegado .hrl-sidebar__buscar-plegado { display: none; }
 }
 
 @media (max-width: 899px) and (prefers-reduced-motion: reduce) {

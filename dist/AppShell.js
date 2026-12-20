@@ -18,7 +18,7 @@ import { DropdownMenu } from "./DropdownMenu.js";
 import { TabsPill, PAGE_TABS_ID } from "./PageTabs.js";
 import { devolverFoco } from "./focus.js";
 import { Input } from "./Input.js";
-import { CommandPalette } from "./CommandPalette.js";
+import { CommandPalette, filterCommands } from "./CommandPalette.js";
 const TABS_NOTIF = ["Todas", "No le\xEDdas", "Archivadas"];
 function MarcaPorDefecto({ brand }) {
   return /* @__PURE__ */ jsxs("span", { className: "hrl-marca", children: [
@@ -67,11 +67,72 @@ function useGruposAbiertos(navItems, active, collapsibleGroups) {
   }, []);
   return [abiertos, alternar];
 }
-const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+function filterNavItems(navItems, consulta) {
+  return filterCommands(navItems, consulta);
+}
+function moverEntreModulos(e, campo) {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const nav = e.currentTarget;
+  const modulos = [...nav.querySelectorAll(".hrl-nav-item")];
+  const i = modulos.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  if (e.key === "ArrowDown") modulos[Math.min(i + 1, modulos.length - 1)].focus();
+  else if (i === 0) campo?.focus();
+  else modulos[i - 1].focus();
+}
+function BuscadorMenu({ consulta, onConsulta, onElegirPrimero, onBajar, campoRef, placeholder, idNav }) {
+  const alTeclear = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      onElegirPrimero();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      onBajar();
+    } else if (e.key === "Escape" && consulta) {
+      e.stopPropagation();
+      onConsulta("");
+    }
+  };
+  return /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__buscar", role: "search", children: /* @__PURE__ */ jsxs("span", { className: "hrl-field__wrap hrl-sidebar__buscar-campo", children: [
+    /* @__PURE__ */ jsx(Icon, { name: "sh-search", size: 17, className: "hrl-sidebar__buscar-lupa" }),
+    /* @__PURE__ */ jsx(
+      "input",
+      {
+        ref: campoRef,
+        className: "hrl-field__input",
+        type: "search",
+        value: consulta,
+        onChange: (e) => onConsulta(e.target.value),
+        onKeyDown: alTeclear,
+        placeholder,
+        "aria-label": "Buscar en el men\xFA",
+        "aria-controls": idNav,
+        autoComplete: "off",
+        spellCheck: false,
+        enterKeyHint: "go"
+      }
+    ),
+    consulta && /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "hrl-sidebar__buscar-borrar",
+        "aria-label": "Borrar la b\xFAsqueda",
+        onClick: () => {
+          onConsulta("");
+          campoRef.current?.focus();
+        },
+        children: /* @__PURE__ */ jsx(Icon, { name: "sh-close", size: 16 })
+      }
+    )
+  ] }) });
+}
+const SidebarNav = memo(function SidebarNav2({ navItems, active, onSelect, plegado, collapsibleGroups = [], buscando = false, campoRef, id }) {
   const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
   const idBase = useId();
-  return /* @__PURE__ */ jsx("nav", { className: "hrl-sidebar__nav", children: agrupar(navItems).map((sec, i) => {
-    const desplegable = !plegado && sec.title && collapsibleGroups.includes(sec.title);
+  return /* @__PURE__ */ jsx("nav", { className: "hrl-sidebar__nav", id, onKeyDown: buscando ? (e) => moverEntreModulos(e, campoRef?.current) : void 0, children: agrupar(navItems).map((sec, i) => {
+    const desplegable = !plegado && !buscando && sec.title && collapsibleGroups.includes(sec.title);
     const abierto = !desplegable || abiertos.has(sec.title);
     const idLista = `${idBase}-g${i}`;
     return /* @__PURE__ */ jsxs("div", { className: `hrl-sidebar__group${desplegable ? " hrl-sidebar__group--desplegable" : ""}`, children: [
@@ -420,9 +481,13 @@ function AppShell({
   commands,
   commandsKey,
   mobileTabs,
+  navSearch,
   children
 }) {
   const [buscarOpen, setBuscarOpen] = useState(false);
+  const [consultaMenu, setConsultaMenu] = useState("");
+  const campoMenu = useRef(null);
+  const idNav = useId();
   const [notifOpen, setNotifOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState("Todas");
@@ -505,10 +570,36 @@ function AppShell({
   const alElegir = useCallback(
     (id) => {
       setMenuMovil(false);
+      setConsultaMenu("");
       onSelect?.(id);
     },
     [onSelect]
   );
+  const conBuscadorMenu = Boolean(navSearch);
+  const buscandoEnMenu = conBuscadorMenu && consultaMenu.trim() !== "";
+  const modulosVisibles = useMemo(
+    () => buscandoEnMenu ? filterNavItems(navItems, consultaMenu) : navItems,
+    [buscandoEnMenu, navItems, consultaMenu]
+  );
+  const elegirPrimero = () => {
+    const primero = modulosVisibles[0];
+    if (!buscandoEnMenu || !primero) return;
+    if (primero.href && !onSelect) {
+      window.location.assign(primero.href);
+      return;
+    }
+    alElegir(primero.id);
+  };
+  const bajarAlPrimero = () => {
+    document.getElementById(idNav)?.querySelector(".hrl-nav-item")?.focus();
+  };
+  const enfocarAlDesplegar = useRef(false);
+  useEffect(() => {
+    if (!plegado && enfocarAlDesplegar.current) {
+      enfocarAlDesplegar.current = false;
+      campoMenu.current?.focus();
+    }
+  }, [plegado]);
   const abrirPreferencias = (el) => {
     disparador.current = el ?? null;
     setMenuMovil(false);
@@ -535,6 +626,7 @@ function AppShell({
       label: n.label,
       group: n.group ? `Ir a: ${n.group}` : "Ir a",
       icon: n.icon,
+      keywords: n.keywords,
       onSelect: () => {
         if (n.href && !onSelect) window.location.assign(n.href);
         else alElegir(n.id);
@@ -581,7 +673,51 @@ function AppShell({
     /* @__PURE__ */ jsxs("div", { className: `hrl-shell${plegado ? " hrl-shell--plegado" : ""}${menuMovil ? " hrl-shell--menu-abierto" : ""}${pestanasMovil.length ? " hrl-shell--con-pestanas" : ""}`, children: [
       /* @__PURE__ */ jsxs("aside", { className: "hrl-sidebar", "aria-label": "Men\xFA principal", children: [
         marca && /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__logo", children: marca }),
-        /* @__PURE__ */ jsx(SidebarNav, { navItems, active, onSelect: alElegir, plegado, collapsibleGroups }),
+        conBuscadorMenu && /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx(
+            BuscadorMenu,
+            {
+              consulta: consultaMenu,
+              onConsulta: setConsultaMenu,
+              onElegirPrimero: elegirPrimero,
+              onBajar: bajarAlPrimero,
+              campoRef: campoMenu,
+              placeholder: navSearch?.placeholder ?? "Buscar un m\xF3dulo",
+              idNav
+            }
+          ),
+          /* @__PURE__ */ jsx("div", { className: "hrl-sidebar__buscar-plegado", children: /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              className: "hrl-nav-item",
+              "aria-label": "Buscar en el men\xFA",
+              onClick: () => {
+                enfocarAlDesplegar.current = true;
+                alternarMenu();
+              },
+              children: /* @__PURE__ */ jsx(Icon, { name: "sh-search" })
+            }
+          ) }),
+          /* @__PURE__ */ jsx("p", { className: "hrl-oculto-visual", "aria-live": "polite", children: !buscandoEnMenu ? "" : modulosVisibles.length === 1 ? "Un m\xF3dulo coincide" : modulosVisibles.length ? `${modulosVisibles.length} m\xF3dulos coinciden` : "Ning\xFAn m\xF3dulo coincide" })
+        ] }),
+        buscandoEnMenu && !modulosVisibles.length && /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__vacio", children: [
+          /* @__PURE__ */ jsx("p", { children: "Ning\xFAn m\xF3dulo se llama as\xED." }),
+          conBusqueda && /* @__PURE__ */ jsx(
+            Button,
+            {
+              tone: "ghost",
+              size: "sm",
+              icon: "sh-search",
+              onClick: () => {
+                setMenuMovil(false);
+                setBuscarOpen(true);
+              },
+              children: "Buscar en todo el sistema"
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsx(SidebarNav, { navItems: modulosVisibles, active, onSelect: alElegir, plegado, collapsibleGroups, buscando: buscandoEnMenu, campoRef: campoMenu, id: idNav }),
         user && /* @__PURE__ */ jsxs("div", { className: "hrl-sidebar__pie", children: [
           accountItems.length ? /* @__PURE__ */ jsx("div", { className: "hrl-cuenta-caja", children: /* @__PURE__ */ jsx(
             DropdownMenu,
@@ -773,6 +909,7 @@ function AppShell({
 }
 export {
   AppShell,
-  ID_CONTENIDO
+  ID_CONTENIDO,
+  filterNavItems
 };
 //# sourceMappingURL=AppShell.js.map
