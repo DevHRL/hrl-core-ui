@@ -17,7 +17,7 @@ import { DropdownMenu } from './DropdownMenu.jsx';
 import { TabsPill, PAGE_TABS_ID } from './PageTabs.jsx';
 import { devolverFoco } from './focus.js';
 import { Input } from './Input.jsx';
-import { CommandPalette } from './CommandPalette.jsx';
+import { CommandPalette, filterCommands } from './CommandPalette.jsx';
 
 const TABS_NOTIF = ['Todas', 'No leídas', 'Archivadas'];
 
@@ -94,17 +94,92 @@ function useGruposAbiertos(navItems, active, collapsibleGroups) {
   return [abiertos, alternar];
 }
 
+/* Buscador del menú (2.7.0, `navSearch`): filtra los módulos por su nombre,
+   su grupo y sus `keywords`, cada palabra por separado y sin tildes, igual que
+   la búsqueda global. Un sistema con treinta módulos en grupos plegados obliga
+   a recordar en cuál está cada uno; escribir «camas» es más corto. */
+export function filterNavItems(navItems, consulta) {
+  return filterCommands(navItems, consulta);
+}
+
+/* Las flechas recorren los módulos que quedaron; arriba del primero vuelve al
+   campo. Solo mientras se busca: sin búsqueda, el menú es una lista de botones
+   que se recorre con Tab, como siempre. */
+function moverEntreModulos(e, campo) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const nav = e.currentTarget;
+  const modulos = [...nav.querySelectorAll('.hrl-nav-item')];
+  const i = modulos.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  if (e.key === 'ArrowDown') modulos[Math.min(i + 1, modulos.length - 1)].focus();
+  else if (i === 0) campo?.focus();
+  else modulos[i - 1].focus();
+}
+
+function BuscadorMenu({ consulta, onConsulta, onElegirPrimero, onBajar, campoRef, placeholder, idNav }) {
+  const alTeclear = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onElegirPrimero();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      onBajar();
+    } else if (e.key === 'Escape' && consulta) {
+      /* Primero se borra lo escrito; con el campo vacío, Esc sigue cerrando
+         el cajón del teléfono como en cualquier otro sitio. */
+      e.stopPropagation();
+      onConsulta('');
+    }
+  };
+  return (
+    <div className="hrl-sidebar__buscar" role="search">
+      <span className="hrl-field__wrap hrl-sidebar__buscar-campo">
+        <Icon name="sh-search" size={17} className="hrl-sidebar__buscar-lupa" />
+        <input
+          ref={campoRef}
+          className="hrl-field__input"
+          type="search"
+          value={consulta}
+          onChange={(e) => onConsulta(e.target.value)}
+          onKeyDown={alTeclear}
+          placeholder={placeholder}
+          aria-label="Buscar en el menú"
+          aria-controls={idNav}
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="go"
+        />
+        {consulta && (
+          <button
+            type="button"
+            className="hrl-sidebar__buscar-borrar"
+            aria-label="Borrar la búsqueda"
+            onClick={() => {
+              onConsulta('');
+              campoRef.current?.focus();
+            }}
+          >
+            <Icon name="sh-close" size={16} />
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}
+
 /* Memorizado: el AppShell se vuelve a pintar por cosas que no son del menú
    (abrir un cajón, plegar) y el menú solo cambia con sus propias props. */
-const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado, collapsibleGroups = [] }) {
+const SidebarNav = memo(function SidebarNav({ navItems, active, onSelect, plegado, collapsibleGroups = [], buscando = false, campoRef, id }) {
   const [abiertos, alternar] = useGruposAbiertos(navItems, active, collapsibleGroups);
   const idBase = useId();
   return (
-    <nav className="hrl-sidebar__nav">
+    <nav className="hrl-sidebar__nav" id={id} onKeyDown={buscando ? (e) => moverEntreModulos(e, campoRef?.current) : undefined}>
       {agrupar(navItems).map((sec, i) => {
         /* Plegado, el rótulo es solo una línea y no hay dónde hacer clic: los
-           iconos del grupo se muestran todos, como en un grupo normal. */
-        const desplegable = !plegado && sec.title && collapsibleGroups.includes(sec.title);
+           iconos del grupo se muestran todos, como en un grupo normal. Mientras
+           se busca, tampoco: lo que coincide se ve aunque su grupo esté cerrado. */
+        const desplegable = !plegado && !buscando && sec.title && collapsibleGroups.includes(sec.title);
         const abierto = !desplegable || abiertos.has(sec.title);
         const idLista = `${idBase}-g${i}`;
         return (
@@ -528,6 +603,11 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
                Se suman «Buscar» (si hay `commands`) y «Menú», que abre el
                menú completo. En escritorio no se ve. Cada entrada puede
                traer `shortLabel`, su nombre corto para la pestaña
+     navSearch  (2.7.0) un buscador encima del menú lateral que filtra los
+               módulos mientras se escribe (nombre, grupo y `keywords` de cada
+               entrada). Intro abre el primero, las flechas recorren los que
+               quedan, Esc borra. `true` o { placeholder }. Plegado, queda una
+               lupa que despliega el menú con el foco en el buscador
      preferencesKey  clave de contraste, tamaño del texto, densidad y
                subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
@@ -564,9 +644,13 @@ export function AppShell({
   commands,
   commandsKey,
   mobileTabs,
+  navSearch,
   children,
 }) {
   const [buscarOpen, setBuscarOpen] = useState(false);
+  const [consultaMenu, setConsultaMenu] = useState('');
+  const campoMenu = useRef(null);
+  const idNav = useId();
   const [notifOpen, setNotifOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [tab, setTab] = useState('Todas');
@@ -676,14 +760,45 @@ export function AppShell({
     });
   };
 
-  /* Estable entre pintadas, para que el menú memorizado no se repinte. */
+  /* Estable entre pintadas, para que el menú memorizado no se repinte. Al
+     elegir se borra la búsqueda del menú: al volver, se ve el menú entero. */
   const alElegir = useCallback(
     (id) => {
       setMenuMovil(false);
+      setConsultaMenu('');
       onSelect?.(id);
     },
     [onSelect],
   );
+
+  const conBuscadorMenu = Boolean(navSearch);
+  const buscandoEnMenu = conBuscadorMenu && consultaMenu.trim() !== '';
+  const modulosVisibles = useMemo(
+    () => (buscandoEnMenu ? filterNavItems(navItems, consultaMenu) : navItems),
+    [buscandoEnMenu, navItems, consultaMenu],
+  );
+  /* Intro en el buscador abre el primero que coincide, como lo haría un clic:
+     un enlace (`href`) se sigue y un botón llama a onSelect. */
+  const elegirPrimero = () => {
+    const primero = modulosVisibles[0];
+    if (!buscandoEnMenu || !primero) return;
+    if (primero.href && !onSelect) {
+      window.location.assign(primero.href);
+      return;
+    }
+    alElegir(primero.id);
+  };
+  const bajarAlPrimero = () => {
+    document.getElementById(idNav)?.querySelector('.hrl-nav-item')?.focus();
+  };
+  /* Plegado no cabe el campo: la lupa despliega el menú y deja el foco en él. */
+  const enfocarAlDesplegar = useRef(false);
+  useEffect(() => {
+    if (!plegado && enfocarAlDesplegar.current) {
+      enfocarAlDesplegar.current = false;
+      campoMenu.current?.focus();
+    }
+  }, [plegado]);
 
   const abrirPreferencias = (el) => {
     disparador.current = el ?? null;
@@ -715,6 +830,7 @@ export function AppShell({
       label: n.label,
       group: n.group ? `Ir a: ${n.group}` : 'Ir a',
       icon: n.icon,
+      keywords: n.keywords,
       onSelect: () => {
         if (n.href && !onSelect) window.location.assign(n.href);
         else alElegir(n.id);
@@ -784,7 +900,54 @@ export function AppShell({
       <div className={`hrl-shell${plegado ? ' hrl-shell--plegado' : ''}${menuMovil ? ' hrl-shell--menu-abierto' : ''}${pestanasMovil.length ? ' hrl-shell--con-pestanas' : ''}`}>
         <aside className="hrl-sidebar" aria-label="Menú principal">
           {marca && <div className="hrl-sidebar__logo">{marca}</div>}
-          <SidebarNav navItems={navItems} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} />
+          {conBuscadorMenu && (
+            <>
+              <BuscadorMenu
+                consulta={consultaMenu}
+                onConsulta={setConsultaMenu}
+                onElegirPrimero={elegirPrimero}
+                onBajar={bajarAlPrimero}
+                campoRef={campoMenu}
+                placeholder={navSearch?.placeholder ?? 'Buscar un módulo'}
+                idNav={idNav}
+              />
+              <div className="hrl-sidebar__buscar-plegado">
+                <button
+                  type="button"
+                  className="hrl-nav-item"
+                  aria-label="Buscar en el menú"
+                  onClick={() => {
+                    enfocarAlDesplegar.current = true;
+                    alternarMenu();
+                  }}
+                >
+                  <Icon name="sh-search" />
+                </button>
+              </div>
+              <p className="hrl-oculto-visual" aria-live="polite">
+                {!buscandoEnMenu ? '' : modulosVisibles.length === 1 ? 'Un módulo coincide' : modulosVisibles.length ? `${modulosVisibles.length} módulos coinciden` : 'Ningún módulo coincide'}
+              </p>
+            </>
+          )}
+          {buscandoEnMenu && !modulosVisibles.length && (
+            <div className="hrl-sidebar__vacio">
+              <p>Ningún módulo se llama así.</p>
+              {conBusqueda && (
+                <Button
+                  tone="ghost"
+                  size="sm"
+                  icon="sh-search"
+                  onClick={() => {
+                    setMenuMovil(false);
+                    setBuscarOpen(true);
+                  }}
+                >
+                  Buscar en todo el sistema
+                </Button>
+              )}
+            </div>
+          )}
+          <SidebarNav navItems={modulosVisibles} active={active} onSelect={alElegir} plegado={plegado} collapsibleGroups={collapsibleGroups} buscando={buscandoEnMenu} campoRef={campoMenu} id={idNav} />
           {user && (
             <div className="hrl-sidebar__pie">
               {/* La cuenta: quién tiene la sesión y, al lado, cerrarla. La

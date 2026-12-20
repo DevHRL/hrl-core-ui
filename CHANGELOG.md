@@ -3,6 +3,26 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.7.0 — 20/12/2026
+
+**Buscador del menú lateral.** `AppShell navSearch` pone un campo encima de los módulos que los filtra
+mientras se escribe: por su nombre, su grupo y sus `keywords` (nuevo campo opcional de `navItems`),
+cada palabra por separado y sin tildes, como la búsqueda global. Con treinta módulos en grupos plegados
+había que recordar en cuál estaba cada uno.
+
+- Mientras se busca, los grupos plegados que tienen coincidencias se abren solos; al borrar vuelven
+  como estaban. Intro abre el primero, flecha abajo baja a la lista y las flechas la recorren (arriba del
+  primero vuelve al campo), Esc borra lo escrito. Al elegir un módulo, la búsqueda se borra.
+- Sin coincidencias lo dice, y con `commands` ofrece «Buscar en todo el sistema» (la búsqueda global).
+  Cuántos coinciden se anuncia a los lectores de pantalla.
+- Plegado, en lugar del campo queda una lupa que despliega el menú con el foco en el buscador. En el
+  cajón del teléfono el campo va entero.
+- `filterNavItems(navItems, texto)` exportado. La búsqueda global también lee las `keywords` de cada
+  módulo.
+- **Catálogo**: historia `Layout / AppShell / Con buscador del menú`.
+
+Sin `navSearch` no cambia nada. Sin cambios de props existentes.
+
 ## 2.6.1 — 18/12/2026
 
 Cifras de un tablero que se deformaban en un celular. En «Aplicación completa», a 412 px, las cuatro

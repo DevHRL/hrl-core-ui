@@ -218,6 +218,16 @@ const ASERCIONES = [
     const h = html('AppShell', { navItems: [{ id: 'a', label: 'Inicio', icon: 'sh-home' }, { id: 'b', label: 'Bandeja', icon: 'sh-inbox' }], active: 'a', commands: true, mobileTabs: ['a', 'b', 'x'], children: 'c' });
     return h.includes('aria-label="Buscar"') && h.includes('hrl-pestanas-movil') && h.includes('Accesos rápidos') && h.includes('hrl-shell--con-pestanas') && !h.includes('>x<');
   }],
+  ['AppShell con navSearch pone el buscador encima del menú, y sin él no', () => {
+    const nav = [{ id: 'a', label: 'Inicio', icon: 'sh-home' }, { id: 'b', label: 'Mapa de camas', icon: 'sh-inbox', group: 'Hospitalización', keywords: 'piso' }];
+    const con = html('AppShell', { navItems: nav, active: 'a', navSearch: true, children: 'c' });
+    const sin = html('AppShell', { navItems: nav, active: 'a', children: 'c' });
+    return con.includes('hrl-sidebar__buscar') && con.includes('aria-label="Buscar en el menú"') && con.includes('placeholder="Buscar un módulo"') && !sin.includes('hrl-sidebar__buscar');
+  }],
+  ['filterNavItems busca en el nombre, el grupo y las palabras clave', () => {
+    const nav = [{ id: 'a', label: 'Inicio' }, { id: 'b', label: 'Mapa de camas', group: 'Hospitalización', keywords: 'piso cama' }];
+    return kit.filterNavItems(nav, 'hospitalizacion')[0]?.id === 'b' && kit.filterNavItems(nav, 'piso').length === 1 && kit.filterNavItems(nav, 'nada').length === 0 && kit.filterNavItems(nav, ' ').length === 2;
+  }],
   ['AppShell sin commands ni mobileTabs no cambia', () => {
     const h = html('AppShell', { navItems: [{ id: 'a', label: 'Inicio', icon: 'sh-home' }], active: 'a', children: 'c' });
     return !h.includes('hrl-buscar') && !h.includes('hrl-pestanas-movil');
