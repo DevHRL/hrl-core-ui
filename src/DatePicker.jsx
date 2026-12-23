@@ -17,6 +17,12 @@ import { Capa, useEsTelefono } from './Capa.jsx';
      min, max  límites ISO: lo de fuera no se puede elegir
      today     el «hoy» de los atajos (ISO). Por omisión, el del navegador;
                una aplicación con reloj propio (simulado) pasa el suyo
+     maxDays   en un rango, cuántos días puede abarcar como máximo (contando
+               los dos extremos): los atajos que se pasan no salen y, elegido el
+               primer día, los que quedan fuera se bloquean
+     months    1 (por omisión) | 2 meses a la vista. En el teléfono, siempre 1
+     customRange  en un rango, añade el atajo «Personalizado» y el calendario
+               solo sale al elegirlo (o si el valor no es ningún atajo)
      error, hint, required, id, disabled, labelHidden   como en Input
 
    El calendario se recorre con el teclado: flechas (día y semana), Re Pág y Av
@@ -75,13 +81,12 @@ export function datePresets(mode, hoy) {
   ];
 }
 
-function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mode, min, max, hoy, autoFocus }) {
+function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, encima, onEncima, mode, min, max, hoy, autoFocus, vistos, conAnterior = true, conSiguiente = true }) {
   const anio = Number(visible.slice(0, 4));
   const mes = Number(visible.slice(5, 7));
   const total = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
   const desfase = (new Date(Date.UTC(anio, mes - 1, 1)).getUTCDay() + 6) % 7;
   const rejilla = useRef(null);
-  const [encima, setEncima] = useState(null);
 
   useEffect(() => {
     if (autoFocus) rejilla.current?.querySelector(`[data-fecha="${foco}"]`)?.focus();
@@ -91,7 +96,7 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
   const mover = (iso) => {
     if (fuera(iso)) return;
     onFoco(iso);
-    if (iso.slice(0, 7) !== visible.slice(0, 7)) onVisible(inicioDeMes(iso));
+    if (!vistos.includes(iso.slice(0, 7))) onVisible(inicioDeMes(iso));
   };
 
   const tecla = (e, iso) => {
@@ -127,15 +132,19 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
   return (
     <div className="hrl-fecha__mes">
       <div className="hrl-fecha__cabecera">
-        <button type="button" className="hrl-iconbtn" onClick={() => onVisible(sumarMeses(visible, -1))} aria-label="Mes anterior">
-          <Icon name="sh-chevron" size={18} style={{ transform: 'rotate(180deg)' }} />
-        </button>
+        {conAnterior ? (
+          <button type="button" className="hrl-iconbtn" onClick={() => onVisible(sumarMeses(visible, -1))} aria-label="Mes anterior">
+            <Icon name="sh-chevron" size={18} style={{ transform: 'rotate(180deg)' }} />
+          </button>
+        ) : <span className="hrl-fecha__hueco" aria-hidden="true" />}
         <strong aria-live="polite">{MESES[mes - 1]} {anio}</strong>
-        <button type="button" className="hrl-iconbtn" onClick={() => onVisible(sumarMeses(visible, 1))} aria-label="Mes siguiente">
-          <Icon name="sh-chevron" size={18} />
-        </button>
+        {conSiguiente ? (
+          <button type="button" className="hrl-iconbtn" onClick={() => onVisible(sumarMeses(visible, 1))} aria-label="Mes siguiente">
+            <Icon name="sh-chevron" size={18} />
+          </button>
+        ) : <span className="hrl-fecha__hueco" aria-hidden="true" />}
       </div>
-      <div className="hrl-fecha__rejilla" role="grid" aria-label={`${MESES[mes - 1]} ${anio}`} ref={rejilla} onMouseLeave={() => setEncima(null)}>
+      <div className="hrl-fecha__rejilla" role="grid" aria-label={`${MESES[mes - 1]} ${anio}`} ref={rejilla} onMouseLeave={() => onEncima(null)}>
         <div role="row" className="hrl-fecha__fila">
           {SEMANA.map(([corto, largo]) => (
             <span key={corto} role="columnheader" className="hrl-fecha__dia-semana">
@@ -170,7 +179,7 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
                     onClick={() => elegir(iso)}
                     onKeyDown={(e) => tecla(e, iso)}
                     onFocus={() => onFoco(iso)}
-                    onMouseEnter={() => setEncima(iso)}
+                    onMouseEnter={() => onEncima(iso)}
                   >
                     {Number(iso.slice(8, 10))}
                   </button>
@@ -200,6 +209,9 @@ export function DatePicker({
   id,
   disabled = false,
   labelHidden = false,
+  maxDays,
+  months = 1,
+  customRange = false,
 }) {
   const hoy = today ?? hoyLocal();
   const base = useId();
@@ -213,17 +225,34 @@ export function DatePicker({
   const referencia = (mode === 'range' ? value?.start : value) ?? hoy;
   const [visible, setVisible] = useState(inicioDeMes(referencia));
   const [foco, setFoco] = useState(referencia);
+  const [encima, setEncima] = useState(null);
+  const [personalizado, setPersonalizado] = useState(false);
+  const dos = months === 2 && !telefono;
+  const limite = mode === 'range' ? maxDays : undefined;
 
   const atajos = useMemo(() => {
     if (presets === false) return [];
-    return (presets ?? datePresets(mode, hoy)).map((p) => ({ ...p, value: typeof p.value === 'function' ? p.value(hoy) : p.value }));
-  }, [presets, mode, hoy]);
+    return (presets ?? datePresets(mode, hoy))
+      .map((p) => ({ ...p, value: typeof p.value === 'function' ? p.value(hoy) : p.value }))
+      .filter((p) => !limite || p.value.end <= sumarDias(p.value.start, limite - 1));
+  }, [presets, mode, hoy, limite]);
+
+  /* Con el primer día ya elegido, el fin no puede alejarse más de `maxDays`. */
+  const cotaMin = limite && provisional ? sumarDias(provisional, 1 - limite) : null;
+  const cotaMax = limite && provisional ? sumarDias(provisional, limite - 1) : null;
+  const minimo = cotaMin && (!min || cotaMin > min) ? cotaMin : min;
+  const maximo = cotaMax && (!max || cotaMax < max) ? cotaMax : max;
 
   const abrir = () => {
+    /* Con dos meses, `visible` es el de la izquierda: se abre con el del final
+       del rango a la derecha, que es lo más reciente. */
     const ref = (mode === 'range' ? value?.start : value) ?? hoy;
-    setVisible(inicioDeMes(ref));
-    setFoco(ref);
+    const ultimo = (mode === 'range' ? value?.end : null) ?? ref;
+    setVisible(dos ? sumarMeses(inicioDeMes(ultimo), -1) : inicioDeMes(ref));
+    setFoco(dos ? ultimo : ref);
     setProvisional(null);
+    setEncima(null);
+    setPersonalizado(Boolean(value?.start) && !atajoActivo);
     setAbierto(true);
   };
   const cerrar = () => {
@@ -253,6 +282,15 @@ export function DatePicker({
   const vacio = placeholder ?? (mode === 'range' ? 'Elegir un rango' : 'Elegir una fecha');
   const atajoActivo = atajos.find((a) => (mode === 'range' ? a.value.start === value?.start && a.value.end === value?.end : a.value === value));
 
+  const conAtajoPropio = customRange && mode === 'range' && atajos.length > 0;
+  const conCalendario = !conAtajoPropio || personalizado;
+
+  const vistos = dos ? [visible.slice(0, 7), sumarMeses(visible, 1).slice(0, 7)] : [visible.slice(0, 7)];
+  const propsMes = {
+    onVisible: setVisible, foco, onFoco: setFoco, elegir, valor: value, provisional,
+    encima, onEncima: setEncima, mode, min: minimo, max: maximo, hoy, vistos,
+  };
+
   return (
     <div className={['hrl-field', error && 'hrl-field--error', disabled && 'hrl-field--deshabilitado'].filter(Boolean).join(' ')}>
       <span id={`${base}-etiqueta`} className={labelHidden ? 'hrl-oculto-visual' : 'hrl-field__label'}>
@@ -274,7 +312,7 @@ export function DatePicker({
       >
         <Icon name="sh-calendar" size={17} style={{ color: 'var(--subtle-foreground)', flex: '0 0 auto' }} />
         <span className={texto ? 'hrl-fecha__valor' : 'hrl-fecha__valor hrl-fecha__valor--vacio'}>
-          {atajoActivo && mode === 'range' ? `${atajoActivo.label} (${texto})` : texto || vacio}
+          {atajoActivo && mode === 'range' ? (customRange ? atajoActivo.label : `${atajoActivo.label} (${texto})`) : texto || vacio}
         </span>
       </button>
       {error && (
@@ -290,15 +328,15 @@ export function DatePicker({
       )}
 
       {abierto && (
-        <Capa ancla={boton} onClose={cerrar} titulo={label} anchoMinimo={null} className="hrl-fecha">
+        <Capa ancla={boton} onClose={cerrar} titulo={label} anchoMinimo={null} redibujo={conCalendario} className="hrl-fecha">
           {atajos.length > 0 && (
             <div className={telefono ? 'hrl-fecha__atajos hrl-fecha__atajos--fila' : 'hrl-fecha__atajos'} role="group" aria-label="Atajos">
               {atajos.map((a) => (
                 <button
                   key={a.label}
                   type="button"
-                  className={`hrl-chip${a === atajoActivo ? ' hrl-chip--activo' : ''}`}
-                  aria-pressed={a === atajoActivo}
+                  className={`hrl-chip${a === atajoActivo && !(conAtajoPropio && personalizado) ? ' hrl-chip--activo' : ''}`}
+                  aria-pressed={a === atajoActivo && !(conAtajoPropio && personalizado)}
                   onClick={() => {
                     onChange?.(a.value);
                     cerrar();
@@ -307,27 +345,30 @@ export function DatePicker({
                   {a.label}
                 </button>
               ))}
+              {conAtajoPropio && (
+                <button
+                  type="button"
+                  className={`hrl-chip${personalizado ? ' hrl-chip--activo' : ''}`}
+                  aria-pressed={personalizado}
+                  onClick={() => setPersonalizado(true)}
+                >
+                  Personalizado
+                </button>
+              )}
             </div>
           )}
+          {conCalendario && (
           <div className="hrl-fecha__panel">
-            <Mes
-              visible={visible}
-              onVisible={setVisible}
-              foco={foco}
-              onFoco={setFoco}
-              elegir={elegir}
-              valor={value}
-              provisional={provisional}
-              mode={mode}
-              min={min}
-              max={max}
-              hoy={hoy}
-              autoFocus
-            />
+            <div className={dos ? 'hrl-fecha__meses' : undefined}>
+              <Mes {...propsMes} visible={visible} conSiguiente={!dos} autoFocus />
+              {dos && (
+                <Mes {...propsMes} visible={sumarMeses(visible, 1)} onVisible={(v) => setVisible(sumarMeses(v, -1))} conAnterior={false} autoFocus />
+              )}
+            </div>
             <p className="hrl-fecha__ayuda" aria-live="polite">
               {mode === 'range'
                 ? provisional
-                  ? `Desde el ${formatearFecha(provisional)}: elija el último día.`
+                  ? `Desde el ${formatearFecha(provisional)}: elija el último día${limite ? ` (máximo ${limite} días)` : ''}.`
                   : 'Elija el primer día del rango.'
                 : 'Flechas para moverse, Intro para elegir.'}
             </p>
@@ -344,6 +385,7 @@ export function DatePicker({
               </button>
             )}
           </div>
+          )}
         </Capa>
       )}
     </div>

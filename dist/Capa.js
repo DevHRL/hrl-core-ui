@@ -20,7 +20,7 @@ function useEsTelefono() {
   }, []);
   return es;
 }
-function Capa({ ancla, onClose, titulo, role = "dialog", id, className, anchoMinimo = "ancla", children, ...rest }) {
+function Capa({ ancla, onClose, titulo, role = "dialog", id, className, anchoMinimo = "ancla", redibujo, children, ...rest }) {
   const telefono = useEsTelefono();
   const caja = useRef(null);
   const [lugar, setLugar] = useState(null);
@@ -44,7 +44,7 @@ function Capa({ ancla, onClose, titulo, role = "dialog", id, className, anchoMin
       minWidth: anchoMinimo === "ancla" ? a.width : void 0,
       maxHeight: Math.max(haciaAbajo ? abajo : arriba, 160)
     });
-  }, [telefono, ancla, anchoMinimo]);
+  }, [telefono, ancla, anchoMinimo, redibujo]);
   useEffect(() => {
     const tecla = (e) => {
       if (e.key === "Escape") {

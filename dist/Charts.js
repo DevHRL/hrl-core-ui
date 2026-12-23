@@ -161,6 +161,11 @@ function usePasoDeEtiquetas(lienzo, columnas) {
   }, [lienzo, columnas]);
   return paso;
 }
+function topeRedondo(max) {
+  const mitad = max / 2;
+  const base = 10 ** Math.floor(Math.log10(Math.max(1, mitad)));
+  return 2 * base * [1, 2, 3, 4, 5, 6, 8, 10].find((m) => m * base >= mitad);
+}
 function SeriesBars({
   points = [],
   color = "var(--primary)",
@@ -169,7 +174,8 @@ function SeriesBars({
   format = (n) => n.toLocaleString("es-PE"),
   noDataLabel = "Sin dato",
   emptyTail,
-  label
+  label,
+  clean = false
 }) {
   const [lectura, setLectura] = useState(null);
   const lienzo = useRef(null);
@@ -181,8 +187,13 @@ function SeriesBars({
   const leer = (p, el) => {
     const sinDato = p.value == null;
     const barra = el.querySelector(".hrl-barras__tramo, .hrl-barras__hueco") ?? el;
+    let anchor = anclaDeBarra(barra);
+    if (clean) {
+      const r = el.getBoundingClientRect();
+      anchor = { ...anchor, top: Math.min(anchor.top, r.top + r.height / 2) };
+    }
     setLectura({
-      anchor: anclaDeBarra(barra),
+      anchor,
       label: p.title ?? p.label,
       value: sinDato ? noDataLabel : `${format(p.value)}${unit ? ` ${unit}` : ""}`,
       detail: p.detail
@@ -190,14 +201,17 @@ function SeriesBars({
   };
   const columna = useColumnasConTeclado(lienzo, visibles.length, (i, el) => leer(visibles[i], el), () => setLectura(null));
   const max = Math.max(1, ...visibles.filter((p) => p.value != null).map((p) => p.value));
-  const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
+  const tope = clean ? topeRedondo(max) : max;
+  const marcas = (clean ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) => Math.round(tope * f));
   const compacto = (n) => n >= 1e3 ? `${(n / 1e3).toFixed(1).replace(".0", "")}k` : String(n);
-  return /* @__PURE__ */ jsxs("div", { className: "hrl-barras", role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ jsx("div", { className: "hrl-barras__eje", style: { paddingTop: 18 }, children: [...marcas].reverse().map((m, i) => /* @__PURE__ */ jsx("span", { children: compacto(m) }, `${m}-${i}`)) }),
+  const ultimo = visibles.length - 1;
+  const repartidas = new Set([0, 1, 2, 3].map((k) => Math.round(k * ultimo / 3)));
+  return /* @__PURE__ */ jsxs("div", { className: cx("hrl-barras", clean && "hrl-barras--limpio"), role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx("div", { className: "hrl-barras__eje", style: clean ? void 0 : { paddingTop: 18 }, children: [...marcas].reverse().map((m, i) => /* @__PURE__ */ jsx("span", { children: compacto(m) }, `${m}-${i}`)) }),
     /* @__PURE__ */ jsxs("div", { className: "hrl-barras__lienzo", style: { height }, ref: lienzo, children: [
       visibles.map((p, i) => {
         const sinDato = p.value == null;
-        const conEtiqueta = (visibles.length - 1 - i) % paso === 0;
+        const conEtiqueta = clean && ultimo > 6 ? repartidas.has(i) : (ultimo - i) % paso === 0;
         const titulo = p.title ?? p.label;
         const cuerpo = sinDato ? p.detail ?? noDataLabel : `${format(p.value)}${unit ? ` ${unit}` : ""}${p.detail ? ` \xB7 ${p.detail}` : ""}`;
         return /* @__PURE__ */ jsxs(
@@ -210,12 +224,12 @@ function SeriesBars({
             onMouseLeave: () => setLectura(null),
             ...columna(i),
             children: [
-              /* @__PURE__ */ jsx("span", { className: "hrl-barras__valor", children: !sinDato && i === visibles.length - 1 ? format(p.value) : "" }),
+              !clean && /* @__PURE__ */ jsx("span", { className: "hrl-barras__valor", children: !sinDato && i === ultimo ? format(p.value) : "" }),
               sinDato ? /* @__PURE__ */ jsx("span", { className: "hrl-barras__hueco", children: /* @__PURE__ */ jsx("span", { children: noDataLabel }) }) : /* @__PURE__ */ jsx("span", { className: "hrl-barras__pila", children: /* @__PURE__ */ jsx(
                 "span",
                 {
                   className: "hrl-barras__tramo",
-                  style: { height: `${p.value / max * 100}%`, background: color, "--retardo": `${i * 55}ms` }
+                  style: { height: `${p.value / tope * 100}%`, background: color, "--retardo": `${i * (clean ? 12 : 55)}ms` }
                 }
               ) }),
               /* @__PURE__ */ jsx("span", { className: cx("hrl-barras__etiqueta", !conEtiqueta && "hrl-barras__etiqueta--oculta"), "aria-hidden": !conEtiqueta || void 0, children: p.label })

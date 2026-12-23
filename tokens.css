@@ -4776,6 +4776,34 @@ body { margin: 0; background: #f1f2f4; }
   color: var(--subtle-foreground);
 }
 
+/* SeriesBars `clean`: la franja de etiquetas mide 22px; las guías ocupan el resto. */
+.hrl-barras--limpio { padding-top: 8px; }
+.hrl-barras--limpio .hrl-barras__eje { justify-content: space-between; padding-bottom: 22px; }
+.hrl-barras--limpio .hrl-barras__eje span { height: 0; display: flex; align-items: center; justify-content: flex-end; }
+.hrl-barras--limpio .hrl-barras__lienzo { position: relative; isolation: isolate; gap: 4px; border-bottom: none; }
+.hrl-barras--limpio .hrl-barras__lienzo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 22px;
+  z-index: -1;
+  border-block: 1px solid var(--border);
+  background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+.hrl-barras--limpio .hrl-barras__col { position: relative; gap: 0; }
+.hrl-barras--limpio .hrl-barras__col:hover::before,
+.hrl-barras--limpio .hrl-barras__col:focus-visible::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  left: 50%;
+  z-index: -1;
+  border-left: 1px dashed var(--subtle-foreground);
+}
+.hrl-barras--limpio .hrl-barras__pila { width: 70%; max-width: 26px; border-radius: 4px 4px 0 0; }
+.hrl-barras--limpio .hrl-barras__etiqueta { height: 22px; padding-top: 6px; box-sizing: border-box; font-size: var(--text-xs, 11px); }
+.hrl-barras--limpio .hrl-barras__col:first-child .hrl-barras__etiqueta { align-self: flex-start; }
+.hrl-barras--limpio .hrl-barras__col:last-child .hrl-barras__etiqueta { align-self: flex-end; }
 .hrl-barras__col--recorte { flex: 0 0 auto; width: 96px; }
 .hrl-barras__col--recorte .hrl-barras__vacio { flex: 1 1 auto; height: auto; }
 
@@ -6117,6 +6145,8 @@ button.hrl-agenda__bloque { cursor: pointer; transition: box-shadow var(--transi
 .hrl-fecha__atajos--fila { flex-direction: row; overflow-x: auto; min-width: 0; padding: 0 0 var(--space-2); border-right: 0; border-bottom: 1px solid var(--border-soft); scrollbar-width: none; }
 .hrl-fecha__atajos--fila .hrl-chip { border-color: var(--border); }
 .hrl-fecha__panel { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.hrl-fecha__meses { display: grid; grid-template-columns: repeat(2, 17rem); gap: var(--space-4); }
+.hrl-fecha__hueco { width: var(--space-6); }
 .hrl-fecha__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-md); }
 .hrl-fecha__rejilla { display: flex; flex-direction: column; gap: 2px; }
 .hrl-fecha__fila { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
