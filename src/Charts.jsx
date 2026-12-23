@@ -210,6 +210,10 @@ export function StackedBars({ labels, series, height = 260, emptyLabel, unit = '
 
      points: { key?, label, title?, value: number | null, detail? }[]
 
+   `clean` (2.8.0): tres líneas guía (0, mitad y tope redondo), sin cifra sobre las
+   barras, cuatro etiquetas repartidas en el eje y una guía vertical punteada en la
+   columna apuntada. Cabe sin scroll aunque haya 31 columnas.
+
    Etiquetas a ancho de teléfono (1.11.0-redesign.8): si los meses no caben bajo sus
    barras, se muestra uno de cada dos (o de cada tres…), siempre el último, y los
    demás dejan su sitio vacío. Cada barra sigue diciendo su mes en el tooltip y en su
@@ -240,6 +244,13 @@ function usePasoDeEtiquetas(lienzo, columnas) {
   return paso;
 }
 
+/* Mitad del eje redonda (1, 2, 3, 4, 5, 6, 8 × 10ⁿ): el tope es su doble. */
+function topeRedondo(max) {
+  const mitad = max / 2;
+  const base = 10 ** Math.floor(Math.log10(Math.max(1, mitad)));
+  return 2 * base * [1, 2, 3, 4, 5, 6, 8, 10].find((m) => m * base >= mitad);
+}
+
 export function SeriesBars({
   points = [],
   color = 'var(--primary)',
@@ -249,6 +260,7 @@ export function SeriesBars({
   noDataLabel = 'Sin dato',
   emptyTail,
   label,
+  clean = false,
 }) {
   const [lectura, setLectura] = useState(null);
   const lienzo = useRef(null);
@@ -261,8 +273,14 @@ export function SeriesBars({
   const leer = (p, el) => {
     const sinDato = p.value == null;
     const barra = el.querySelector('.hrl-barras__tramo, .hrl-barras__hueco') ?? el;
+    let anchor = anclaDeBarra(barra);
+    if (clean) {
+      /* Una barra baja o en cero no arrastra la lectura hasta el eje: sale a media altura. */
+      const r = el.getBoundingClientRect();
+      anchor = { ...anchor, top: Math.min(anchor.top, r.top + r.height / 2) };
+    }
     setLectura({
-      anchor: anclaDeBarra(barra),
+      anchor,
       label: p.title ?? p.label,
       value: sinDato ? noDataLabel : `${format(p.value)}${unit ? ` ${unit}` : ''}`,
       detail: p.detail,
@@ -271,12 +289,15 @@ export function SeriesBars({
   const columna = useColumnasConTeclado(lienzo, visibles.length, (i, el) => leer(visibles[i], el), () => setLectura(null));
 
   const max = Math.max(1, ...visibles.filter((p) => p.value != null).map((p) => p.value));
-  const marcas = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
+  const tope = clean ? topeRedondo(max) : max;
+  const marcas = (clean ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((f) => Math.round(tope * f));
   const compacto = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '')}k` : String(n));
+  const ultimo = visibles.length - 1;
+  const repartidas = new Set([0, 1, 2, 3].map((k) => Math.round((k * ultimo) / 3)));
 
   return (
-    <div className="hrl-barras" role="group" aria-label={label}>
-      <div className="hrl-barras__eje" style={{ paddingTop: 18 }}>
+    <div className={cx('hrl-barras', clean && 'hrl-barras--limpio')} role="group" aria-label={label}>
+      <div className="hrl-barras__eje" style={clean ? undefined : { paddingTop: 18 }}>
         {[...marcas].reverse().map((m, i) => (
           <span key={`${m}-${i}`}>{compacto(m)}</span>
         ))}
@@ -285,7 +306,7 @@ export function SeriesBars({
       <div className="hrl-barras__lienzo" style={{ height }} ref={lienzo}>
         {visibles.map((p, i) => {
           const sinDato = p.value == null;
-          const conEtiqueta = (visibles.length - 1 - i) % paso === 0;
+          const conEtiqueta = clean && ultimo > 6 ? repartidas.has(i) : (ultimo - i) % paso === 0;
           const titulo = p.title ?? p.label;
           const cuerpo = sinDato
             ? (p.detail ?? noDataLabel)
@@ -301,7 +322,7 @@ export function SeriesBars({
               onMouseLeave={() => setLectura(null)}
               {...columna(i)}
             >
-              <span className="hrl-barras__valor">{!sinDato && i === visibles.length - 1 ? format(p.value) : ''}</span>
+              {!clean && <span className="hrl-barras__valor">{!sinDato && i === ultimo ? format(p.value) : ''}</span>}
               {sinDato ? (
                 <span className="hrl-barras__hueco">
                   <span>{noDataLabel}</span>
@@ -310,7 +331,7 @@ export function SeriesBars({
                 <span className="hrl-barras__pila">
                   <span
                     className="hrl-barras__tramo"
-                    style={{ height: `${(p.value / max) * 100}%`, background: color, '--retardo': `${i * 55}ms` }}
+                    style={{ height: `${(p.value / tope) * 100}%`, background: color, '--retardo': `${i * (clean ? 12 : 55)}ms` }}
                   />
                 </span>
               )}

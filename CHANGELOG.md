@@ -3,6 +3,21 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.8.0 — 22/12/2026
+
+**Rango con tope y dos meses en `DatePicker`.** `maxDays` limita cuántos días puede abarcar un rango:
+elegido el primer día, los que quedan fuera se bloquean, y los atajos que se pasan no salen. `months={2}`
+muestra dos meses a la vez (en el teléfono sigue siendo uno). Para consultas que no deben pedir periodos
+largos, como el registro de una API.
+
+`customRange` añade el atajo «Personalizado»: el calendario solo sale al elegirlo. Con él, el campo muestra solo el nombre del atajo
+(«Ayer»); las fechas salen en un rango personalizado.
+
+**Gráfico despejado.** `<SeriesBars clean>`: tres líneas guía, cuatro etiquetas en el eje, sin cifra
+sobre las barras y guía punteada en la columna apuntada.
+
+Sin esas props no cambia nada.
+
 ## 2.7.0 — 20/12/2026
 
 **Buscador del menú lateral.** `AppShell navSearch` pone un campo encima de los módulos que los filtra

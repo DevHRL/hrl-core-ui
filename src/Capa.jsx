@@ -33,7 +33,7 @@ export function useEsTelefono() {
   return es;
 }
 
-export function Capa({ ancla, onClose, titulo, role = 'dialog', id, className, anchoMinimo = 'ancla', children, ...rest }) {
+export function Capa({ ancla, onClose, titulo, role = 'dialog', id, className, anchoMinimo = 'ancla', redibujo, children, ...rest }) {
   const telefono = useEsTelefono();
   const caja = useRef(null);
   const [lugar, setLugar] = useState(null);
@@ -58,7 +58,7 @@ export function Capa({ ancla, onClose, titulo, role = 'dialog', id, className, a
       minWidth: anchoMinimo === 'ancla' ? a.width : undefined,
       maxHeight: Math.max(haciaAbajo ? abajo : arriba, 160),
     });
-  }, [telefono, ancla, anchoMinimo]);
+  }, [telefono, ancla, anchoMinimo, redibujo]); // redibujo: el contenido cambió de tamaño
 
   useEffect(() => {
     const tecla = (e) => {

@@ -179,6 +179,7 @@ const ASERCIONES = [
   }],
   ['DatePicker muestra la fecha en dd/mm/aaaa', () => html('DatePicker', { label: 'F', value: '2026-12-03' }).includes('03/12/2026')],
   ['DatePicker de rango reconoce su atajo', () => html('DatePicker', { label: 'F', mode: 'range', today: '2026-12-17', value: { start: '2026-11-01', end: '2026-11-30' } }).includes('Mes anterior')],
+  ['DatePicker con maxDays quita los atajos que se pasan', () => !html('DatePicker', { label: 'F', mode: 'range', today: '2026-12-17', maxDays: 7, value: { start: '2026-01-01', end: '2026-12-17' } }).includes('Este año (')],
   ['datePresets: «Mes anterior» cierra en el último día', () => {
     const m = kit.datePresets('range', '2026-03-15').find((p) => p.label === 'Mes anterior');
     return m.value.start === '2026-02-01' && m.value.end === '2026-02-28';

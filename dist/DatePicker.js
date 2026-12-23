@@ -49,13 +49,12 @@ function datePresets(mode, hoy) {
     { label: "Hace una semana", value: sumarDias(hoy, -7) }
   ];
 }
-function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mode, min, max, hoy, autoFocus }) {
+function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, encima, onEncima, mode, min, max, hoy, autoFocus, vistos, conAnterior = true, conSiguiente = true }) {
   const anio = Number(visible.slice(0, 4));
   const mes = Number(visible.slice(5, 7));
   const total = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
   const desfase = (new Date(Date.UTC(anio, mes - 1, 1)).getUTCDay() + 6) % 7;
   const rejilla = useRef(null);
-  const [encima, setEncima] = useState(null);
   useEffect(() => {
     if (autoFocus) rejilla.current?.querySelector(`[data-fecha="${foco}"]`)?.focus();
   }, [foco, autoFocus]);
@@ -63,7 +62,7 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
   const mover = (iso) => {
     if (fuera(iso)) return;
     onFoco(iso);
-    if (iso.slice(0, 7) !== visible.slice(0, 7)) onVisible(inicioDeMes(iso));
+    if (!vistos.includes(iso.slice(0, 7))) onVisible(inicioDeMes(iso));
   };
   const tecla = (e, iso) => {
     const d = deIso(iso);
@@ -90,15 +89,15 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
   const dias = Array.from({ length: total }, (_, i) => `${visible.slice(0, 7)}-${String(i + 1).padStart(2, "0")}`);
   return /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__mes", children: [
     /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__cabecera", children: [
-      /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: () => onVisible(sumarMeses(visible, -1)), "aria-label": "Mes anterior", children: /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 18, style: { transform: "rotate(180deg)" } }) }),
+      conAnterior ? /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: () => onVisible(sumarMeses(visible, -1)), "aria-label": "Mes anterior", children: /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 18, style: { transform: "rotate(180deg)" } }) }) : /* @__PURE__ */ jsx("span", { className: "hrl-fecha__hueco", "aria-hidden": "true" }),
       /* @__PURE__ */ jsxs("strong", { "aria-live": "polite", children: [
         MESES[mes - 1],
         " ",
         anio
       ] }),
-      /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: () => onVisible(sumarMeses(visible, 1)), "aria-label": "Mes siguiente", children: /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 18 }) })
+      conSiguiente ? /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: () => onVisible(sumarMeses(visible, 1)), "aria-label": "Mes siguiente", children: /* @__PURE__ */ jsx(Icon, { name: "sh-chevron", size: 18 }) }) : /* @__PURE__ */ jsx("span", { className: "hrl-fecha__hueco", "aria-hidden": "true" })
     ] }),
-    /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__rejilla", role: "grid", "aria-label": `${MESES[mes - 1]} ${anio}`, ref: rejilla, onMouseLeave: () => setEncima(null), children: [
+    /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__rejilla", role: "grid", "aria-label": `${MESES[mes - 1]} ${anio}`, ref: rejilla, onMouseLeave: () => onEncima(null), children: [
       /* @__PURE__ */ jsx("div", { role: "row", className: "hrl-fecha__fila", children: SEMANA.map(([corto, largo]) => /* @__PURE__ */ jsx("span", { role: "columnheader", className: "hrl-fecha__dia-semana", children: /* @__PURE__ */ jsx("abbr", { title: largo, children: corto }) }, corto)) }),
       Array.from({ length: Math.ceil((desfase + total) / 7) }, (_, semana) => /* @__PURE__ */ jsx("div", { role: "row", className: "hrl-fecha__fila", children: Array.from({ length: 7 }, (_2, c) => {
         const i = semana * 7 + c - desfase;
@@ -125,7 +124,7 @@ function Mes({ visible, onVisible, foco, onFoco, elegir, valor, provisional, mod
             onClick: () => elegir(iso),
             onKeyDown: (e) => tecla(e, iso),
             onFocus: () => onFoco(iso),
-            onMouseEnter: () => setEncima(iso),
+            onMouseEnter: () => onEncima(iso),
             children: Number(iso.slice(8, 10))
           }
         ) }, iso);
@@ -148,7 +147,10 @@ function DatePicker({
   hint,
   id,
   disabled = false,
-  labelHidden = false
+  labelHidden = false,
+  maxDays,
+  months = 1,
+  customRange = false
 }) {
   const hoy = today ?? hoyLocal();
   const base = useId();
@@ -162,15 +164,26 @@ function DatePicker({
   const referencia = (mode === "range" ? value?.start : value) ?? hoy;
   const [visible, setVisible] = useState(inicioDeMes(referencia));
   const [foco, setFoco] = useState(referencia);
+  const [encima, setEncima] = useState(null);
+  const [personalizado, setPersonalizado] = useState(false);
+  const dos = months === 2 && !telefono;
+  const limite = mode === "range" ? maxDays : void 0;
   const atajos = useMemo(() => {
     if (presets === false) return [];
-    return (presets ?? datePresets(mode, hoy)).map((p) => ({ ...p, value: typeof p.value === "function" ? p.value(hoy) : p.value }));
-  }, [presets, mode, hoy]);
+    return (presets ?? datePresets(mode, hoy)).map((p) => ({ ...p, value: typeof p.value === "function" ? p.value(hoy) : p.value })).filter((p) => !limite || p.value.end <= sumarDias(p.value.start, limite - 1));
+  }, [presets, mode, hoy, limite]);
+  const cotaMin = limite && provisional ? sumarDias(provisional, 1 - limite) : null;
+  const cotaMax = limite && provisional ? sumarDias(provisional, limite - 1) : null;
+  const minimo = cotaMin && (!min || cotaMin > min) ? cotaMin : min;
+  const maximo = cotaMax && (!max || cotaMax < max) ? cotaMax : max;
   const abrir = () => {
     const ref = (mode === "range" ? value?.start : value) ?? hoy;
-    setVisible(inicioDeMes(ref));
-    setFoco(ref);
+    const ultimo = (mode === "range" ? value?.end : null) ?? ref;
+    setVisible(dos ? sumarMeses(inicioDeMes(ultimo), -1) : inicioDeMes(ref));
+    setFoco(dos ? ultimo : ref);
     setProvisional(null);
+    setEncima(null);
+    setPersonalizado(Boolean(value?.start) && !atajoActivo);
     setAbierto(true);
   };
   const cerrar = () => {
@@ -195,6 +208,24 @@ function DatePicker({
   const texto = mode === "range" ? value?.start ? `${formatearFecha(value.start)} \u2013 ${formatearFecha(value.end ?? value.start)}` : "" : formatearFecha(value);
   const vacio = placeholder ?? (mode === "range" ? "Elegir un rango" : "Elegir una fecha");
   const atajoActivo = atajos.find((a) => mode === "range" ? a.value.start === value?.start && a.value.end === value?.end : a.value === value);
+  const conAtajoPropio = customRange && mode === "range" && atajos.length > 0;
+  const conCalendario = !conAtajoPropio || personalizado;
+  const vistos = dos ? [visible.slice(0, 7), sumarMeses(visible, 1).slice(0, 7)] : [visible.slice(0, 7)];
+  const propsMes = {
+    onVisible: setVisible,
+    foco,
+    onFoco: setFoco,
+    elegir,
+    valor: value,
+    provisional,
+    encima,
+    onEncima: setEncima,
+    mode,
+    min: minimo,
+    max: maximo,
+    hoy,
+    vistos
+  };
   return /* @__PURE__ */ jsxs("div", { className: ["hrl-field", error && "hrl-field--error", disabled && "hrl-field--deshabilitado"].filter(Boolean).join(" "), children: [
     /* @__PURE__ */ jsxs("span", { id: `${base}-etiqueta`, className: labelHidden ? "hrl-oculto-visual" : "hrl-field__label", children: [
       label,
@@ -216,7 +247,7 @@ function DatePicker({
         "aria-describedby": [idError, idPista].filter(Boolean).join(" ") || void 0,
         children: [
           /* @__PURE__ */ jsx(Icon, { name: "sh-calendar", size: 17, style: { color: "var(--subtle-foreground)", flex: "0 0 auto" } }),
-          /* @__PURE__ */ jsx("span", { className: texto ? "hrl-fecha__valor" : "hrl-fecha__valor hrl-fecha__valor--vacio", children: atajoActivo && mode === "range" ? `${atajoActivo.label} (${texto})` : texto || vacio })
+          /* @__PURE__ */ jsx("span", { className: texto ? "hrl-fecha__valor" : "hrl-fecha__valor hrl-fecha__valor--vacio", children: atajoActivo && mode === "range" ? customRange ? atajoActivo.label : `${atajoActivo.label} (${texto})` : texto || vacio })
         ]
       }
     ),
@@ -225,40 +256,39 @@ function DatePicker({
       error
     ] }),
     hint && /* @__PURE__ */ jsx("span", { className: "hrl-field__hint", id: idPista, children: hint }),
-    abierto && /* @__PURE__ */ jsxs(Capa, { ancla: boton, onClose: cerrar, titulo: label, anchoMinimo: null, className: "hrl-fecha", children: [
-      atajos.length > 0 && /* @__PURE__ */ jsx("div", { className: telefono ? "hrl-fecha__atajos hrl-fecha__atajos--fila" : "hrl-fecha__atajos", role: "group", "aria-label": "Atajos", children: atajos.map((a) => /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: `hrl-chip${a === atajoActivo ? " hrl-chip--activo" : ""}`,
-          "aria-pressed": a === atajoActivo,
-          onClick: () => {
-            onChange?.(a.value);
-            cerrar();
-          },
-          children: a.label
-        },
-        a.label
-      )) }),
-      /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__panel", children: [
-        /* @__PURE__ */ jsx(
-          Mes,
+    abierto && /* @__PURE__ */ jsxs(Capa, { ancla: boton, onClose: cerrar, titulo: label, anchoMinimo: null, redibujo: conCalendario, className: "hrl-fecha", children: [
+      atajos.length > 0 && /* @__PURE__ */ jsxs("div", { className: telefono ? "hrl-fecha__atajos hrl-fecha__atajos--fila" : "hrl-fecha__atajos", role: "group", "aria-label": "Atajos", children: [
+        atajos.map((a) => /* @__PURE__ */ jsx(
+          "button",
           {
-            visible,
-            onVisible: setVisible,
-            foco,
-            onFoco: setFoco,
-            elegir,
-            valor: value,
-            provisional,
-            mode,
-            min,
-            max,
-            hoy,
-            autoFocus: true
+            type: "button",
+            className: `hrl-chip${a === atajoActivo && !(conAtajoPropio && personalizado) ? " hrl-chip--activo" : ""}`,
+            "aria-pressed": a === atajoActivo && !(conAtajoPropio && personalizado),
+            onClick: () => {
+              onChange?.(a.value);
+              cerrar();
+            },
+            children: a.label
+          },
+          a.label
+        )),
+        conAtajoPropio && /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: `hrl-chip${personalizado ? " hrl-chip--activo" : ""}`,
+            "aria-pressed": personalizado,
+            onClick: () => setPersonalizado(true),
+            children: "Personalizado"
           }
-        ),
-        /* @__PURE__ */ jsx("p", { className: "hrl-fecha__ayuda", "aria-live": "polite", children: mode === "range" ? provisional ? `Desde el ${formatearFecha(provisional)}: elija el \xFAltimo d\xEDa.` : "Elija el primer d\xEDa del rango." : "Flechas para moverse, Intro para elegir." }),
+        )
+      ] }),
+      conCalendario && /* @__PURE__ */ jsxs("div", { className: "hrl-fecha__panel", children: [
+        /* @__PURE__ */ jsxs("div", { className: dos ? "hrl-fecha__meses" : void 0, children: [
+          /* @__PURE__ */ jsx(Mes, { ...propsMes, visible, conSiguiente: !dos, autoFocus: true }),
+          dos && /* @__PURE__ */ jsx(Mes, { ...propsMes, visible: sumarMeses(visible, 1), onVisible: (v) => setVisible(sumarMeses(v, -1)), conAnterior: false, autoFocus: true })
+        ] }),
+        /* @__PURE__ */ jsx("p", { className: "hrl-fecha__ayuda", "aria-live": "polite", children: mode === "range" ? provisional ? `Desde el ${formatearFecha(provisional)}: elija el \xFAltimo d\xEDa${limite ? ` (m\xE1ximo ${limite} d\xEDas)` : ""}.` : "Elija el primer d\xEDa del rango." : "Flechas para moverse, Intro para elegir." }),
         !required && (value && (mode !== "range" || value.start)) && /* @__PURE__ */ jsx(
           "button",
           {
