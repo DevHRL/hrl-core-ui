@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AppShell, Button, Card, Tooltip } from '../src/index.js';
+import { AppShell, Button, Card, PALETTES, Tooltip } from '../src/index.js';
 
 export default { title: 'Layout / AppShell', meta: { fullscreen: true } };
 
@@ -242,6 +242,30 @@ export const ConBuscadorDelMenu = () => {
         <Card title="Pruebe a escribir «usuarios» o «consol» en el buscador del menú">
           Los grupos se abren solos mientras se busca y se vuelven a cerrar al borrar.
         </Card>
+      </AppShell>
+    </div>
+  );
+};
+
+/* Un sistema con marca propia: «Institucional» es la primera paleta de la
+   personalización y la que ve quien no eligió otra. */
+export const ConPaletaDeLaInstitucion = () => {
+  const [activo, setActivo] = useState(NAV_LARGO[0].id);
+  return (
+    <div style={{ margin: 'calc(var(--space-6) * -1)' }}>
+      <AppShell
+        navItems={NAV_LARGO}
+        active={activo}
+        onSelect={setActivo}
+        title="Paleta de la institución"
+        brand="Sistema de ejemplo"
+        themeKey="hrl_catalogo_theme"
+        preferencesKey="hrl_catalogo_marca_prefs"
+        institutionalPalette={{ ...PALETTES.find((p) => p.value === 'pine'), label: 'Institucional', description: 'La de la institución', base: 'pine' }}
+        user={{ name: 'Persona de prueba', role: 'Administración' }}
+        onSignOut={() => {}}
+      >
+        <Card title="Abra la personalización (el engranaje)">La institución usa «Pino»; cada persona puede elegir otra y «Restablecer» vuelve a esta.</Card>
       </AppShell>
     </div>
   );

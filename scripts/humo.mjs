@@ -302,6 +302,32 @@ const ASERCIONES = [
     globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
     return p.palette === 'teal' && p.density === 'comfortable';
   }],
+  ['la paleta de la institución es la de partida; la elegida por la persona se respeta', () => {
+    const leer = (guardado, opciones) => {
+      globalThis.localStorage = { getItem: () => (guardado ? JSON.stringify(guardado) : null), setItem: () => {}, removeItem: () => {} };
+      const p = kit.readPreferences('k', opciones).palette;
+      globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+      return p;
+    };
+    const marca = { institutional: { base: 'emerald' } };
+    return leer(null, marca) === 'institutional' && leer({ palette: 'teal' }, marca) === 'institutional'
+      && leer({ palette: 'teal', institutional: true }, marca) === 'teal' && leer({ palette: 'pine' }, marca) === 'pine'
+      && leer({ palette: 'institutional', institutional: true }) === 'teal' && leer(null) === 'teal';
+  }],
+  ['aplicar la paleta de la institución escribe su base o «institucional»', () => {
+    const previo = globalThis.document;
+    const raiz = { dataset: {}, style: { setProperty: () => {} } };
+    globalThis.document = { documentElement: raiz };
+    try {
+      const poner = (palette, base) => {
+        kit.applyPreferences({ palette, contrast: 'standard' }, undefined, { institutional: { base } });
+        return `${raiz.dataset.paletaHrl}|${raiz.dataset.institucionalHrl ?? ''}`;
+      };
+      return poner('institutional', 'emerald') === 'esmeralda|si' && poner('institutional') === 'institucional|si' && poner('teal', 'emerald') === 'agua|';
+    } finally {
+      globalThis.document = previo;
+    }
+  }],
   ['un JSON roto vuelve a las preferencias por defecto', () => {
     globalThis.localStorage = { getItem: () => '{roto', setItem: () => {}, removeItem: () => {} };
     const p = kit.readPreferences('k');
@@ -370,7 +396,7 @@ const esperados = ['Button', 'Input', 'DataTable', 'AppShell', 'PageActions', 'u
   'useExitAnimation', 'useExpandedRows', 'ICON_ALIASES', 'DEPRECATED', 'useFloatingTip', 'readTheme', 'applyTheme',
   'memoize', 'invalidate', 'sortRows', 'nextSort', 'variants', 'cx', 'preset', 'token', 'ICONS',
   'Stack', 'Grid', 'HrlLogo', 'LoginScreen', 'ChangePasswordScreen', 'backdropForHour', 'LOGIN_BACKDROPS',
-  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'Switch', 'SegmentedControl', 'PalettePicker', 'PALETTES',
+  'readPreferences', 'applyPreferences', 'usePreferences', 'PREFERENCE_DEFAULTS', 'INSTITUTIONAL', 'preferenceDefaults', 'Switch', 'SegmentedControl', 'PalettePicker', 'PALETTES',
   'ErrorSummary', 'focusField', 'focusFirstInvalid',
   'DatePicker', 'datePresets', 'formatDate', 'Combobox', 'PasswordStrength', 'passwordStrength', 'FileDrop',
   'EditableCell', 'FilterChips', 'Accordion', 'BulkBar', 'CommandPalette', 'filterCommands', 'ToastStack',

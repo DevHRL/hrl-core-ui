@@ -67,7 +67,7 @@ import { readTheme, applyTheme } from "./theme.js";
 import { useBackClose } from "./useBackClose.js";
 import { PALETTES } from "./palettes.js";
 import { PalettePicker } from "./PalettePicker.js";
-import { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS } from "./preferences.js";
+import { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS, INSTITUTIONAL, preferenceDefaults } from "./preferences.js";
 import { memoize, invalidate } from "./cache.js";
 export {
   Accordion,
@@ -111,6 +111,7 @@ export {
   ICONS,
   ICON_ALIASES,
   ID_CONTENIDO,
+  INSTITUTIONAL,
   Icon,
   IconButton,
   IconSprite,
@@ -179,6 +180,7 @@ export {
   memoize,
   nextSort,
   passwordStrength,
+  preferenceDefaults,
   preset,
   readPreferences,
   readTheme,
