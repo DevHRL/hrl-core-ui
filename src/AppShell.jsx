@@ -5,7 +5,7 @@ import { HrlLogo } from './HrlLogo.jsx';
 import { PageHeader } from './PageHeader.jsx';
 import { Tooltip } from './Tooltip.jsx';
 import { readTheme, applyTheme } from './theme.js';
-import { usePreferences, PREFERENCE_DEFAULTS } from './preferences.js';
+import { usePreferences, preferenceDefaults, INSTITUTIONAL } from './preferences.js';
 import { SegmentedControl } from './SegmentedControl.jsx';
 import { PalettePicker } from './PalettePicker.jsx';
 import { PALETTES } from './palettes.js';
@@ -406,7 +406,7 @@ const porcentaje = (n) => `${Math.round(n * 100)} %`;
    opción y las palabras con que alguien la pediría. */
 const BUSCAR_OPCION = {
   tema: 'modo oscuro tema noche claro fondo negro',
-  paleta: 'paleta de colores color tono verde agua esmeralda trebol trébol bosque pino salvia lima oliva musgo',
+  paleta: 'paleta institucional institución marca de colores color tono verde agua esmeralda trebol trébol bosque pino salvia lima oliva musgo',
   contraste: 'contraste texto bordes marcados vista reflejos',
   texto: 'tamaño del texto letra grande agrandar fuente lupa',
   densidad: 'densidad compacta cómoda espacio filas aire',
@@ -414,14 +414,19 @@ const BUSCAR_OPCION = {
 };
 const normalizarBusqueda = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
+function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer, institutional }) {
   const [anuncio, setAnuncio] = useState('');
   const [busqueda, setBusqueda] = useState('');
-  const cambiado = Object.keys(PREFERENCE_DEFAULTS).some((k) => prefs[k] !== PREFERENCE_DEFAULTS[k]);
+  const porDefecto = preferenceDefaults(institutional);
+  const cambiado = Object.keys(porDefecto).some((k) => prefs[k] !== porDefecto[k]);
+  /* La de la institución va primero: es el punto de partida. */
+  const paletas = institutional
+    ? [{ label: 'Institucional', description: 'La de la institución', ...institutional, value: INSTITUTIONAL }, ...PALETTES]
+    : PALETTES;
   const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
   const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
   const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
-  const paleta = PALETTES.find((p) => p.value === prefs.palette) ?? PALETTES[0];
+  const paleta = paletas.find((p) => p.value === prefs.palette) ?? paletas[0];
 
   return (
     <section className="hrl-pref" aria-labelledby="hrl-pref-titulo">
@@ -441,10 +446,11 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
         </p>
         <p className="hrl-pref__ayuda">{paleta.description}. Los colores de los estados (bien, atención, error) significan lo mismo en todas.</p>
         <PalettePicker
+          options={paletas}
           value={prefs.palette}
           onChange={(v) => {
             onPrefs({ palette: v });
-            setAnuncio(`Paleta ${PALETTES.find((p) => p.value === v).label}`);
+            setAnuncio(`Paleta ${paletas.find((p) => p.value === v).label}`);
           }}
         />
       </div>
@@ -537,7 +543,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
 /* Personalización: apariencia y accesibilidad. Se abre con el engranaje de la
    barra. La cuenta (quién es, cambiar de ámbito, cerrar sesión) está en el
    menú del perfil, al pie del menú lateral: así cada botón hace una sola cosa. */
-function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
+function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer, institutional }) {
   return (
     <aside
       className={`hrl-drawer hrl-drawer--profile${leaving ? ' hrl-drawer--saliendo' : ''}`}
@@ -552,7 +558,7 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
       </div>
 
       <div className="hrl-perfil__cuerpo">
-        <Preferencias tema={tema} onTema={onTema} prefs={prefs} onPrefs={onPrefs} onRestablecer={onRestablecer} />
+        <Preferencias tema={tema} onTema={onTema} prefs={prefs} onPrefs={onPrefs} onRestablecer={onRestablecer} institutional={institutional} />
       </div>
     </aside>
   );
@@ -609,7 +615,12 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
                quedan, Esc borra. `true` o { placeholder }. Plegado, queda una
                lupa que despliega el menú con el foco en el buscador
      preferencesKey  clave de contraste, tamaño del texto, densidad y
-               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs» */
+               subrayado de enlaces (usePreferences); por defecto, la de themeKey con «_prefs»
+     institutionalPalette  (2.9.0) { swatch, label?, description?, base? }: la
+               paleta de la institución. Pasa a ser la primera de la
+               personalización y la que ve quien no eligió otra. `base` es
+               una de PALETTES; sin ella, el sistema pone sus colores sobre
+               data-paleta-hrl="institucional" (ver preferences.js) */
 /* El id del contenido principal: el destino del enlace «Saltar al contenido».
    Exportado para que la aplicación lleve el foco ahí al cambiar de pantalla. */
 export const ID_CONTENIDO = 'contenido-principal';
@@ -638,6 +649,7 @@ export function AppShell({
   brand,
   themeKey,
   preferencesKey,
+  institutionalPalette,
   notifications = [],
   onSignOut,
   panelLeaving,
@@ -662,7 +674,7 @@ export function AppShell({
      el contenido. Estado aparte, para no tocar la preferencia de escritorio. */
   const [menuMovil, setMenuMovil] = useState(false);
   const [tema, setTema] = useState(() => readTheme(themeKey));
-  const [prefs, cambiarPrefs, restablecerPrefs] = usePreferences(preferencesKey ?? `${themeKey ?? 'hrl_theme'}_prefs`);
+  const [prefs, cambiarPrefs, restablecerPrefs] = usePreferences(preferencesKey ?? `${themeKey ?? 'hrl_theme'}_prefs`, { institutional: institutionalPalette });
 
   /* Se aplica también en el primer render: el atributo vive en <html>, fuera
      del árbol de React. */
@@ -1160,6 +1172,7 @@ export function AppShell({
             prefs={prefs}
             onPrefs={cambiarPrefs}
             onRestablecer={restablecerPrefs}
+            institutional={institutionalPalette}
           />
         )}
       </div>

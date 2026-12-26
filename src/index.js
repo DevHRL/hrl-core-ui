@@ -90,5 +90,5 @@ export { readTheme, applyTheme } from './theme.js';
 export { useBackClose } from './useBackClose.js';
 export { PALETTES } from './palettes.js';
 export { PalettePicker } from './PalettePicker.jsx';
-export { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS } from './preferences.js';
+export { readPreferences, applyPreferences, usePreferences, resolveContrast, PREFERENCE_DEFAULTS, PREFERENCE_OPTIONS, INSTITUTIONAL, preferenceDefaults } from './preferences.js';
 export { memoize, invalidate } from './cache.js';

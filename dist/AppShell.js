@@ -6,7 +6,7 @@ import { HrlLogo } from "./HrlLogo.js";
 import { PageHeader } from "./PageHeader.js";
 import { Tooltip } from "./Tooltip.js";
 import { readTheme, applyTheme } from "./theme.js";
-import { usePreferences, PREFERENCE_DEFAULTS } from "./preferences.js";
+import { usePreferences, preferenceDefaults, INSTITUTIONAL } from "./preferences.js";
 import { SegmentedControl } from "./SegmentedControl.js";
 import { PalettePicker } from "./PalettePicker.js";
 import { PALETTES } from "./palettes.js";
@@ -308,21 +308,23 @@ const DENSIDADES = [
 const porcentaje = (n) => `${Math.round(n * 100)} %`;
 const BUSCAR_OPCION = {
   tema: "modo oscuro tema noche claro fondo negro",
-  paleta: "paleta de colores color tono verde agua esmeralda trebol tr\xE9bol bosque pino salvia lima oliva musgo",
+  paleta: "paleta institucional instituci\xF3n marca de colores color tono verde agua esmeralda trebol tr\xE9bol bosque pino salvia lima oliva musgo",
   contraste: "contraste texto bordes marcados vista reflejos",
   texto: "tama\xF1o del texto letra grande agrandar fuente lupa",
   densidad: "densidad compacta c\xF3moda espacio filas aire",
   enlaces: "subrayar enlaces links v\xEDnculos"
 };
 const normalizarBusqueda = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
+function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer, institutional }) {
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
-  const cambiado = Object.keys(PREFERENCE_DEFAULTS).some((k) => prefs[k] !== PREFERENCE_DEFAULTS[k]);
+  const porDefecto = preferenceDefaults(institutional);
+  const cambiado = Object.keys(porDefecto).some((k) => prefs[k] !== porDefecto[k]);
+  const paletas = institutional ? [{ label: "Institucional", description: "La de la instituci\xF3n", ...institutional, value: INSTITUTIONAL }, ...PALETTES] : PALETTES;
   const palabras = normalizarBusqueda(busqueda).split(/\s+/).filter(Boolean);
   const ver = (clave) => palabras.every((p) => normalizarBusqueda(BUSCAR_OPCION[clave]).includes(p));
   const ninguna = !Object.keys(BUSCAR_OPCION).some(ver);
-  const paleta = PALETTES.find((p) => p.value === prefs.palette) ?? PALETTES[0];
+  const paleta = paletas.find((p) => p.value === prefs.palette) ?? paletas[0];
   return /* @__PURE__ */ jsxs("section", { className: "hrl-pref", "aria-labelledby": "hrl-pref-titulo", children: [
     /* @__PURE__ */ jsx("h2", { className: "hrl-pref__seccion", id: "hrl-pref-titulo", children: "Apariencia y accesibilidad" }),
     /* @__PURE__ */ jsx("div", { className: "hrl-pref__buscar", children: /* @__PURE__ */ jsx(Input, { label: "Buscar una opci\xF3n", labelHidden: true, placeholder: "Buscar: oscuro, letra, contraste\u2026", value: busqueda, onChange: setBusqueda }) }),
@@ -344,10 +346,11 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
       /* @__PURE__ */ jsx(
         PalettePicker,
         {
+          options: paletas,
           value: prefs.palette,
           onChange: (v) => {
             onPrefs({ palette: v });
-            setAnuncio(`Paleta ${PALETTES.find((p) => p.value === v).label}`);
+            setAnuncio(`Paleta ${paletas.find((p) => p.value === v).label}`);
           }
         }
       )
@@ -435,7 +438,7 @@ function Preferencias({ tema, onTema, prefs, onPrefs, onRestablecer }) {
     /* @__PURE__ */ jsx("p", { className: "hrl-oculto-visual", "aria-live": "polite", children: anuncio })
   ] });
 }
-function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer }) {
+function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onRestablecer, institutional }) {
   return /* @__PURE__ */ jsxs(
     "aside",
     {
@@ -447,7 +450,7 @@ function PreferencesDrawer({ onClose, leaving, tema, onTema, prefs, onPrefs, onR
           /* @__PURE__ */ jsx("h2", { children: "Personalizaci\xF3n" }),
           /* @__PURE__ */ jsx("button", { type: "button", className: "hrl-iconbtn", onClick: onClose, "aria-label": "Cerrar", children: /* @__PURE__ */ jsx(Icon, { name: "sh-close", size: 18 }) })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "hrl-perfil__cuerpo", children: /* @__PURE__ */ jsx(Preferencias, { tema, onTema, prefs, onPrefs, onRestablecer }) })
+        /* @__PURE__ */ jsx("div", { className: "hrl-perfil__cuerpo", children: /* @__PURE__ */ jsx(Preferencias, { tema, onTema, prefs, onPrefs, onRestablecer, institutional }) })
       ]
     }
   );
@@ -475,6 +478,7 @@ function AppShell({
   brand,
   themeKey,
   preferencesKey,
+  institutionalPalette,
   notifications = [],
   onSignOut,
   panelLeaving,
@@ -495,7 +499,7 @@ function AppShell({
   const [plegado, setPlegado] = useState(() => localStorage.getItem("hrl_menu") === "plegado");
   const [menuMovil, setMenuMovil] = useState(false);
   const [tema, setTema] = useState(() => readTheme(themeKey));
-  const [prefs, cambiarPrefs, restablecerPrefs] = usePreferences(preferencesKey ?? `${themeKey ?? "hrl_theme"}_prefs`);
+  const [prefs, cambiarPrefs, restablecerPrefs] = usePreferences(preferencesKey ?? `${themeKey ?? "hrl_theme"}_prefs`, { institutional: institutionalPalette });
   useEffect(() => {
     applyTheme(tema, themeKey);
   }, [tema, themeKey]);
@@ -901,7 +905,8 @@ function AppShell({
           onTema: cambiarTema,
           prefs,
           onPrefs: cambiarPrefs,
-          onRestablecer: restablecerPrefs
+          onRestablecer: restablecerPrefs,
+          institutional: institutionalPalette
         }
       )
     ] })

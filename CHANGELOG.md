@@ -3,6 +3,23 @@
 Formato: qué cambió y por qué. Las versiones siguen el criterio semántico —
 quitar o renombrar una prop es un cambio mayor, porque rompe a quien ya la usa.
 
+## 2.9.0 — 26/12/2026
+
+**Paleta de la institución.** `AppShell institutionalPalette` pone la marca del sistema como primera
+opción de «Paleta de colores» y como punto de partida: la ve quien no eligió otra y a ella vuelve
+«Restablecer». Hasta ahora la marca de una institución y la personalización eran dos ajustes sueltos, y
+«Verde agua» significaba a la vez «la de siempre» y «la de la institución».
+
+- `{ swatch, label?, description?, base? }`. Con `base` (una de `PALETTES`) usa esa paleta entera, con su
+  modo oscuro y su alto contraste. Sin `base`, el sistema pone sus colores en su propia hoja sobre
+  `data-paleta-hrl="institucional"`.
+- `<html>` lleva `data-institucional-hrl="si"` mientras rige, para lo que solo va con la marca.
+- `usePreferences`, `readPreferences` y `applyPreferences` aceptan `{ institutional }`; se exportan
+  `INSTITUTIONAL` y `preferenceDefaults`.
+- «Verde agua» guardado antes de tener marca no cuenta como elección: pasa a la institucional.
+
+Sin `institutionalPalette` no cambia nada.
+
 ## 2.8.0 — 22/12/2026
 
 **Rango con tope y dos meses en `DatePicker`.** `maxDays` limita cuántos días puede abarcar un rango:
